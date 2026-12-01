@@ -157,7 +157,7 @@ protection script requires both for a recipe project.
 ## Portable hosting handover
 
 AI Host Kit's host record schema is vendored unchanged
-from its [contracts](https://github.com/gwpicard/ai-host-kit/tree/621011b0cbe38ec046f26a9b9f6334f1b5549fa9/contracts).
+from its [contracts](https://github.com/gwpicard/ai-host-kit/tree/a172298230825e1e67bce2bcb3e8432ad6965589/contracts).
 The merge reader follows its value-free diagnostics, timestamp validation and
 obvious-secret scan. The [pin](../.agents/skills/merge/contracts/ai-host-kit/upstream.json)
 records the schema's origin and byte fingerprints. The local suite checks

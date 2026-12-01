@@ -783,9 +783,7 @@ pass "markdown links and skill/reference/template paths resolve"
 # `references/foo.md`, since the skills folder differs from one installation
 # to the next. That form is read as other-skill/references/foo.md, including
 # when the line breaks between the skill's name and its path.
-skillmdfiles=$(printf '%s\n' "$mdfiles" | while IFS= read -r path; do
-  case "$path" in "$SKILLS"/*) printf '%s\n' "$path" ;; esac
-done)
+skillmdfiles=$(printf '%s\n' "$mdfiles" | awk -v prefix="$SKILLS/" 'index($0, prefix) == 1')
 relpat='(references|templates|recipes)/[A-Za-z0-9_./-]+[.]md|[a-z][a-z-]*/(references|templates|recipes)/[A-Za-z0-9_./-]+[.]md'
 qualifiedpat='[.]agents/(skills|tests|guard|hooks|tools)/[A-Za-z0-9_./-]+[.](md|sh)'
 relhits=$(printf '%s\n' "$skillmdfiles" | while IFS= read -r f; do

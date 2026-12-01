@@ -4,13 +4,15 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VENDOR = '.agents/skills/merge/contracts/ai-host-kit'
 
 
-def check(root=ROOT):
+def check(root=ROOT, checkout=None):
     folder = root / VENDOR
     try:
         pin = json.loads((folder / 'upstream.json').read_text())
@@ -18,13 +20,14 @@ def check(root=ROOT):
         if not isinstance(pin, dict) or set(pin) != fields:
             raise ValueError()
         if (pin['repository'] != 'https://github.com/gwpicard/ai-host-kit.git'
-                or pin['ref'] != 'main' or pin['path'] != 'contracts/host-record.schema.json'
+                or not isinstance(pin['ref'], str) or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', pin['ref'])
+                or pin['path'] != 'contracts/host-record.schema.json'
                 or not all(isinstance(value, str) for value in pin.values())
                 or not all(re.fullmatch('[0-9a-f]{40}', pin[key]) for key in ('commit', 'blob'))
                 or not re.fullmatch('[0-9a-f]{64}', pin['sha256'])):
             raise ValueError()
     except (OSError, ValueError, TypeError):
-        print('could not check: the host record upstream pin is absent or invalid')
+        print('could-not-run: could not check: the host record upstream pin is absent or invalid')
         return 2
     try:
         data = (folder / 'host-record.schema.json').read_bytes()
@@ -35,7 +38,31 @@ def check(root=ROOT):
     if blob != pin['blob'] or hashlib.sha256(data).hexdigest() != pin['sha256']:
         print('failed: the vendored host record schema differs from its pin')
         return 1
-    print('passed: the vendored host record schema matches its pinned Git blob and SHA-256')
+    if checkout is None:
+        with tempfile.TemporaryDirectory() as work:
+            return verify_release(pin, Path(work) / 'upstream')
+    return verify_release(pin, checkout)
+
+
+def verify_release(pin, checkout):
+    """Fetch only the published tag. Check the commit before running upstream code."""
+    try:
+        subprocess.run(['git', 'clone', '--quiet', '--depth=1', '--single-branch',
+                        '--branch', pin['ref'], '--no-checkout', pin['repository'], str(checkout)],
+                       check=True, timeout=90, stderr=subprocess.PIPE)
+        def resolve(ref):
+            return subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', '--verify', ref],
+                                           text=True, timeout=15, stderr=subprocess.PIPE).strip()
+        commit = resolve('refs/tags/' + pin['ref'] + '^{commit}')
+        if commit != pin['commit'] or resolve(commit + ':' + pin['path']) != pin['blob']:
+            print('failed: the upstream release commit or schema blob differs from the pin')
+            return 1
+        subprocess.run(['git', '-C', str(checkout), 'checkout', '--quiet', '--detach', commit],
+                       check=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        print('could-not-run: could not check the pinned upstream release with Git')
+        return 2
+    print('passed: the release tag, commit and schema match the vendored bytes')
     return 0
 
 
