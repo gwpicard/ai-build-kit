@@ -116,7 +116,7 @@ function mergeEffect(result) {
   if (result.status !== 'valid') return [...result.diagnostics, 'Use the existing recipe and masterplan merge setting.'].join('\n');
   return result.record.deploys_on_merge === true ? 'This will go live when the pull request merges.' : 'This merge will not deploy the tool. A separate release is needed.';
 }
-module.exports = { readHostRecord, mergeEffect, timestamp };
+module.exports = { readHostRecord, mergeEffect, timestamp, duplicatePaths };
 if (require.main === module) {
   const [mode, root = '.', ...options] = process.argv.slice(2);
   const stdin = options[0] === '--stdin';

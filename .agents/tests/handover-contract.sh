@@ -24,6 +24,7 @@ JS
 cd "$PROJECT"
 npm install --cache "${npm_config_cache:-$WORK/npm-cache}" --ignore-scripts --no-audit --no-fund > "$WORK/install.log" 2>&1 || { cat "$WORK/install.log"; exit 1; }
 node "$ROOT/.agents/tools/build-host-record-validator.cjs" "$PROJECT" --check
+node "$ROOT/.agents/tests/lib/request-results.cjs" "$PROJECT/tests/fixtures/request-results.json"
 npm run test:handover
 cat > "$WORK/answers.json" <<'JSON'
 {"name":"release-proof","owner":"Integration trial","sign_in":"google","outside_refused_test":"tests/sign-in.test.ts","residency":"eu","max_data_loss_hours":24,"max_restore_hours":8}

@@ -12,7 +12,11 @@ READER = ROOT / '.agents/skills/merge/scripts/host-record.cjs'
 
 
 def expect(args, expected, *, stdin=None, diagnostic=None):
-    run = subprocess.run(args, text=True, input=stdin, capture_output=True, timeout=60)
+    try:
+        run = subprocess.run(args, text=True, input=stdin, capture_output=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        print('could-not-run: a contract reader could not start or timed out')
+        raise SystemExit(2)
     if run.returncode == 2:
         print('could-not-run: a contract reader could not validate the input')
         raise SystemExit(2)
@@ -56,7 +60,8 @@ def compare(work):
         expect(['node', READER, 'check', work, '--stdin', '--tool', tool],
                int(path in invalid), stdin=path.read_text())
 
-    subprocess.run([python, __file__, 'pairs', fixtures / 'request-results.json'], check=True)
+    expect([python, __file__, 'pairs', fixtures / 'request-results.json'], 0)
+    expect(['node', ROOT / '.agents/tests/lib/request-results.cjs', fixtures / 'request-results.json'], 0)
     print(f'passed: release reader checked the template and its fault; both valid and {len(invalid)} invalid host records checked')
     return 0
 
