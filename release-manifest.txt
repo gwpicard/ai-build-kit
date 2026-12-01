@@ -303,6 +303,11 @@ agent-plugin|
 
 # Canonical contract for projects and the companion host kit.
 hosting/handover.schema.json|
+templates/nextjs-postgres|
+hosting/handover.schema.json|templates/nextjs-postgres/hosting/handover.schema.json
+.agents/skills/merge/scripts/host-record.cjs|templates/nextjs-postgres/hosting/host-record.cjs
+.agents/skills/merge/scripts/host-record-validator.cjs|templates/nextjs-postgres/hosting/host-record-validator.cjs
+.agents/skills/merge/contracts/ai-host-kit/host-record.schema.json|templates/nextjs-postgres/hosting/host-record.schema.json
 .agents/skills/maintain/scripts/docker-run.sh|
 .agents/skills/maintain/scripts/docker-run.sh|agent-plugin/skills/maintain/scripts/docker-run.sh
 .agents/skills/maintain/scripts/docker-resources.py|
