@@ -684,13 +684,10 @@ fi
 echo "== References =="
 
 # Every local Markdown link resolves.
-mdfiles=$(find "$ROOT" \
-  -path "$ROOT/.git" -prune -o \
-  -path "$ROOT/site/node_modules" -prune -o \
-  -path "$ROOT/site/dist" -prune -o \
-  -path "$ROOT/site/.astro" -prune -o \
-  -path "$ROOT/.agents/tmp" -prune -o \
-  -name '*.md' -print | sort)
+mdfiles=$(git -C "$ROOT" ls-files --cached --others --exclude-standard -- '*.md' |
+  while IFS= read -r path; do
+    [ ! -f "$ROOT/$path" ] || printf '%s\n' "$ROOT/$path"
+  done)
 while IFS= read -r mdfile; do
   [ -n "$mdfile" ] || continue
   # The public README lives one level down in the maintainer source, then moves
@@ -753,9 +750,9 @@ MDFILES
 
 # Every skill/reference/template path named anywhere (including backtick code
 # spans, not just markdown links) resolves.
-pathrefs=$(grep -rnoE --include='*.md' -- \
-  '\.agents/(skills|tests|guard|hooks|tools)/[A-Za-z0-9_./-]+\.(md|sh)' \
-  "$ROOT" 2>/dev/null | grep -v '/\.agents/tmp/' | sort -u || true)
+pathrefs=$(printf '%s\n' "$mdfiles" | while IFS= read -r mdfile; do
+  [ -z "$mdfile" ] || grep -HnoE '\.agents/(skills|tests|guard|hooks|tools)/[A-Za-z0-9_./-]+\.(md|sh)' "$mdfile" || true
+done | sort -u)
 while IFS=: read -r reffile lineno relpath; do
   [ -n "$relpath" ] || continue
   # .agents/hooks/session-start.sh is a project path that start creates from
@@ -786,7 +783,9 @@ pass "markdown links and skill/reference/template paths resolve"
 # `references/foo.md`, since the skills folder differs from one installation
 # to the next. That form is read as other-skill/references/foo.md, including
 # when the line breaks between the skill's name and its path.
-skillmdfiles=$(find "$SKILLS" -name '*.md' | sort)
+skillmdfiles=$(printf '%s\n' "$mdfiles" | while IFS= read -r path; do
+  case "$path" in "$SKILLS"/*) printf '%s\n' "$path" ;; esac
+done)
 relpat='(references|templates|recipes)/[A-Za-z0-9_./-]+[.]md|[a-z][a-z-]*/(references|templates|recipes)/[A-Za-z0-9_./-]+[.]md'
 qualifiedpat='[.]agents/(skills|tests|guard|hooks|tools)/[A-Za-z0-9_./-]+[.](md|sh)'
 relhits=$(printf '%s\n' "$skillmdfiles" | while IFS= read -r f; do
