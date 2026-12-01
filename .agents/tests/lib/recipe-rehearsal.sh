@@ -344,6 +344,23 @@ case "$*" in
 ]
 JSON
     ;;
+  "--workdir "*" config diff --remote=liveref --output-format json --exit-code")
+    down
+    expected_ref=liveref
+    now=$(cat "$RR_STATE/signup" 2>/dev/null || echo "${RR_SIGNUP:-closed}")
+    if grep -q 'enable_signup = false' "$2/supabase/config.toml"; then want=closed; value=false; else want=open; value=true; fi
+    changes='{"class":"remote_only","declared":false,"path":["auth","site_url"]}'
+    if [ "$now" != "$want" ]; then
+      if [ "$value" = true ]; then old=false; else old=true; fi
+      changes="$changes,"$(printf '{"class":"update","declared":true,"path":["auth","enable_signup"],"local":%s,"remote":%s}' "$value" "$old")
+    fi
+    case "${RR_DIFF:-}" in
+      extra) changes="$changes,"'{"class":"update","declared":true,"path":["auth","site_url"]}' ;;
+      wrong-target) expected_ref=other ;;
+      malformed) echo '{}'; exit 2 ;;
+    esac
+    printf '{"schema_version":1,"target":{"project_ref":"%s"},"masked":[],"unmanaged":[],"changes":[%s]}\n' "$expected_ref" "$changes"
+    exit 2 ;;
   "--workdir "*" config diff --project-ref "*" --exit-code")
     # Read-only. RR_OLD_CLI is a tool from before config diff existed, and
     # RR_DIFF=extra one that would also send a default it filled in itself.
@@ -363,8 +380,7 @@ JSON
     [ "$now" != "$want" ] || exit 0
     printf -- '--- remote[auth]\n+++ local[auth]\n-enable_signup = %s\n+enable_signup = %s\n' "$from" "$to"
     exit 2 ;;
-  "--workdir "*" config push --project-ref "*" --yes")
-    [ "$#" -eq 7 ] || refuse "$@"
+  "--workdir "*" config push --project-ref "*" --yes"|"--workdir "*" config push --remote=liveref --output-format json --yes")
     file="$2/supabase/config.toml"
     # A file declaring anything beyond the project and enable_signup would
     # overwrite other settings on the live project, so it is refused.
@@ -379,7 +395,10 @@ JSON
     echo "Finished supabase config push." ;;
   "init") down; mkdir -p supabase; printf 'project_id = "restore"\n' > supabase/config.toml ;;
   "start"|"stop"|"stop --no-backup") down; mkdir -p supabase ;;
-  "db push --linked --dry-run"|"db push --remote --dry-run")
+  "db push --help")
+    echo "Push new migrations to a database."
+    case "${RR_CLI_VERSION:-2.117.0}" in 3.4.0) echo "  --skip-vault   Skip updating vault secrets" ;; esac ;;
+  "db push --linked --dry-run"|"db push --remote --skip-vault --dry-run")
     case "${RR_CLI_VERSION:-2.117.0}:$3" in 2.*:--linked|3.*:--remote) ;; *) refuse "$@" ;; esac
     down
     password
@@ -394,7 +413,7 @@ JSON
       *) if bad; then printf 'Would push these migrations:\n • 20260101000000_pinned.sql\n'
          else echo "Remote database is up to date."; fi ;;
     esac ;;
-  "db push --linked --yes"|"db push --remote --yes")
+  "db push --linked --yes"|"db push --remote --skip-vault --yes")
     case "${RR_CLI_VERSION:-2.117.0}:$3" in 2.*:--linked|3.*:--remote) ;; *) refuse "$@" ;; esac
     down
     password
