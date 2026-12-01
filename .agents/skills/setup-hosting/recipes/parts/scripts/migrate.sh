@@ -14,8 +14,7 @@
 # PREVIEW_DB_PASSWORD_FILE names, never the live one's, and the folder's link
 # is put back as it was on exit.
 #
-# A migration only adds, so the version live now keeps working once it is
-# applied. Applying one changes the live database, so the kit runs --apply on
+# Applying a migration changes the live database, so the kit runs --apply on
 # the live project only after approval naming it, except during a first
 # launch, which the person asked for.
 #
@@ -68,7 +67,15 @@ esac
 supabase link --project-ref "$ref" >"$out" 2>&1 ||
   { cat "$out" >&2; cl_cannot "The folder could not be linked to the database project, so the migrations could not be read."; }
 
-supabase db push "$target" --dry-run >"$out" 2>&1 ||
+# Some CLI versions update Vault alongside migrations unless asked to skip it.
+# Keep the preview and the approved push scoped to the same operations.
+set -- "$target"
+supabase db push --help >"$out" 2>&1 ||
+  cl_cannot "The kit could not read the migration options for the installed Supabase CLI."
+if grep -Eq '^[[:space:]]*--skip-vault([[:space:]]|$)' "$out"; then
+  set -- "$@" --skip-vault
+fi
+supabase db push "$@" --dry-run >"$out" 2>&1 ||
   { cat "$out" >&2; cl_cannot "The database could not be reached, so the kit cannot tell whether a migration is waiting."; }
 cat "$out" >&2
 if grep -qi 'local database is up to date' "$out"; then
@@ -89,7 +96,7 @@ fi
 
 [ -n "$waiting" ] || cl_pass "The database already had every migration main holds, so nothing was applied."
 cl_approved
-supabase db push "$target" --yes >"$out" 2>&1 ||
-  { cat "$out" >&2; cl_fail "The migrations could not be applied: $waiting. The database is as it was before."; }
+supabase db push "$@" --yes >"$out" 2>&1 ||
+  { cat "$out" >&2; cl_fail "The migration command failed. Some changes may already be live. Run migrate.sh without --apply for this project to see which migrations are still waiting."; }
 cat "$out" >&2
 cl_pass "Applied these migrations to the database, once: $waiting."

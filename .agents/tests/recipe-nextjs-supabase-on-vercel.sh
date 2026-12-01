@@ -184,6 +184,16 @@ rr_case 2 good RR_DIFF=extra set-signup.sh open
 rr_said yes "site_url"
 rr_case 2 good RR_OLD_CLI=1 set-signup.sh open
 rr_case 2 good set-signup.sh
+rr_case 0 good RR_CLI_VERSION=3.4.0 RR_SIGNUP=open set-signup.sh closed
+rr_case 0 good RR_CLI_VERSION=3.4.0 set-signup.sh open
+rr_case 0 good RR_CLI_VERSION=3.4.0 set-signup.sh closed
+rr_said yes "Nothing needed changing"
+for rr_diff in extra wrong-target malformed; do
+  rr_case 2 good RR_CLI_VERSION=3.4.0 RR_DIFF="$rr_diff" set-signup.sh open
+  if tail -n "+$((rr_mark + 1))" "$RR_CALLS" | grep -q ' config push '; then
+    rr_fail "set-signup.sh pushed after a $rr_diff preview"
+  fi
+done
 # Public, by the record: the gate off the live address and sign-up open.
 printf '# Masterplan\n\n## Risk record\n\nAccess: public (decided 2026-10-14)\n' > "$RR_TMP/fixture/masterplan.md"
 rr_case 0 good RR_SSO=standard RR_SIGNUP=open access.sh
@@ -242,7 +252,7 @@ cp "$RR_TMP/env-publishable" "$RR_TMP/fixture/.env.local"
 # The shared parts this recipe names.
 # Both CLI versions must target the linked project for reads and applies.
 for rr_version in 2.117.0 3.4.0; do
-  case "$rr_version" in 2.*) rr_target=--linked ;; 3.*) rr_target=--remote ;; esac
+  case "$rr_version" in 2.*) rr_target=--linked ;; 3.*) rr_target="--remote --skip-vault" ;; esac
   rr_case 1 bad RR_CLI_VERSION="$rr_version" migrate.sh
   rr_called "supabase db push $rr_target --dry-run"
   rr_case 0 good RR_CLI_VERSION="$rr_version" RR_DRY=colour migrate.sh --apply liveref
@@ -275,6 +285,8 @@ fi
 rr_case 2 good RR_DRY=nameless migrate.sh
 rr_case 0 good migrate.sh --apply liveref
 rr_case 1 bad migrate.sh --apply liveref
+rr_said yes "Some changes may already be live"
+rr_said yes "without --apply"
 # A preview project needs its own password, and the folder stays linked to
 # the live project afterwards.
 rr_case 2 good migrate.sh --apply previewref
