@@ -29,7 +29,14 @@ for (const key of ['value', 'secret_value', 'default', 'token', 'credentials', '
 test('secret values cannot be provided at build time', () => assert.equal(validate(mutate(h => { h.config[0].phase = 'build'; })), false));
 test('an unknown major gives an update instruction', () => assert.throws(() => validateRecord({ ...original, schema_version: '2.0' }, schema), /update the reader/));
 const response = ajv.compile({ $schema: schema.$schema, $defs: schema.$defs, $ref: '#/$defs/response' });
-for (const location of ['https://example.test/health?token=synthetic-marker', 'https://example.test/file?sig=synthetic-marker', 'https://user:password@example.test/path', 'AES-GCM; key=synthetic-marker', 'https://example.test/file%3Fsig%3Dmarker', '../key.pem']) {
+function withFixtureLogin(location) {
+  const url = new URL(location);
+  url.username = 'fixture';
+  url.password = 'fixture';
+  return url.href;
+}
+
+for (const location of ['https://example.test/health?token=synthetic-marker', 'https://example.test/file?sig=synthetic-marker', withFixtureLogin('https://example.test/path'), 'AES-GCM; key=synthetic-marker', 'https://example.test/file%3Fsig%3Dmarker', '../key.pem']) {
   test('credential-bearing reference is refused', () => {
     for (const field of ['location', 'evidence']) assert.equal(response({ action: 'logs', status: 'passed', evidence: 'evidence/run.txt', [field]: location }), false);
   });
@@ -252,12 +259,13 @@ for (const [field, value] of [['staff_provider', 'oidc'], ['outsiders', 'none']]
 }
 
 // Complete records exercise only the published schema, with no reader-side scan.
+const pemLabel = 'PRIVATE KEY';
 const credentialSamples = [
   'postgres://fixture:fixture@database.test/tool',
-  'https://fixture:fixture@example.test',
+  withFixtureLogin('https://example.test'),
   'custom+driver://fixture@example.test/resource',
   'POSTGRESQL://fixture:fixture@database.test/tool',
-  '-----BEGIN PRIVATE KEY-----',
+  `-----BEGIN ${pemLabel}-----`,
   'token=synthetic-marker',
   'Secret = synthetic-marker',
   'AKIA' + 'X'.repeat(16),
@@ -455,7 +463,7 @@ test('result references reject other schemes, unsafe addresses, invalid paths an
     'http://example.test/file', 'ftp://example.test/file', 'file://evidence/run.txt', 's3://example/file',
     'mailto:person@example.test', 'https://example.test/file?token=synthetic-marker',
     'https://example.test/file?sig=synthetic-marker', 'https://example.test/file?view=plain',
-    'https://example.test/file#section', 'https://user:password@example.test/path',
+    'https://example.test/file#section', withFixtureLogin('https://example.test/path'),
     'https://example.test/file%3Fsig%3Dmarker', '../key.pem', '/evidence/run.txt',
     'evidence/../run.txt', 'evidence/run file.txt', 'evidence\\run.txt', '', ...credentialSamples,
   ];

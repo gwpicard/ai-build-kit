@@ -67,6 +67,7 @@ sh "$REPLAY/prepare/request-leave.after-commit.sh" "$PROJECT"
 (cd "$PROJECT" && npm ci --no-audit --no-fund) > "$WORK/install.log" 2>&1 || {
   cat "$WORK/install.log" >&2; echo 'FAIL: could not install the screen fixture' >&2; exit 1;
 }
+(cd "$PROJECT" && node_modules/.bin/tsc --noEmit --incremental false)
 python3 - "$ROOT" "$PROJECT" <<'PY'
 import importlib.util
 import json
