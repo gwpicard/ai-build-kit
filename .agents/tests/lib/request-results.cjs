@@ -9,7 +9,10 @@ for (const fixture of fixtures) {
   const expected = fixture.valid ?? true;
   const outcome = readResult(request, JSON.stringify(result));
   if (expected) {
-    assert.deepEqual(outcome, { read: 'usable', action: result.action, status: result.status });
+    const described = { read: 'usable', action: result.action, status: result.status };
+    if (result.rehearsal) described.rehearsal = result.rehearsal.status;
+    if (result.status === 'held') described.reason = result.reason;
+    assert.deepEqual(outcome, described);
     actions.add(result.action);
     if (['release', 'preview'].includes(result.action)) {
       const wrongCommit = (result.commit.startsWith('a') ? 'b' : 'a').repeat(result.commit.length);

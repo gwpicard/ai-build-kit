@@ -22,7 +22,10 @@ function readResult(requestText, resultText) {
     if (request.commit !== result.commit) return { read: 'refused', reason: 'commit differs' };
     if ((request.migration ?? false) !== result.migration) return { read: 'refused', reason: 'migration differs' };
   }
-  return { read: 'usable', action: result.action, status: result.status };
+  const outcome = { read: 'usable', action: result.action, status: result.status };
+  if (result.rehearsal) outcome.rehearsal = result.rehearsal.status;
+  if (result.status === 'held') outcome.reason = result.reason;
+  return outcome;
 }
 
 module.exports = { readResult };
