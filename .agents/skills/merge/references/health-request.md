@@ -1,4 +1,4 @@
-# Read live tool health and logs
+# Read tool health, logs, previews and releases
 
 Use the Build Kit merge skill's `scripts/request-result.cjs` with Node.
 From the tool project, run `node <reader> prepare-health .`. To check a
@@ -28,3 +28,30 @@ number from 1 to 1440. Pass the exchange to the installed check-live skill's
 truncation. A passed log read can contain application failures. The kit
 returns recognised event names, roles and timestamps. Private fields and
 unstructured messages stay on the host.
+
+
+## Preview a branch locally
+
+Run `node <reader> prepare-preview . <branch> <full-commit> <true-or-false>`.
+The last argument says whether the change carries a migration. Give the
+exchange path to Host Kit's go-live skill. Run `scripts/local_preview.py
+start --project . --exchange <exchange> --image <application-image-id>
+--database-image <postgres-image-id>` with the Host Kit Python environment.
+Both images must already be on the local Docker Engine. Host Kit checks the
+application image against the committed Git archive. The recipe supports
+tools whose only service is PostgreSQL, including a separate worker.
+
+Run `node <reader> read-preview . <exchange>`. A passed result gives the
+loopback address and the commit observed there. A failed migration or a
+different running commit blocks the preview. Close the preview when the
+branch closes or the check ends. Use `scripts/local_preview.py close
+--project . --exchange <exchange>`. This removes its database and network.
+
+## Check whether a release is held
+
+Run `node <reader> prepare-release . <full-commit> <true-or-false>`. Pass
+its exchange to Host Kit's `scripts/release_check.py --project . --exchange
+<release-exchange> --preview <preview-exchange>`. Read the result with
+`node <reader> read-release . <release-exchange>`. A held release exits 3.
+Report its reason and keep the release pending. This command checks the local
+rehearsal and leaves deployment for a separate approved step.

@@ -102,7 +102,35 @@ try {
   assert.equal(cli('read-logs', root, logs).status, 1);
   writeLogs('could-not-check', null);
   assert.equal(cli('read-logs', root, logs).status, 2);
-  console.log('Verified health and logs exchanges, target and invocation binding, freshness, private field refusal and all three outcomes.');
+  const prep = cli('prepare-preview', root, 'feature/report', running, 'true');
+  assert.equal(prep.status, 0);
+  assert.notEqual(cli('prepare-preview', root, 'feature/../report', running, 'true').status, 0);
+  const preview = prep.stdout.trim();
+  const prepared = json(file(preview, 'invocation.json'));
+  const ref = preview + '/evidence.json';
+  const reply = { action: 'preview', commit: running, status: 'passed', migration: true, evidence: ref,
+    rehearsal: { status: 'passed', evidence: ref }, location: ref };
+  const report = { ...prepared, tool: 'team-tool', status: 'passed', commit: running, migration: true,
+    rehearsal: 'passed', checked_ms: prepared.created_ms, branch: 'feature/report', running_commit: running, loopback_port: 34100 };
+  write(file(preview, 'evidence.json'), report);
+  write(file(preview, 'response.json'), reply);
+  assert.equal(JSON.parse(cli('read-preview', root, preview).stdout).address, 'http://127.0.0.1:34100');
+  for (const [field, value] of [['branch', 'other'], ['running_commit', 'b'.repeat(40)], ['loopback_port', 65536]]) {
+    write(file(preview, 'evidence.json'), { ...report, [field]: value });
+    assert.equal(cli('read-preview', root, preview).status, 1);
+  }
+  write(file(preview, 'evidence.json'), report);
+  const release = cli('prepare-release', root, running, 'true').stdout.trim();
+  const intent = json(file(release, 'invocation.json')), releaseRef = release + '/evidence.json';
+  write(file(release, 'response.json'), { action: 'release', commit: running, status: 'held', migration: true,
+    running_commit: null, reason: 'awaiting-approval', evidence: releaseRef, rehearsal: { status: 'passed', evidence: releaseRef } });
+  write(file(release, 'evidence.json'), { ...intent, tool: 'team-tool', status: 'held', reason: 'awaiting-approval',
+    commit: running, migration: true, checked_ms: intent.created_ms, rehearsal: 'passed' });
+  assert.equal(cli('read-release', root, release).status, 3);
+  assert.equal(cli('read-preview', root, release).status, 1);
+  write(file(preview, 'closed.json'), { closed: true });
+  assert.equal(cli('read-preview', root, preview).status, 1);
+  console.log('Verified health, logs, local preview and held release exchanges, binding, freshness, closure and private field refusal.');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

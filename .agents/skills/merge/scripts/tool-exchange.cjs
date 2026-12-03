@@ -29,8 +29,11 @@ function recordDigest(root) {
     throw err;
   }
 }
-function prepare(project, expected, action = 'health', minutes = null) {
+function prepare(project, expected, action = 'health', minutes = null, operation = null) {
   if (action === 'logs' && (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440)) throw Error('invalid log interval');
+  if (['preview', 'release'].includes(action) && (!commit.test(expected) || typeof operation?.migration !== 'boolean' ||
+      (action === 'preview' && (typeof operation.branch !== 'string' || operation.branch.includes('..') ||
+        !/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(operation.branch))))) throw Error('invalid operation');
   const root = fs.realpathSync(project);
   if (expected !== null && !commit.test(expected)) throw Error('invalid expected commit');
   const handover = 'hosting/handover.json';
@@ -49,6 +52,11 @@ function prepare(project, expected, action = 'health', minutes = null) {
   fs.mkdirSync(join(root, exchange), { mode: 0o700 });
   const fields = { action, tool, handover };
   if (action === 'logs') fields.minutes = minutes;
+  if (action === 'preview' || action === 'release') {
+    fields.commit = expected;
+    fields.migration = operation.migration;
+    if (action === 'preview') fields.branch = operation.branch;
+  }
   const request = JSON.stringify(fields, null, 2) + '\n';
   const invocation = { id, request_sha256: digest(request), expected_commit: expected,
     host_record_sha256: recordHash, created_ms: Date.now() };
@@ -84,7 +92,7 @@ function readBound(project, exchange, readPair, expectedAction) {
   const invocation = parse(read('invocation.json')), evidence = parse(read('evidence.json'));
   const handover = parse(fs.readFileSync(checkedPath(join(root, 'hosting/handover.json')), 'utf8'));
   const now = Date.now();
-  if (!['health', 'logs'].includes(request.action) || (expectedAction && request.action !== expectedAction) ||
+  if (!['health', 'logs', 'preview', 'release'].includes(request.action) || (expectedAction && request.action !== expectedAction) ||
       request.handover !== 'hosting/handover.json' || request.tool !== handover.tool.name ||
       response.evidence !== exchange + '/evidence.json' || evidence.tool !== request.tool ||
       invocation.id !== id || evidence.id !== id || invocation.request_sha256 !== digest(requestText) ||
@@ -94,7 +102,26 @@ function readBound(project, exchange, readPair, expectedAction) {
       evidence.status !== response.status ||
       !Number.isSafeInteger(invocation.created_ms) || !Number.isSafeInteger(evidence.checked_ms) ||
       evidence.checked_ms < invocation.created_ms || now < evidence.checked_ms || now - invocation.created_ms > windowMs ||
-      (response.status === 'passed' && invocation.host_record_sha256 === null)) return refused;
+      (response.status === 'passed' && request.action !== 'preview' && invocation.host_record_sha256 === null)) return refused;
+  if (['preview', 'release'].includes(request.action)) {
+    if (request.commit !== invocation.expected_commit || evidence.commit !== request.commit ||
+        evidence.migration !== request.migration || evidence.rehearsal !== response.rehearsal.status ||
+        response.rehearsal.evidence !== response.evidence) return refused;
+    if (request.action === 'release') {
+      if (response.status !== 'held' || response.reason !== evidence.reason || response.running_commit !== null) return refused;
+      return { ...outcome, commit: request.commit, checked_ms: evidence.checked_ms };
+    }
+    if (evidence.branch !== request.branch) return refused;
+    if (response.status === 'passed') {
+      if (response.location !== exchange + '/evidence.json' || evidence.running_commit !== request.commit ||
+          !Number.isInteger(evidence.loopback_port) || evidence.loopback_port < 1 || evidence.loopback_port > 65535 ||
+          fs.existsSync(join(folder, 'closed.json'))) return refused;
+      return { ...outcome, commit: request.commit, address: 'http://127.0.0.1:' + evidence.loopback_port,
+        checked_ms: evidence.checked_ms };
+    }
+    if (response.location !== undefined || evidence.loopback_port !== null) return refused;
+    return { ...outcome, commit: request.commit, checked_ms: evidence.checked_ms };
+  }
   if (request.action === 'logs') {
     if (invocation.expected_commit !== null || evidence.minutes !== request.minutes ||
         (response.status === 'passed' ? !safeLogs(evidence.logs) : evidence.logs !== null)) return refused;
