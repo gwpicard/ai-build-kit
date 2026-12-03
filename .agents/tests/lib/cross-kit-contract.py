@@ -60,8 +60,10 @@ def compare(work):
         expect(['node', READER, 'check', work, '--stdin', '--tool', tool],
                int(path in invalid), stdin=path.read_text())
 
-    expect([python, __file__, 'pairs', fixtures / 'request-results.json'], 0)
-    expect(['node', ROOT / '.agents/tests/lib/request-results.cjs', fixtures / 'request-results.json'], 0)
+    for cases in (fixtures / 'request-results.json',
+                  ROOT / 'templates/nextjs-postgres/tests/fixtures/request-results.json'):
+        expect([python, __file__, 'pairs', cases], 0)
+        expect(['node', ROOT / '.agents/tests/lib/request-results.cjs', cases], 0)
     print(f'passed: release reader checked the template and its fault; both valid and {len(invalid)} invalid host records checked')
     return 0
 
@@ -74,14 +76,20 @@ def pairs(path):
     request, response = reader('request'), reader('response')
     seen = set()
     for pair in json.loads(path.read_text()):
-        q, r = pair['request'], pair['result']
-        seen.add(q['action'])
+        # Historical Host releases use result. Build's canonical envelope uses response.
+        if ('response' in pair) == ('result' in pair):
+            raise ValueError('request/result fixture must name exactly one response')
+        q = pair['request']
+        r = pair['response'] if 'response' in pair else pair['result']
         fields = ['action']
-        if q['action'] in ('preview', 'release'):
+        if q.get('action') in ('preview', 'release'):
             fields.extend(['commit', 'migration'])
-        if (not request.is_valid(q) or not response.is_valid(r)
-                or any(q.get(k, False) != r.get(k, False) for k in fields)):
-            raise ValueError('release request/result disagrees with Build Kit')
+        usable = (request.is_valid(q) and response.is_valid(r)
+                  and all(q.get(k, False) == r.get(k, False) for k in fields))
+        if usable is not pair.get('valid', True):
+            raise ValueError('request/result fixture disagrees with Build Kit')
+        if usable:
+            seen.add(q['action'])
     if seen != {'preview', 'logs', 'health', 'release'}:
         raise ValueError('release fixtures omit a request type')
 
