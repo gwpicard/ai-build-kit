@@ -47,19 +47,6 @@ Give its `say` lines in one reply, in order, and keep to these rules:
 Rerun after each step and at the end. Record one dated
 changelog line saying what was done and what was declined.
 
-Checks reading kit files: [project-checks.md](project-checks.md).
-
-## The Codex start check
-
-In Codex, offer the session-start GitHub check to an older project missing
-it, once the tree is clean. With approval naming `.codex/hooks.json` and
-`.agents/tools/codex-github-check.py`, run the installed
-`setup-ai-build-kit` skill's `scripts/setup-codex.py` with `--hooks`, explain that
-the person trusts the project and reviews the hook with `/hooks`, then
-restarts, and with approval add the template's check-before-work rule to the
-top of AGENTS.md. Never bypass the review. A hook pointing at a former
-project location is offered the same repair. The marked shell block is
-updated or removed with `--shell-install` or `--shell-remove` only with approval
-naming the shell file. Never repeat a declined shell offer.
+For project checks that read kit files and the Codex session-start hook offer, follow [project-checks.md](project-checks.md).
 
 AI Build Kit now has five commands. AI Host Kit owns `/setup-hosting`. Keep the old project’s application, Recipe line, credentials and running services while reviewing its handover. Remove an older Build copy of the retired command only when the update identifies it as an unchanged Build file.

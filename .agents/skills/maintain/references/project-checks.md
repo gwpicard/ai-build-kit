@@ -14,3 +14,16 @@ setting supported by the project's installed version; do not migrate its
 configuration. If TypeScript also reads kit source, add the two skill folders
 to `tsconfig.json`'s `exclude`. Run the affected check again and report any
 remaining failures. Do not edit installed kit files to satisfy a project check.
+
+## The Codex start check
+
+In Codex, offer the session-start GitHub check to an older project missing
+it, once the tree is clean. With approval naming `.codex/hooks.json` and
+`.agents/tools/codex-github-check.py`, run the installed
+`setup-ai-build-kit` skill's `scripts/setup-codex.py` with `--hooks`, explain that
+the person trusts the project and reviews the hook with `/hooks`, then
+restarts, and with approval add the template's check-before-work rule to the
+top of AGENTS.md. Never bypass the review. A hook pointing at a former
+project location is offered the same repair. The marked shell block is
+updated or removed with `--shell-install` or `--shell-remove` only with approval
+naming the shell file. Never repeat a declined shell offer.
