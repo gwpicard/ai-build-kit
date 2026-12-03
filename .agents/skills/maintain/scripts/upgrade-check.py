@@ -274,12 +274,16 @@ def helper_finding(project):
             return [("helper", HELPER, "older than the installed copy")]
     if not os.access(path, os.X_OK):
         return [("helper", HELPER, "not runnable")]
+    skill_location = os.path.realpath(SETUP)
+    root = os.path.realpath(project)
+    if os.path.commonpath([root, skill_location]) == root:
+        skill_location = os.path.relpath(skill_location, root)
     for companion in ("codex-github-check.py", "codex-setup-path"):
         relative = ".agents/tools/" + companion
         target = os.path.join(project, relative)
         if linked_path(project, relative) or (os.path.exists(target) and not os.path.isfile(target)):
             return [("left", relative, "it is a link or not a file, so it was left alone")]
-        expected = ((os.path.realpath(SETUP) + "\n").encode() if companion == "codex-setup-path" else
+        expected = ((skill_location + "\n").encode() if companion == "codex-setup-path" else
                     open(os.path.join(SETUP, "templates", "foundation", companion), "rb").read())
         if not os.path.isfile(target) or open(target, "rb").read() != expected:
             return [("helper", HELPER, "GitHub recovery helper needs refreshing")]

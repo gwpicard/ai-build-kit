@@ -78,7 +78,8 @@ def install_hooks(project):
     entries.append({"hooks": [{"type": "command", "command": command,
                               "timeout": 20}]})
     write_if_changed(helper, (SKILL / "templates/foundation/codex-github-check.py").read_bytes())
-    write_if_changed(pointer, (str(SKILL) + "\n").encode())
+    location = SKILL.relative_to(project) if project in SKILL.parents else SKILL
+    write_if_changed(pointer, (str(location) + "\n").encode())
     write_if_changed(hooks_file, (json.dumps(data, indent=2) + "\n").encode())
     print("The GitHub check is installed. Trust this project and review its new or changed hook with /hooks in Codex, then restart the session.")
 

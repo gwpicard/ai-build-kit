@@ -250,6 +250,28 @@ with tempfile.TemporaryDirectory(prefix="codex project ") as temp:
     hooks.symlink_to(external)
     result = command(setup, "--hooks")
     assert_case("linked hook settings are left alone", result.returncode != 0 and external.read_text() == "personal\n")
+    import shutil
+    first = folder / "first checkout"
+    local_skill = first / "project-skills/setup-ai-build-kit"
+    shutil.copytree(launcher.parent.parent, local_skill)
+    (first / "AGENTS.md").write_text("Local project.\n")
+    (first / "masterplan.md").write_text("Local plan.\n")
+    installed = command(local_skill / "scripts/setup-codex.py", "--hooks", cwd=first)
+    marker = first / ".agents/tools/codex-setup-path"
+    assert_case("a project-owned skill records its location relative to the project",
+                installed.returncode == 0 and marker.read_text() == "project-skills/setup-ai-build-kit\n")
+    moved = folder / "second checkout"
+    first.rename(moved)
+    nested = moved / "subdirectory"
+    nested.mkdir()
+    helper = moved / ".agents/tools/codex-github-check.py"
+    found = command(helper, "--launcher", cwd=nested)
+    assert_case("the recorded launcher resolves from a subdirectory after the checkout moves",
+                found.returncode == 0 and found.stdout.strip() == str(moved / "project-skills/setup-ai-build-kit/scripts/codex-with-github.py"))
+    place = subprocess.run(["sh", str(moved / "project-skills/setup-ai-build-kit/scripts/place-plan-helper.sh"), str(moved)],
+                           cwd=nested, env=env, capture_output=True, text=True)
+    assert_case("refreshing the plan helper preserves the relocatable location",
+                place.returncode == 0 and (moved / ".agents/tools/codex-setup-path").read_text() == "project-skills/setup-ai-build-kit\n")
 if failures: sys.exit(1)
 print("codex-github-auth.sh: all checks passed")
 PYTEST
