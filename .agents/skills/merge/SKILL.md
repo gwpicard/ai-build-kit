@@ -36,6 +36,8 @@ open and holds the merge.
 On a live project, make these read-only checks before asking:
 
 - Run `evidence-run` for the piece.
+- For a Host Kit health read, follow `references/health-request.md` and use
+  the response from the invocation prepared for this check.
 - For a changed area whose caution is done or accepted, check its readiness
   using `fit-check`'s “Rechecks and going live”. Record gaps once in the changelog;
   they are warnings.
