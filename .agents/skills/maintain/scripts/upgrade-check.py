@@ -798,10 +798,9 @@ def said_once(out, project, monthly):
 
 # --- the words the person hears ----------------------------------------------
 
-RETIRED_NAMES = ("fix", "queue", "sync", "ship", "setup-hosting")
+LEGACY_COMMANDS = ("fix", "queue", "sync", "ship")
 # The background skills renamed after the six commands: `change-triage` is now
-# `triage` and `section-builder` is now `build-piece`. A project founded on
-# v0.20.3 has only these to hear about.
+# `triage` and `section-builder` is now `build-piece`.
 FOLDED = ("change-triage", "section-builder")
 
 
@@ -810,9 +809,6 @@ def names_skill(text, name):
                      text) is not None
 
 
-def names_retired(text):
-    """True when a line of the command list names one of the retired commands."""
-    return any(names_skill(text, name) for name in RETIRED_NAMES)
 # The commands renamed before the six, each with the skills that replaced it
 # and the sentence the person hears once.
 RENAMED = (
@@ -828,8 +824,7 @@ RENAMED = (
      "did. A saved note or shortcut that types /plan still needs changing by hand."),
 )
 SPLIT = ("AI Build Kit now has five commands. AI Host Kit owns /setup-hosting. "
-         "Before updating an existing host, retain its project files and review the hosting handover. "
-         "/fix and /queue use /shape or /implement, and /sync uses /maintain.")
+         "Before updating an existing host, retain its project files and review the hosting handover.")
 
 
 def joined(items):
@@ -874,12 +869,13 @@ def sentences(out, project):
     for finding in out:
         by.setdefault(finding[0], []).append(finding)
     said = []
-    retired = any(
-        (f[0] in ("installer", "folder") and f[1].rsplit("/", 1)[-1] in RETIRED_NAMES)
-        or (f[0] == "adapter" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] in RETIRED_NAMES)
-        or (f[0] == "template" and f[2] == NEW_SENTENCE)
-        or (f[0] == "commands" and not informational(f) and names_retired(f[2]))
-        for f in out)
+    def retired(names):
+        return any(
+            (f[0] in ("installer", "folder") and f[1].rsplit("/", 1)[-1] in names)
+            or (f[0] == "adapter" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] in names)
+            or (f[0] == "commands" and not informational(f) and any(names_skill(f[2], n) for n in names))
+            for f in out)
+    legacy = retired(LEGACY_COMMANDS) or any(f[0]=="template" and f[2]==NEW_SENTENCE for f in out)
     for old, new, words in RENAMED:
         if any((f[0] in ("installer", "folder") and f[1].rsplit("/", 1)[-1] == old)
                or (f[0] == "adapter" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] == old)
@@ -887,8 +883,11 @@ def sentences(out, project):
                or (f[0] == "ready" and old == "build")
                for f in out):
             said.append(("renamed", words))
-    if retired:
-        said.append(("kit", SPLIT))
+    if legacy or retired(("setup-hosting",)):
+        words = SPLIT
+        if legacy:
+            words += " /fix and /queue use /shape or /implement, and /sync uses /maintain."
+        said.append(("kit", words))
     if "ready" in by:
         n = len(by["ready"][0][1].split(","))
         said.append(("ready", "%d %s shaped before the kit had a ready label, so /implement "
@@ -918,13 +917,15 @@ def sentences(out, project):
                if f[-1].startswith("left as written:") and not informational(f)]
     if rewrite:
         folded = [n for n in FOLDED if any(names_skill(f[2], n) for f in rewrite)]
-        if any(names_retired(f[2]) for f in rewrite):
+        if any(any(names_skill(f[2],n) for n in LEGACY_COMMANDS) for f in rewrite):
             what = "still names old commands"
         elif folded:
             what = ("still names the background %s %s, which the kit has since renamed"
                     % (plural(len(folded), "skill", "skills"), joined(folded)))
         else:
-            what = "still counts the skills of an older release"
+            what = ("includes the hosting command that moved to AI Host Kit"
+                    if any(names_skill(f[2],"setup-hosting") for f in rewrite)
+                    else "still counts the skills of an older release")
         said.append(("commands", "The command list in AGENTS.md %s. I can bring it up to this "
                      "release's five commands and its background skills, and change "
                      "nothing else in the file. Shall I?" % what))
