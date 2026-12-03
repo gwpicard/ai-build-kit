@@ -2,7 +2,7 @@
 const { readFileSync } = require('node:fs');
 const { duplicatePaths } = require('./host-record.cjs');
 
-function readResult(requestText, resultText) {
+function readPair(requestText, resultText) {
   let request, result;
   try {
     request = JSON.parse(requestText);
@@ -28,14 +28,41 @@ function readResult(requestText, resultText) {
   return outcome;
 }
 
+const health = require('./health-exchange.cjs');
+function readResult(requestText, resultText) {
+  const outcome = readPair(requestText, resultText);
+  if (outcome.read === 'usable' && outcome.action === 'health' &&
+      JSON.parse(resultText).evidence.startsWith(health.prefix)) {
+    return { read: 'refused', reason: 'read the health result from its prepared invocation' };
+  }
+  return outcome;
+}
+function readFiles(request, response) {
+  const bound = health.location(request, response);
+  if (bound) return health.readBound(bound.root, bound.exchange, readPair);
+  if (health.isExchangePath(request) || health.isExchangePath(response)) {
+    return { read: 'refused', reason: 'supply files from the same health invocation' };
+  }
+  return readResult(readFileSync(request, 'utf8'), readFileSync(response, 'utf8'));
+}
+
 module.exports = { readResult };
 if (require.main === module) {
   const paths = process.argv.slice(2);
   let outcome;
-  if (paths.length === 2) {
-    try { outcome = readResult(...paths.map(path => readFileSync(path, 'utf8'))); }
-    catch { outcome = { read: 'could-not-read', reason: 'unable to read request and result' }; }
-  } else outcome = { read: 'could-not-read', reason: 'supply a request file and its result file' };
+  try {
+    if (paths[0] === 'prepare-health' && (paths.length === 2 || paths.length === 3)) {
+      console.log(health.prepare(paths[1], paths[2] ?? null));
+      return;
+    }
+    if (paths[0] === 'read-health' && paths.length === 3) outcome = health.readBound(paths[1], paths[2], readPair);
+    else if (paths.length === 2) outcome = readFiles(...paths);
+    else outcome = { read: 'could-not-read', reason: 'supply a request and its result or a prepared invocation' };
+  } catch { outcome = { read: 'could-not-read', reason: 'unable to read or prepare this invocation' }; }
   console.log(JSON.stringify(outcome));
-  process.exitCode = { usable: 0, refused: 1, 'could-not-read': 2 }[outcome.read];
+  if (outcome.read === 'usable' && outcome.checked_ms !== undefined) {
+    process.exitCode = { passed: 0, failed: 1, 'could-not-check': 2 }[outcome.status];
+  } else {
+    process.exitCode = { usable: 0, refused: 1, 'could-not-read': 2 }[outcome.read];
+  }
 }
