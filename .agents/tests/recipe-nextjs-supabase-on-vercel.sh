@@ -274,6 +274,16 @@ rr_case 0 good migrate.sh
 rr_case 1 bad migrate.sh
 rr_case 2 down migrate.sh
 rr_case 2 good DB_PASSWORD_FILE= migrate.sh
+# CLI 3 can reuse its live login without relinking, even for an approved apply.
+rr_case 0 good RR_CLI_VERSION=3.4.0 RR_SESSION=linked DB_PASSWORD_FILE= migrate.sh
+rr_called "supabase db push --remote=liveref --skip-vault --dry-run"
+rr_case 0 good RR_CLI_VERSION=3.4.0 RR_SESSION=linked RR_DRY=colour DB_PASSWORD_FILE= migrate.sh --apply liveref
+rr_called "supabase db push --remote=liveref --skip-vault --yes"
+if tail -n "+$((rr_mark + 1))" "$RR_CALLS" | grep -q '^supabase link '; then
+  rr_fail "migrate.sh relinked an already signed-in database"
+fi
+rr_case 2 good RR_CLI_VERSION=3.4.0 DB_PASSWORD_FILE= migrate.sh
+rr_case 2 good RR_CLI_VERSION=3.4.0 RR_SESSION=linked DB_PASSWORD_FILE= migrate.sh --apply previewref
 rr_case 1 bad RR_DRY=colour LC_ALL=C migrate.sh
 rr_said yes "20260101000000_pinned.sql"
 printf 'supabase db push --apply\n' > "$RR_TMP/bad-password"
