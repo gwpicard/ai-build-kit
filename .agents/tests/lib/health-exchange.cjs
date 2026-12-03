@@ -148,6 +148,21 @@ try {
     write(file(merged, 'evidence.json'), { ...confirmation, ...fault });
     assert.equal(JSON.parse(cli('read-release',root,merged).stdout).read, 'refused');
   }
+  write(join(hosting, 'host-record.json'), {tool:'team-tool', deploys_on_merge:false});
+  const manual = cli('prepare-release',root,running,'false').stdout.trim();
+  const manualRef = manual + '/evidence.json', manualIntent = json(file(manual,'invocation.json'));
+  write(file(manual,'response.json'), { ...observation, evidence:manualRef,rehearsal:{status:'not-needed',evidence:manualRef} });
+  const verified = { ...confirmation, ...manualIntent, checked_ms:manualIntent.created_ms, mode:'observed-deployment',
+    deploys_on_merge:false, receipt_sha256:'1'.repeat(64), image_id:'sha256:'+'2'.repeat(64) };
+  delete verified.pull_id;
+  delete verified.pull_request;
+  write(file(manual,'evidence.json'),verified);
+  assert.equal(JSON.parse(cli('read-release',root,manual).stdout).image_id,verified.image_id);
+  for (const change of [{mode:'observed-after-merge'}, {deploys_on_merge:true}, {receipt_sha256:null}, {image_id:null},
+                        {image_id:[verified.image_id]}, {receipt_sha256:[verified.receipt_sha256]}, {id:confirmation.id}]) {
+    write(file(manual,'evidence.json'),{ ...verified, ...change });
+    assert.equal(JSON.parse(cli('read-release',root,manual).stdout).read,'refused');
+  }
   write(file(preview, 'closed.json'), { closed: true });
   assert.equal(cli('read-preview', root, preview).status, 1);
   console.log('Verified health, logs, local preview and held release exchanges, binding, freshness, closure and private field refusal.');

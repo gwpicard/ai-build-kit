@@ -61,3 +61,10 @@ verified after the merge. Supply `--merged-pull-request <number>` to Host
 Kit’s release check. Host Kit reads the merged default-branch commit and the
 running tool. A passed result confirms the requested commit is healthy.
 A failed or unavailable check leaves the release unverified.
+
+For a private host with manual deployments, request the deployed commit
+after its approved start. Supply `--verified-deployment <receipt> --place <place-record>`
+to Host Kit’s release check. Host Kit reads the current web and worker image
+and checks HTTPS health for the same commit, database and worker. Build
+reports the image ID and receipt digest with the result. This check covers
+releases without migrations.
