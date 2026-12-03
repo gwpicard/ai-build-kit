@@ -23,7 +23,7 @@ export function buildCheckImage(docker, labels, image) {
     '--security-opt', 'systempaths=unconfined',
     'moby/buildkit:v0.35.1-rootless@sha256:7d02292556e66feea6d2d89b7ec143503b57e4f59a4efc6b7ece8547e4d3e5be']);
   const builder = docker(['buildx', 'create', '--driver', 'remote', `docker-container://${daemon}`]);
-  docker(['buildx', 'build', '--builder', builder, '--load', '--provenance=false', ...labels, '-t', image, '.']);
+  docker(['buildx', 'build', '--builder', builder, '--load', '--provenance=false', ...labels, '-t', image, '.'], {}, 20 * 60_000);
 }
 
 export async function checkImage({ spawn = spawnSync, request = fetch, sleep = delay, waitMs = 180_000,
@@ -39,17 +39,17 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
   let context = { role: 'web/worker/migrate', stage: 'build' };
   let stderr = '';
   function at(role, stage) { context = { role, stage }; }
-  function run(command, args, extra = {}) {
-    const result = spawn(command, args, { env: { ...env, ...extra }, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 600_000 });
+  function run(command, args, extra = {}, timeout = 600_000) {
+    const result = spawn(command, args, { env: { ...env, ...extra }, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout });
     stderr = result.stderr ?? '';
     if (result.status !== 0) {
-      const reason = result.error?.code === 'ETIMEDOUT' ? 'timeout after 600s'
+      const reason = result.error?.code === 'ETIMEDOUT' ? `timeout after ${timeout / 1000}s`
         : Number.isInteger(result.status) ? `exit code ${result.status}` : 'check exit code 1';
       throw new ImageCheckFailure(context, reason);
     }
     return result.stdout.trim();
   }
-  function docker(args, extra) { return run('docker', args, extra); }
+  function docker(args, extra, timeout) { return run('docker', args, extra, timeout); }
   async function until(action) {
     const deadline = performance.now() + waitMs;
     do {

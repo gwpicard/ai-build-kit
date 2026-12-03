@@ -99,8 +99,9 @@ for (const [fault, role, stage, reason] of failures) test(`names a planted ${fau
 
 for (const [fault, role, stage] of commandFailures) test(`reports a ${fault} command timeout without its error text`, async () => {
   const f = fixture(fault, true);
+  const seconds = fault === 'build' ? 1200 : 600;
   await expect(checkImage(f.options)).rejects.toThrow(
-    `${role} ${stage} failed (timeout after 600s); diagnostics withheld because they may contain connection data`);
+    `${role} ${stage} failed (timeout after ${seconds}s); diagnostics withheld because they may contain connection data`);
 });
 
 test('keeps every image assertion and labels resources for the wrapper', async () => {
@@ -117,6 +118,17 @@ test('keeps every image assertion and labels resources for the wrapper', async (
     || ['volume', 'network'].includes(call.args[0]) && call.args[1] === 'create')) {
     expect(args).toContain('ai-build-kit.run=image-diagnostics-test');
     expect(args).toContain('ai-build-kit.scope=fixture');
+  }
+});
+
+test('allows twenty minutes only for the Docker build and load', async () => {
+  const f = fixture();
+  await checkImage(f.options);
+  const builds = f.calls.filter(({ args }) => args[0] === 'buildx' && args[1] === 'build');
+  expect(builds).toHaveLength(1);
+  expect(builds[0].args).toContain('--load');
+  for (const call of f.calls) {
+    expect(call.options.timeout).toBe(call === builds[0] ? 1_200_000 : 600_000);
   }
 });
 
