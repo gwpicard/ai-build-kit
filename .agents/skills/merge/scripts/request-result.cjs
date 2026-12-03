@@ -31,7 +31,7 @@ function readPair(requestText, resultText) {
 const exchanges = require('./tool-exchange.cjs');
 function readResult(requestText, resultText) {
   const outcome = readPair(requestText, resultText);
-  if (outcome.read === 'usable' && ['health', 'logs'].includes(outcome.action) &&
+  if (outcome.read === 'usable' && ['health', 'logs', 'preview', 'release'].includes(outcome.action) &&
       JSON.parse(resultText).evidence.startsWith(exchanges.prefix)) {
     return { read: 'refused', reason: 'read the result from its prepared invocation' };
   }
@@ -59,7 +59,15 @@ if (require.main === module) {
       console.log(exchanges.prepare(paths[1], null, 'logs', Number(paths[2])));
       return;
     }
-    if (['read-health', 'read-logs'].includes(paths[0]) && paths.length === 3) {
+    if (paths[0] === 'prepare-preview' && paths.length === 5 && ['true', 'false'].includes(paths[4])) {
+      console.log(exchanges.prepare(paths[1], paths[3], 'preview', null, { branch: paths[2], migration: paths[4] === 'true' }));
+      return;
+    }
+    if (paths[0] === 'prepare-release' && paths.length === 4 && ['true', 'false'].includes(paths[3])) {
+      console.log(exchanges.prepare(paths[1], paths[2], 'release', null, { migration: paths[3] === 'true' }));
+      return;
+    }
+    if (['read-health', 'read-logs', 'read-preview', 'read-release'].includes(paths[0]) && paths.length === 3) {
       outcome = exchanges.readBound(paths[1], paths[2], readPair, paths[0].slice(5));
     }
     else if (paths.length === 2) outcome = readFiles(...paths);
@@ -67,7 +75,7 @@ if (require.main === module) {
   } catch { outcome = { read: 'could-not-read', reason: 'unable to read or prepare this invocation' }; }
   console.log(JSON.stringify(outcome));
   if (outcome.read === 'usable' && outcome.checked_ms !== undefined) {
-    process.exitCode = { passed: 0, failed: 1, 'could-not-check': 2 }[outcome.status];
+    process.exitCode = { passed: 0, failed: 1, 'could-not-check': 2, held: 3 }[outcome.status];
   } else {
     process.exitCode = { usable: 0, refused: 1, 'could-not-read': 2 }[outcome.read];
   }
