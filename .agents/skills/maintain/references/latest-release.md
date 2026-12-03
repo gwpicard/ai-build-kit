@@ -13,11 +13,16 @@ that the offer still stands, even on monthly visits. Exit 0: at most one
 short line. Exit 3: say the check could not run; never call the kit current.
 Exit 4: more than one update route is active; ask which to keep.
 
-Before offering replacement, use `gh api` to download the proposed public
-release's `maintain/scripts/kit-released-copies.json` from its tag into ignored
-`.agents/tmp/kit-released-copies-next.json`. The installed record can predate
-its own release's files.
-Run `scripts/kit-local-edits.py --record <downloaded record> --skills <installed skills folder>`.
+Before offering replacement, set `tag` to the proposed numbered release
+returned by the check, then read the file inventory from that GitHub tag:
+
+```sh
+mkdir -p .agents/tmp
+gh api -H 'Accept: application/vnd.github.raw+json' "repos/gwpicard/ai-build-kit/contents/.agents/skills/maintain/scripts/kit-released-copies.json?ref=$tag" > .agents/tmp/kit-released-copies-next.json
+```
+
+Continue only if the download succeeds. The installed record can predate its
+own release's files. Run `scripts/kit-local-edits.py --record .agents/tmp/kit-released-copies-next.json --skills <installed skills folder>`.
 It compares installed files and missing paths with the installed release's
 record, including committed edits and ignoring generated caches. Exit 0 adds
 nothing to the offer. Exit 1: name each `local-edit` file,

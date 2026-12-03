@@ -50,6 +50,15 @@ git push -q origin deposits
 
 echo "== The commands the kit uses =="
 
+inventory=".agents/skills/maintain/scripts/kit-released-copies.json"
+if REPLAY_TESTBED_KIT="$ROOT/.." REPLAY_TESTBED_VERSION=v1.3.0 "$GH" api -H 'Accept: application/vnd.github.raw+json' \
+  "repos/gwpicard/ai-build-kit/contents/$inventory?ref=v1.3.0" > "$WORK/tag-inventory" &&
+  cmp -s "$WORK/tag-inventory" "$ROOT/../$inventory"; then
+  pass "the tagged source path returns the exact assembled file inventory"
+else
+  fail "reading the tagged file inventory failed or changed its bytes"
+fi
+
 "$GH" --version | grep -q "gh version" \
   && pass "--version answers plainly" \
   || fail "--version did not answer"

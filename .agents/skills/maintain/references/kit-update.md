@@ -1,6 +1,12 @@
 # Finishing a kit update
 
-Before replacement, follow `latest-release.md`'s local-edit check and file-specific approval.
+Follow `latest-release.md` before replacing installed skills. When the new
+skills are already present, finish the project update from those files.
+Keep the person's unfinished edits in place. If they use a separate working
+folder, save the approved update on a branch in this same repository, so
+the next visit can find it. Check the saved branch includes the refreshed
+kit files and excludes the person's edits. If saving fails, report what
+remains in the working folder.
 
 From the project root, run `python3 <installed maintain skill>/scripts/upgrade-check.py`,
 with `--monthly` when the monthly part runs. It changes nothing. Exit 0:
