@@ -1,4 +1,5 @@
 """Test released Host Kit records against the Build Kit working tree."""
+import argparse
 import importlib.util
 import json
 from pathlib import Path
@@ -24,7 +25,7 @@ def expect(args, expected, *, stdin=None, diagnostic=None):
         raise ValueError(f'{Path(str(args[1])).name}: expected exit {expected} for {args[2]}')
 
 
-def compare(work):
+def compare(work, handover):
     host = work / 'host'
     spec = importlib.util.spec_from_file_location('vendor', PIN_CHECK)
     vendor = importlib.util.module_from_spec(spec)
@@ -43,10 +44,9 @@ def compare(work):
         return 2
 
     fixtures = host / '.agents/tests/fixtures/contracts'
-    template = ROOT / 'templates/nextjs-postgres/hosting/handover.json'
     read = [python, host / '.agents/tools/record_validation.py', 'handover']
-    expect([*read, template], 0)
-    missing = json.loads(template.read_text())
+    expect([*read, handover], 0)
+    missing = json.loads(handover.read_text())
     del missing['processes']
     sample = work / 'missing-processes.json'
     sample.write_text(json.dumps(missing))
@@ -64,7 +64,7 @@ def compare(work):
                   ROOT / 'templates/nextjs-postgres/tests/fixtures/request-results.json'):
         expect([python, __file__, 'pairs', cases], 0)
         expect(['node', ROOT / '.agents/tests/lib/request-results.cjs', cases], 0)
-    print(f'passed: release reader checked the template and its fault; both valid and {len(invalid)} invalid host records checked')
+    print(f'passed: release reader checked the handover and its planted fault; both valid and {len(invalid)} invalid host records checked')
     return 0
 
 
@@ -98,5 +98,8 @@ if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'pairs':
         pairs(Path(sys.argv[2]))
     else:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--handover', type=Path, default=ROOT / 'templates/nextjs-postgres/hosting/handover.json')
+        args = parser.parse_args()
         with tempfile.TemporaryDirectory() as folder:
-            sys.exit(compare(Path(folder)))
+            sys.exit(compare(Path(folder), args.handover))

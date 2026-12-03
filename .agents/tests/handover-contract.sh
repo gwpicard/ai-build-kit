@@ -2,6 +2,7 @@
 # handover-contract.sh: prove the released schema validates a copied project and rejects planted handover drift.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_PREFIX GIT_SHALLOW_FILE GIT_REPLACE_REF_BASE GIT_NO_REPLACE_OBJECTS GIT_CONFIG GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM GIT_CONFIG_NOSYSTEM
 set -eu
+case "$#:$*" in 0:|1:--cross-kit) ;; *) echo "Use handover-contract.sh [--cross-kit]" >&2; exit 2 ;; esac
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 WORK=$(mktemp -d)
 trap 'rm -R "$WORK"' EXIT
@@ -40,3 +41,6 @@ assert.equal(record.sign_in.staff.provider, 'google');
 assert.equal(record.residency, 'eu');
 assert.deepEqual(record.recovery, { max_data_loss_hours: 24, max_restore_hours: 8 });
 JS
+if [ "${1:-}" = --cross-kit ]; then
+  "$ROOT/.agents/tests/cross-kit-contract.sh" --handover "$PROJECT/hosting/handover.json"
+fi
