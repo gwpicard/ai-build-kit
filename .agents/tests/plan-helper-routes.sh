@@ -204,8 +204,24 @@ missing_pointers() {
 
 # A path into a named skill at a fixed project folder is the form this replaced.
 fixed_paths_in() {
-  grep -nE '\.(agents|claude)/skills/[a-z-]+/' "$@" 2>/dev/null || true
+  # A GitHub contents request names the public source tree for every install route.
+  awk '{
+    original = $0
+    gsub(/repos\/gwpicard\/ai-build-kit\/contents\/\.agents\/skills\//, "repository-source/")
+    if ($0 ~ /\.(agents|claude)\/skills\/[a-z-]+\//) print FILENAME ":" FNR ":" original
+  }' "$@"
 }
+
+fixture="$SCRATCH/fixed-route-check.txt"
+printf '%s\n' \
+  'gh api repos/gwpicard/ai-build-kit/contents/.agents/skills/maintain/scripts/inventory.json' \
+  'gh api repos/gwpicard/ai-build-kit/contents/.agents/skills/maintain/scripts/x > .agents/skills/maintain/out' \
+  'read the local .claude/skills/maintain/scripts/x' > "$fixture"
+if [ "$(fixed_paths_in "$fixture" | cut -d: -f2 | tr '\n' ' ')" = "2 3 " ]; then
+  pass "remote inventory requests keep local paths on the same line checked"
+else
+  fail "a remote inventory URL hid a local installed path"
+fi
 
 pointers_resolve() {
   route=$1
