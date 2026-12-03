@@ -1,4 +1,4 @@
-// The local invocation binds a schema 1.1 health result to the original caller.
+// Bind a schema 1.1 operational result to the original local caller.
 const fs = require('node:fs');
 const { join, resolve, dirname, sep } = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
@@ -29,7 +29,8 @@ function recordDigest(root) {
     throw err;
   }
 }
-function prepare(project, expected) {
+function prepare(project, expected, action = 'health', minutes = null) {
+  if (action === 'logs' && (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440)) throw Error('invalid log interval');
   const root = fs.realpathSync(project);
   if (expected !== null && !commit.test(expected)) throw Error('invalid expected commit');
   const handover = 'hosting/handover.json';
@@ -46,7 +47,9 @@ function prepare(project, expected) {
     checkedPath(folder);
   }
   fs.mkdirSync(join(root, exchange), { mode: 0o700 });
-  const request = JSON.stringify({ action: 'health', tool, handover }, null, 2) + '\n';
+  const fields = { action, tool, handover };
+  if (action === 'logs') fields.minutes = minutes;
+  const request = JSON.stringify(fields, null, 2) + '\n';
   const invocation = { id, request_sha256: digest(request), expected_commit: expected,
     host_record_sha256: recordHash, created_ms: Date.now() };
   writeNew(join(root, exchange, 'request.json'), request);
@@ -54,10 +57,22 @@ function prepare(project, expected) {
   return exchange;
 }
 
-function readBound(project, exchange, readPair) {
+const logEvents = new Set(['mail.sent', 'mail.failed', 'migration.applied', 'migration.failed',
+  'jobs.queue_error', 'jobs.worker_started', 'jobs.worker_stopped_with_error', 'jobs.attempt_failed',
+  'database.connection_lost']);
+function safeLogs(rows) {
+  return Array.isArray(rows) && rows.length === 2 && rows.every((row, i) =>
+    row && row.role === ['web', 'worker'][i] && Object.keys(row).sort().join(',') === 'entries,role,truncated,withheld' &&
+    typeof row.truncated === 'boolean' && Number.isInteger(row.withheld) && row.withheld >= 0 &&
+    Array.isArray(row.entries) && row.entries.length + row.withheld <= 32 &&
+    row.entries.every(item => item && Object.keys(item).sort().join(',') === 'at,event' && logEvents.has(item.event) &&
+      typeof item.at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(item.at)));
+}
+
+function readBound(project, exchange, readPair, expectedAction) {
   const root = fs.realpathSync(project);
   const id = exchange.slice(prefix.length);
-  const refused = { read: 'refused', reason: 'health result differs from the prepared invocation' };
+  const refused = { read: 'refused', reason: 'result differs from the prepared invocation' };
   if (!exchange.startsWith(prefix) || !idPattern.test(id)) return refused;
   const folder = checkedPath(join(root, exchange));
   function read(name) { return fs.readFileSync(checkedPath(join(folder, name)), 'utf8'); }
@@ -69,17 +84,25 @@ function readBound(project, exchange, readPair) {
   const invocation = parse(read('invocation.json')), evidence = parse(read('evidence.json'));
   const handover = parse(fs.readFileSync(checkedPath(join(root, 'hosting/handover.json')), 'utf8'));
   const now = Date.now();
-  if (request.action !== 'health' || request.handover !== 'hosting/handover.json' || request.tool !== handover.tool.name ||
+  if (!['health', 'logs'].includes(request.action) || (expectedAction && request.action !== expectedAction) ||
+      request.handover !== 'hosting/handover.json' || request.tool !== handover.tool.name ||
       response.evidence !== exchange + '/evidence.json' || evidence.tool !== request.tool ||
       invocation.id !== id || evidence.id !== id || invocation.request_sha256 !== digest(requestText) ||
       evidence.request_sha256 !== invocation.request_sha256 || evidence.expected_commit !== invocation.expected_commit ||
       evidence.host_record_sha256 !== invocation.host_record_sha256 || recordDigest(root) !== invocation.host_record_sha256 ||
       (invocation.expected_commit !== null && !commit.test(invocation.expected_commit)) ||
-      evidence.status !== response.status || response.running_commit !== evidence.running_commit ||
+      evidence.status !== response.status ||
       !Number.isSafeInteger(invocation.created_ms) || !Number.isSafeInteger(evidence.checked_ms) ||
       evidence.checked_ms < invocation.created_ms || now < evidence.checked_ms || now - invocation.created_ms > windowMs ||
-      (response.status === 'passed' && (invocation.host_record_sha256 === null || !commit.test(response.running_commit) ||
-        (invocation.expected_commit !== null && response.running_commit !== invocation.expected_commit)))) return refused;
+      (response.status === 'passed' && invocation.host_record_sha256 === null)) return refused;
+  if (request.action === 'logs') {
+    if (invocation.expected_commit !== null || evidence.minutes !== request.minutes ||
+        (response.status === 'passed' ? !safeLogs(evidence.logs) : evidence.logs !== null)) return refused;
+    return { ...outcome, minutes: evidence.minutes, logs: evidence.logs, checked_ms: evidence.checked_ms };
+  }
+  if (response.running_commit !== evidence.running_commit || (response.status === 'passed' &&
+      (!commit.test(response.running_commit) || (invocation.expected_commit !== null &&
+        response.running_commit !== invocation.expected_commit)))) return refused;
   return { ...outcome, running_commit: response.running_commit, checked_ms: evidence.checked_ms };
 }
 

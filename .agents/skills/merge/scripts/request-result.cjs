@@ -28,20 +28,20 @@ function readPair(requestText, resultText) {
   return outcome;
 }
 
-const health = require('./health-exchange.cjs');
+const exchanges = require('./tool-exchange.cjs');
 function readResult(requestText, resultText) {
   const outcome = readPair(requestText, resultText);
-  if (outcome.read === 'usable' && outcome.action === 'health' &&
-      JSON.parse(resultText).evidence.startsWith(health.prefix)) {
-    return { read: 'refused', reason: 'read the health result from its prepared invocation' };
+  if (outcome.read === 'usable' && ['health', 'logs'].includes(outcome.action) &&
+      JSON.parse(resultText).evidence.startsWith(exchanges.prefix)) {
+    return { read: 'refused', reason: 'read the result from its prepared invocation' };
   }
   return outcome;
 }
 function readFiles(request, response) {
-  const bound = health.location(request, response);
-  if (bound) return health.readBound(bound.root, bound.exchange, readPair);
-  if (health.isExchangePath(request) || health.isExchangePath(response)) {
-    return { read: 'refused', reason: 'supply files from the same health invocation' };
+  const bound = exchanges.location(request, response);
+  if (bound) return exchanges.readBound(bound.root, bound.exchange, readPair);
+  if (exchanges.isExchangePath(request) || exchanges.isExchangePath(response)) {
+    return { read: 'refused', reason: 'supply files from the same invocation' };
   }
   return readResult(readFileSync(request, 'utf8'), readFileSync(response, 'utf8'));
 }
@@ -52,10 +52,16 @@ if (require.main === module) {
   let outcome;
   try {
     if (paths[0] === 'prepare-health' && (paths.length === 2 || paths.length === 3)) {
-      console.log(health.prepare(paths[1], paths[2] ?? null));
+      console.log(exchanges.prepare(paths[1], paths[2] ?? null));
       return;
     }
-    if (paths[0] === 'read-health' && paths.length === 3) outcome = health.readBound(paths[1], paths[2], readPair);
+    if (paths[0] === 'prepare-logs' && paths.length === 3 && /^\d+$/.test(paths[2])) {
+      console.log(exchanges.prepare(paths[1], null, 'logs', Number(paths[2])));
+      return;
+    }
+    if (['read-health', 'read-logs'].includes(paths[0]) && paths.length === 3) {
+      outcome = exchanges.readBound(paths[1], paths[2], readPair, paths[0].slice(5));
+    }
     else if (paths.length === 2) outcome = readFiles(...paths);
     else outcome = { read: 'could-not-read', reason: 'supply a request and its result or a prepared invocation' };
   } catch { outcome = { read: 'could-not-read', reason: 'unable to read or prepare this invocation' }; }

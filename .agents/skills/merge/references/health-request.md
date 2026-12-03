@@ -1,4 +1,4 @@
-# Read live tool health
+# Read live tool health and logs
 
 Use the Build Kit merge skill's `scripts/request-result.cjs` with Node.
 From the tool project, run `node <reader> prepare-health .`. To check a
@@ -19,3 +19,12 @@ expired or mismatched read before using it as evidence.
 Each invocation has five minutes for a fresh read. Prepare another invocation
 for a retry or later visit. Keep the local files together while the check is
 under review; remove the exchange when its evidence is no longer needed.
+
+For recent logs, run `node <reader> prepare-logs . <minutes>` with a whole
+number from 1 to 1440. Pass the exchange to the installed check-live skill's
+`scripts/logs_request.py --project . --exchange <exchange> --place <place-record>
+--deployment <verified-deployment-receipt>`. Run `node <reader> read-logs .
+<exchange>` and report the requested window, withheld line counts and any
+truncation. A passed log read can contain application failures. The kit
+returns recognised event names, roles and timestamps. Private fields and
+unstructured messages stay on the host.
