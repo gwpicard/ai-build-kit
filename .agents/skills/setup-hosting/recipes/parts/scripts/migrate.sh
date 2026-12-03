@@ -93,8 +93,15 @@ if grep -qi 'local database is up to date' "$out"; then
 fi
 # The names after "Would push", read without the colour codes a terminal adds.
 esc=$(printf '\033')
-waiting=$(sed "s/$esc\[[0-9;]*m//g" "$out" | awk '/[Ww]ould push/ { on = 1; next } on' |
-  grep -Eo '[0-9]+_[^[:space:]]*\.sql' | paste -sd' ' -)
+# CLI 3 also prints a JSON summary that repeats the list. Only the displayed
+# migration rows belong here. Keep their order when reporting the planned push.
+waiting=$(sed "s/$esc\\[[0-9;]*m//g" "$out" | awk '
+  /[Ww]ould push/ { listing = 1; next }
+  listing && /^[[:space:]]*(•[[:space:]]*)?[0-9]+_[^[:space:]]*\.sql[[:space:]]*$/ {
+    sub(/^[[:space:]]*(•[[:space:]]*)?/, "")
+    sub(/[[:space:]]+$/, "")
+    print
+  }' | paste -sd' ' -)
 if [ -z "$waiting" ] && { grep -qi 'would push' "$out" || ! grep -qi 'up to date' "$out"; }; then
   cl_cannot "Supabase's answer named no migration the kit could read, so it cannot tell whether one is waiting."
 fi

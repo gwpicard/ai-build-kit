@@ -292,6 +292,8 @@ rr_said yes "the password file does not look like a password"
 if tail -n "+$((rr_mark + 1))" "$RR_CALLS" | grep -q '^supabase link '; then
   rr_fail "migrate.sh connected before checking the password file"
 fi
+rr_case 1 bad RR_CLI_VERSION=3.4.0 RR_DRY=mixed migrate.sh
+rr_said yes "The database lacks these migrations main holds: 20260101000000_first.sql 20260102000000_next.sql."
 rr_case 2 good RR_DRY=nameless migrate.sh
 rr_case 0 good migrate.sh --apply liveref
 rr_case 1 bad migrate.sh --apply liveref
