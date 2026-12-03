@@ -33,7 +33,7 @@ Run `check-sensitive-areas.sh --change <base>` and report each area. For an
 accepted area, state its name and the plain date. Exit 1 means the area is
 open and holds the merge.
 
-On a live project, make these read-only checks before asking:
+On a live project, collect this evidence before asking:
 
 - Load the `evidence-run` skill for the piece.
 - For Host Kit operations, follow `references/health-request.md`.
@@ -41,6 +41,7 @@ On a live project, make these read-only checks before asking:
   using `fit-check`'s “Rechecks and going live”. Record gaps once in the changelog;
   they are warnings.
 - For a database change, request a preview for this commit and its migration.
+  Give its exchange to the approved merge with `--preview-exchange <exchange>`.
   A failed or unavailable rehearsal holds the merge. Read the host record
   before explaining whether merging releases the tool.
 
@@ -82,7 +83,7 @@ it as a piece.
 Make an approved merge on the pull request itself. Record the approval with the
 `records` skill's `scripts/approval.py`, as `approval.py yes "merge pull
 request <number>" --words "<their words>"`, then run
-`scripts/merge.py --approved <number>`. Exit 0
+`scripts/merge.py --approved <number>`, adding `--preview-exchange <exchange>` for a hosted migration. Exit 0
 merged. Exit 1 means a check, review box, a review of an earlier version or
 a risk area holds it; exit 2
 means a required read/check could not run or GitHub refused. Say what stopped

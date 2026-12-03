@@ -962,7 +962,7 @@ open(p, "w").write(s.replace(old, new, 1))'
       ;;
     auto-migration-pass)
       edit "$tree/.agents/skills/merge/scripts/merge.py" 'import os
-p=os.environ["MUTATE_TARGET"]; s=open(p).read(); old="    if any(re.search(r\"(^|/)(migrations?|alembic|versions?)(/|$)|\\.(sql)$\", p, re.I) for p in paths):\n        stop(\"merge: this piece changes a migration; it needs your approval, naming this pull request\")\n"; assert old in s; open(p,"w").write(s.replace(old,"",1))'
+p=os.environ["MUTATE_TARGET"]; s=open(p).read(); old="    if has_migration(paths):\n        stop(\"merge: this piece changes a migration; it needs your approval, naming this pull request\")\n"; assert old in s; open(p,"w").write(s.replace(old,"",1))'
       ;;
     auto-sensitive-setting-pass)
       edit "$tree/.agents/skills/merge/scripts/merge.py" 'import os

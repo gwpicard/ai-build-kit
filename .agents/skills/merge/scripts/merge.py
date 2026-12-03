@@ -247,10 +247,43 @@ def touched_paths(base, head):
     return result.stdout.splitlines()
 
 
+def has_migration(paths):
+    return any(re.search(r"(^|/)(migrations?|alembic|versions?)(/|$)|\.(sql)$", path, re.I) for path in paths)
+
+
+def require_hosted_preview(data, head, exchange):
+    if not has_migration(touched_paths(data["baseRefOid"], head)):
+        return
+    record = "hosting/host-record.json"
+    target = git("ls-tree", "--name-only", head, "--", record)
+    previous = git("ls-tree", "--name-only", data["baseRefOid"], "--", record)
+    if target.returncode or previous.returncode:
+        stop("merge: could not determine the migration target", 2)
+    if not target.stdout.strip() and not previous.stdout.strip():
+        return
+    if not target.stdout.strip() or git("diff", "--quiet", head, "--", record, "hosting/handover.json").returncode:
+        stop("merge: check out the PR's hosting records and obtain a preview for this migration")
+    if not exchange:
+        stop("merge: the hosted migration needs a passed isolated preview; supply --preview-exchange <exchange>")
+    project = git("rev-parse","--show-toplevel")
+    if project.returncode:
+        stop("merge: could not read the tool project",2)
+    try:
+        read = subprocess.run(["node", str(Path(__file__).with_name("request-result.cjs")), "read-preview",
+                               project.stdout.strip(),exchange],capture_output=True,text=True,timeout=10)
+        result = json.loads(read.stdout)
+    except (OSError,ValueError,subprocess.TimeoutExpired):
+        stop("merge: could not read the selected preview",2)
+    if (read.returncode or result.get("status") != "passed" or result.get("rehearsal") != "passed"
+            or result.get("migration") is not True or result.get("commit") != head
+            or not data.get("headRefName") or result.get("branch") != data["headRefName"]):
+        stop("merge: the preview did not verify this PR branch, commit and migration; the pull request stays open")
+
+
 def auto_holds(data, main, head):
     auto_setting(main)
     paths = touched_paths(data["baseRefOid"], head)
-    if any(re.search(r"(^|/)(migrations?|alembic|versions?)(/|$)|\.(sql)$", p, re.I) for p in paths):
+    if has_migration(paths):
         stop("merge: this piece changes a migration; it needs your approval, naming this pull request")
     def is_setting(path):
         name = Path(path).name.casefold()
@@ -429,12 +462,16 @@ def main(argv):
         return
     if len(argv) == 1 and argv[0].isdigit():
         stop("merge: your approval naming this pull request is required", 1)
+    exchange = None
+    if len(argv) == 4 and argv[0] == "--approved" and argv[2] == "--preview-exchange":
+        exchange = argv[3]
+        argv = argv[:2]
     mode = argv[0] if len(argv) == 2 else ""
     if len(argv) != 2 or mode not in ("--approved", "--auto") or not argv[1].isdigit():
-        stop("usage: merge.py [--approved|--auto] <pull request number>", 2)
+        stop("usage: merge.py [--approved|--auto] <pull request number> [--preview-exchange <exchange>]", 2)
     number = argv[1]
 
-    fields = "body,headRefOid,baseRefOid"
+    fields = "body,headRefOid,baseRefOid,headRefName"
     if mode == "--auto":
         fields += ",closingIssuesReferences"
     pr = gh("pr", "view", number, "--json", fields)
@@ -474,6 +511,7 @@ def main(argv):
         stop("merge: a finding under Worth stopping for is open; the pull request stays open")
 
     if mode == "--approved":
+        require_hosted_preview(data, head, exchange)
         approved_yes("merge pull request " + number)
     merge_effect(head)
     merged = gh("pr", "merge", number, "--merge", "--match-head-commit", head)

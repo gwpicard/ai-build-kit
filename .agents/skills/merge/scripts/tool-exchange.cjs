@@ -127,7 +127,7 @@ function readBound(project, exchange, readPair, expectedAction) {
       if (response.location !== exchange + '/evidence.json' || evidence.running_commit !== request.commit ||
           !Number.isInteger(evidence.loopback_port) || evidence.loopback_port < 1 || evidence.loopback_port > 65535 ||
           fs.existsSync(join(folder, 'closed.json'))) return refused;
-      return { ...outcome, commit: request.commit, address: 'http://127.0.0.1:' + evidence.loopback_port,
+      return { ...outcome, commit: request.commit, branch: request.branch, migration: request.migration, address: 'http://127.0.0.1:' + evidence.loopback_port,
         checked_ms: evidence.checked_ms };
     }
     if (response.location !== undefined || evidence.loopback_port !== null) return refused;

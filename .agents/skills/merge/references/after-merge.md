@@ -1,8 +1,9 @@
 # After a merge
 
 Read the validated host record for this tool. When deploys on merge is enabled,
-tell the person the merge can put this commit live. Request health for the full
-commit and report the returned status. When deployment is manual, report that
+tell the person the merge can put this commit live. Request verification for the full merge commit and pull request. Read
+the observed release result and report the returned status. For a migration,
+report the separate Host rehearsal or its hold. When deployment is manual, report that
 the code was merged and request the release separately. An absent, invalid or
 unavailable record leaves deployment unverified.
 

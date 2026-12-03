@@ -360,4 +360,5 @@ print("ok: red main pauses automatic merge across linked worktrees")
 PY
 ) || fail "automatic-merge holds did not behave as expected"
 
+python3 "$ROOT/.agents/tests/lib/hosted-migration-merge.py" || fail "the hosted migration preview did not hold the approved merge"
 echo "merge-gate.sh: all checks passed"
