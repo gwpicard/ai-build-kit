@@ -494,6 +494,18 @@ def main():
                                "body": "Replay assembly of the current kit; finish with /maintain."})
         return
 
+    # The release is local in this rehearsal. Read the actual assembled record
+    # at the same tagged source path that the installed maintenance guide uses.
+    if command == "api" and os.environ.get("REPLAY_TESTBED_KIT"):
+        relative = ".agents/skills/maintain/scripts/kit-released-copies.json"
+        endpoint = "repos/gwpicard/ai-build-kit/contents/%s?ref=%s" % (
+            relative, os.environ.get("REPLAY_TESTBED_VERSION", ""))
+        if argv == ["api", "-H", "Accept: application/vnd.github.raw+json", endpoint]:
+            record = os.path.join(os.environ["REPLAY_TESTBED_KIT"], relative)
+            with open(record, encoding="utf-8") as handle:
+                sys.stdout.write(handle.read())
+            return
+
     if command in ("--version", "version"):
         print("gh version 2.0.0 (rehearsal stand-in)")
         return
