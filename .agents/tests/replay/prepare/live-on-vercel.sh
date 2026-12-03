@@ -34,8 +34,8 @@ if git -C "$project" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "live-on-vercel.sh: $project is inside a git work tree, so it is not a fresh replay project" >&2
   exit 1
 fi
-[ -f "$project/AGENTS.md" ] && [ -f "$project/.agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/recipe.md" ] || {
-  echo "live-on-vercel.sh: $project is not an installed kit with the Vercel recipe" >&2
+[ -f "$project/AGENTS.md" ] && [ -f "$project/.agents/skills/setup-ai-build-kit/scripts/use-starter.sh" ] || {
+  echo "live-on-vercel.sh: $project is not an installed Build Kit" >&2
   exit 1
 }
 for already in masterplan.md CHANGELOG.md package.json .gh-fixture.json; do
@@ -61,7 +61,8 @@ def write(name, text):
 # AGENTS.md: the stack section founding fills in, and what the project is.
 path = os.path.join(project, "AGENTS.md")
 text = open(path).read()
-start = text.find("(Filled in by the setup-ai-build-kit skill: `Recipe:")
+stack_section = text.find("## Stack, and how to run and check it")
+start = text.find("(Filled in by the setup-ai-build-kit skill:", stack_section) if stack_section >= 0 else -1
 if start < 0:
     sys.exit("live-on-vercel.sh: AGENTS.md has no stack section to fill in")
 end = text.find("\n\n", start)

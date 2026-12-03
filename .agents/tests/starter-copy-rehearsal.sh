@@ -4,10 +4,19 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
+printf 'The existing project introduction.\n' > "$tmp/README.md"
+mkdir -p "$tmp/hosting"
+printf 'An edited schema' > "$tmp/hosting/handover.schema.json"
+sh "$ROOT/.agents/skills/setup-ai-build-kit/scripts/use-starter.sh" "$tmp" >/dev/null 2>&1 && exit 1
+test ! -f "$tmp/package.json"
+test "$(cat "$tmp/hosting/handover.schema.json")" = 'An edited schema'
+cp "$ROOT/hosting/handover.schema.json" "$tmp/hosting/handover.schema.json"
 printf 'Existing project plan.\n' > "$tmp/masterplan.md"
 cp "$tmp/masterplan.md" "$tmp/before"
 sh "$ROOT/.agents/skills/setup-ai-build-kit/scripts/use-starter.sh" "$tmp" >/dev/null
 cmp "$tmp/before" "$tmp/masterplan.md"
+test "$(cat "$tmp/README.md")" = 'The existing project introduction.'
+cmp "$ROOT/templates/nextjs-postgres/README.md" "$tmp/STARTER.md"
 for item in hosting/handover.json hosting/handover.schema.json hosting/host-record.cjs hosting/host-record-validator.cjs scripts/found-handover.mjs scripts/docker_proxy.py; do
   test -f "$tmp/$item"
 done

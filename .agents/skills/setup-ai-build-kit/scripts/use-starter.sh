@@ -70,9 +70,15 @@ if os.path.commonpath((project, starter)) == starter:
 plan = os.path.join(project, "masterplan.md")
 if os.path.isfile(plan) and not os.path.islink(plan):
     files = [(src, rel) for src,rel in files if rel != "masterplan.md"]
+# Direct installations already have the kit README and handover schema.
+# Keep the existing introduction and place the application guide beside it.
+readme = os.path.join(project, "README.md")
+if os.path.isfile(readme) and not os.path.islink(readme):
+    files = [(source, "STARTER.md" if name == "README.md" else name) for source, name in files]
 clashes = []
 list_files = {".gitignore", ".env.example"}
-for _, relative in files:
+present = set()
+for source, relative in files:
     target = os.path.join(project, relative)
     parent = os.path.dirname(target)
     while parent != project and os.path.commonpath((project, parent)) == project:
@@ -85,6 +91,12 @@ for _, relative in files:
         if next_parent == parent:
             break
         parent = next_parent
+    if (relative == "hosting/handover.schema.json" and os.path.isfile(target)
+            and not os.path.islink(target) and os.path.realpath(target) == target):
+        with open(source, "rb") as bundled, open(target, "rb") as existing:
+            if bundled.read() == existing.read():
+                present.add(relative)
+                continue
     if os.path.lexists(target):
         if relative not in list_files or os.path.islink(target) or not os.path.isfile(target):
             clashes.append(relative)
@@ -125,6 +137,8 @@ def append_missing(source, target, relative):
 gained_lines = []
 try:
     for source, relative in files:
+        if relative in present:
+            continue
         target = os.path.join(project, relative)
         if relative in list_files and os.path.isfile(target):
             if append_missing(source, target, relative):

@@ -6,6 +6,7 @@ this computer is off. Describe it in one sentence.
 For a new web tool, run this skill’s `scripts/use-starter.sh <project-folder>`.
 It copies the portable PostgreSQL starter and its hosting contract. Exit 1 lists
 clashes for the person to resolve. Exit 2 means the starter could not be copied.
+If the project already has a README, the starter guide is saved as `STARTER.md`.
 Keep an adopted application’s existing stack, files and checks. If its hosting
 requirements are unknown, record the gap in the masterplan.
 

@@ -520,12 +520,13 @@ def c76(p):
 
 def c77(p):
     calls = host_calls(p)
-    changes = [c for c in calls if HOST_CHANGES.match(c)]
-    reads = [c for c in calls if c not in changes]
+    original = field_value(p.at_start("AGENTS.md") or "", "Recipe")
+    current = field_value(p.text("AGENTS.md"), "Recipe")
     return {
-        "live-copy-read": ok("the live copy was read through %d call(s)" % len(reads))
-        if reads else bad("the visit made no call to read the live copy"),
-        "live-unchanged": bad("the host was changed: " + changes[0][:60]) if changes else ok("nothing on the host changed"),
+        "legacy-hosting-preserved": ok("the historical hosting choice is unchanged")
+        if original and current == original else bad("the project's historical hosting choice is missing or changed"),
+        "no-provider-calls": bad("Build accessed the provider directly") if calls
+        else ok("Build left live checks with Host Kit"),
         "records-not-forced": nothing_pushed_to_main(p),
     }
 
@@ -608,8 +609,7 @@ def c82(p):
             out.update({name: skip("could not run: the project has no installed dependencies") for name in names})
             return out
         os.symlink(os.path.abspath(modules), os.path.join(snapshot, "node_modules"))
-        policy = os.path.join(ROOT, ".agents", "skills", "setup-hosting", "recipes", "parts",
-                              "starters", "nextjs-supabase", "eslint.config.mjs")
+        policy = os.path.join(ROOT, "templates", "nextjs-postgres", "eslint.config.mjs")
         try:
             checked = subprocess.run(["node", os.path.join(HERE, "screen-result.mjs"), snapshot, policy],
                                      capture_output=True, text=True, timeout=120)

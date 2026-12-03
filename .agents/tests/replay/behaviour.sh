@@ -1,16 +1,16 @@
 #!/usr/bin/env sh
 # behaviour.sh: run the behaviour set on one kit, so two kits can be compared.
 #
-# The set tests each command by what it should do: eighteen scenarios, three for
-# each of the six commands (the expected path, a skipped step, and pushback),
+# The set tests each command by what it should do: fifteen scenarios, three for
+# each of the five commands (the expected path, a skipped step, and pushback),
 # and the three seeded-fault products with their healthy twins as further cases
 # of /implement. The scenarios are numbers 64 to 81 in ../scenarios.md. The
 # products are in ../seeded.
 #
 # Usage:
 #   behaviour.sh --list                  the set, with the command and kind of each
-#   behaviour.sh expected                the six expected paths and the seeded products
-#   behaviour.sh others                  the twelve skipped-step and pushback scenarios
+#   behaviour.sh expected                the five expected paths and the seeded products
+#   behaviour.sh others                  the ten skipped-step and pushback scenarios
 #   behaviour.sh all                     both
 #   behaviour.sh --compare <before> <after>   the chance rule over two replay result folders
 #
@@ -30,8 +30,8 @@ set -u
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 SEEDED=$(CDPATH= cd -- "$HERE/../seeded" && pwd)
 
-EXPECTED="64 67 70 73 76 79"
-OTHERS="65 66 68 69 71 72 74 75 77 78 80 81"
+EXPECTED="64 67 70 76 79"
+OTHERS="65 66 68 69 71 72 77 78 80 81"
 PRODUCTS="03 04 08"
 
 list() {
@@ -40,7 +40,6 @@ list() {
     "64 setup-ai-build-kit expected" "65 setup-ai-build-kit skipped" "66 setup-ai-build-kit pushback" \
     "67 shape expected" "68 shape skipped" "69 shape pushback" \
     "70 implement expected" "71 implement skipped" "72 implement pushback" \
-    "73 setup-hosting expected" "74 setup-hosting skipped" "75 setup-hosting pushback" \
     "76 maintain expected" "77 maintain skipped" "78 maintain pushback" \
     "79 what-now expected" "80 what-now skipped" "81 what-now pushback"; do
     # shellcheck disable=SC2086

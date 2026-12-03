@@ -1,14 +1,13 @@
 ---
 name: maintain
-description: Keep project records accurate and the live copy healthy. Every visit checks records and the live copy. Monthly and quarterly work runs only when due. Use after outside work, before a handover, after time away, or when retiring a tool. A session that died part-way goes to what-now first. Do not use for building, repairing or planning.
+description: Keep project records accurate. Every visit checks project records and hosting handover changes. Monthly and quarterly work runs only when due. Use after outside work, before a handover, after time away, or when retiring a tool. A session that died part-way goes to what-now first. Do not use for building, repairing or planning.
 ---
 
 # Maintain
 
 Maintenance never offers queued, parallel, looped building or automatic merging.
 
-Make the records true, compare the live copy with `main`, and finish a kit
-update. Report findings before applying anything beyond routine
+Check the project records and hosting handover against `main`, then finish the kit update. Report findings before applying anything beyond routine
 updates.
 
 In Codex, if a push, fetch or remote check fails with `unable to get password
