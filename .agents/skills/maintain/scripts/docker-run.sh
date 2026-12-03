@@ -5,7 +5,8 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CODEX_RUN_ID=${CODEX_RUN_ID:-$(python3 -c 'import uuid; print(uuid.uuid4())')}
 ABK_DOCKER_SCOPE=$(python3 -c 'import uuid; print(uuid.uuid4().hex)')
 COMPOSE_PROJECT_NAME="abk-$(printf '%s' "$CODEX_RUN_ID" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_-' '-')-$ABK_DOCKER_SCOPE"
-export CODEX_RUN_ID ABK_DOCKER_SCOPE COMPOSE_PROJECT_NAME
+ABK_DOCKER_TMPDIR=$(mktemp -d "${TMPDIR:-/tmp}/abk-docker.XXXXXXXX")
+export CODEX_RUN_ID ABK_DOCKER_SCOPE COMPOSE_PROJECT_NAME ABK_DOCKER_TMPDIR
 child=
 finish() {
   status=$?
@@ -15,6 +16,7 @@ finish() {
     wait "$child" 2>/dev/null || true
   fi
   python3 "$here/docker-resources.py" clean || status=1
+  rm -rf -- "$ABK_DOCKER_TMPDIR" || status=1
   exit "$status"
 }
 trap finish EXIT

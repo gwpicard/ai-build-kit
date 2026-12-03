@@ -21,7 +21,7 @@ function fixture(fault, commandTimeout = false) {
     calls.push({ command, args, options });
     const role = args.at(-1);
     if (args[0] === 'run' && ['web', 'worker'].includes(role)) password = options.env.SMTP_PASSWORD;
-    if (fault === 'build' && args[0] === 'build'
+    if (fault === 'build' && args[0] === 'buildx' && args[1] === 'build'
       || fault === 'network start' && args[0] === 'network' && args[1] === 'create'
       || fault === 'database start' && args[0] === 'run' && args.includes('postgres:17.6-alpine')
       || fault === `${role} start` && args[0] === 'run'
@@ -89,11 +89,6 @@ for (const [fault, role, stage, reason] of failures) test(`names a planted ${fau
     if (call.options.env.SMTP_PASSWORD) expect(printed).not.toContain(call.options.env.SMTP_PASSWORD);
   }
   expect(f.calls.some(call => call.args.includes('--tail'))).toBe(false);
-  const created = f.calls.filter(call => call.args[0] === 'run' && call.args.includes('--name'))
-    .map(call => call.args[call.args.indexOf('--name') + 1]);
-  const removed = f.calls.filter(call => call.args[0] === 'rm').map(call => call.args.at(-1));
-  expect(removed.sort()).toEqual(created.sort());
-  expect(f.calls.some(call => call.args[0] === 'image' && call.args[1] === 'rm')).toBe(true);
   if (fault === 'migration readiness') {
     expect(f.calls.filter(call => call.args.at(-1) === 'migrate')).toHaveLength(0);
   }
@@ -108,7 +103,7 @@ for (const [fault, role, stage] of commandFailures) test(`reports a ${fault} com
     `${role} ${stage} failed (timeout after 600s); diagnostics withheld because they may contain connection data`);
 });
 
-test('keeps every image assertion and removes containers after a pass', async () => {
+test('keeps every image assertion and labels resources for the wrapper', async () => {
   const f = fixture();
   await checkImage(f.options);
   expect(f.reports).toEqual([
@@ -118,12 +113,18 @@ test('keeps every image assertion and removes containers after a pass', async ()
     'Passed: web and worker emit JSON events without credentials',
   ]);
   expect(f.calls.filter(call => call.args[0] === 'run' && call.args.at(-1) === 'migrate')).toHaveLength(2);
-  expect(f.calls.filter(call => call.args[0] === 'rm')).toHaveLength(3);
-  for (const { args } of f.calls.filter(call => ['build', 'run'].includes(call.args[0])
-    || call.args[0] === 'network' && call.args[1] === 'create')) {
+  for (const { args } of f.calls.filter(call => call.args[0] === 'run' || call.args[0] === 'buildx' && call.args[1] === 'build'
+    || ['volume', 'network'].includes(call.args[0]) && call.args[1] === 'create')) {
     expect(args).toContain('ai-build-kit.run=image-diagnostics-test');
     expect(args).toContain('ai-build-kit.scope=fixture');
   }
+});
+
+test('checks a supplied image without starting a builder or deleting the input', async () => {
+  const f = fixture();
+  await checkImage({ ...f.options, image: 'already-built:test' });
+  expect(f.calls.some(({ args }) => ['volume', 'buildx', 'image'].includes(args[0]))).toBe(false);
+  expect(f.calls.some(({ args }) => args.includes('already-built:test') && args.at(-1) === 'migrate')).toBe(true);
 });
 
 test('waits past the socket-only temporary server and migration login failures', async () => {
@@ -182,7 +183,7 @@ test('stops polling at the readiness deadline and withholds the last error', asy
   expect(elapsed).toBe(180_000);
 });
 
-test('the command line withholds build output even if cleanup also fails', () => {
+test('the command line withholds builder setup output', () => {
   vi.stubEnv('CODEX_RUN_ID', 'image-diagnostics-test');
   vi.stubEnv('ABK_DOCKER_SCOPE', 'fixture');
   const work = mkdtempSync(join(tmpdir(), 'image-output-'));
@@ -194,7 +195,7 @@ test('the command line withholds build output even if cleanup also fails', () =>
     });
     expect(result.status).toBe(1);
     expect(result.stdout).toBe('');
-    expect(result.stderr).toBe('web/worker/migrate build failed (exit code 23); diagnostics withheld because they may contain connection data\nContainer cleanup needs checking\n');
+    expect(result.stderr).toBe('web/worker/migrate build failed (exit code 23); diagnostics withheld because they may contain connection data\n');
     expect(result.stderr).not.toContain(canary);
   } finally {
     rmSync(work, { recursive: true, force: true });
