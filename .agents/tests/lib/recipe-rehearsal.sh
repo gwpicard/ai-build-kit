@@ -418,6 +418,8 @@ JSON
     case "${RR_DRY:-}" in
       colour) printf '%s[1mWould push these migrations:%s[0m\n %s[32m•%s[0m %s[1m20260101000000_pinned.sql%s[0m\n' \
         "$esc" "$esc" "$esc" "$esc" "$esc" "$esc" ;;
+      mixed) printf 'Would push these migrations:\n • 20260101000000_first.sql\n • 20260102000000_next.sql\n'
+        printf '%s\n' '{"migrations":["20260101000000_first.sql","20260102000000_next.sql"],"seeds":["20260103000000_seed.sql"]}' ;;
       nameless) printf 'Would push these migrations:\n (one migration)\n' ;;
       *) if bad; then printf 'Would push these migrations:\n • 20260101000000_pinned.sql\n'
          else echo "Remote database is up to date."; fi ;;
