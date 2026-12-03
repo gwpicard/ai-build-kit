@@ -68,8 +68,9 @@ if ! cmp -s "$SKILL_ROOT/templates/foundation/codex-github-check.py" "$recovery"
   chmod 755 "$recovery"
 fi
 location="$PROJECT_ROOT/.agents/tools/codex-setup-path"
-if [ ! -f "$location" ] || [ "$(cat "$location")" != "$SKILL_ROOT" ]; then
-  printf '%s\n' "$SKILL_ROOT" > "$location"
+skill_location=${SKILL_ROOT#"$PROJECT_ROOT/"}
+if [ ! -f "$location" ] || [ "$(cat "$location")" != "$skill_location" ]; then
+  printf '%s\n' "$skill_location" > "$location"
 fi
 
 if [ -f "$destination" ] && cmp -s "$HELPER" "$destination"; then

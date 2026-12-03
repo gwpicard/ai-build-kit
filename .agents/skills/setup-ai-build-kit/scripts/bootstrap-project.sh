@@ -214,7 +214,7 @@ echo "AI Build Kit prepared $created project file(s) and kept $kept existing fil
 validate_foundation_file codex-github-check.py .agents/tools/codex-setup-path
 if [ ! -e "$PROJECT_ROOT/.agents/tools/codex-setup-path" ] && \
    [ ! -L "$PROJECT_ROOT/.agents/tools/codex-setup-path" ]; then
-  printf '%s\n' "$SKILL_ROOT" > "$PROJECT_ROOT/.agents/tools/codex-setup-path"
+  printf '%s\n' "${SKILL_ROOT#"$PROJECT_ROOT/"}" > "$PROJECT_ROOT/.agents/tools/codex-setup-path"
 fi
 
 # The pre-push guard runs only once Git is pointed at it. A project that is not

@@ -24,7 +24,9 @@ def launcher_path(project=None, skill=None):
                    (".agents/skills", ".claude/skills", "agent-plugin/skills")]
     pointer = project / ".agents/tools/codex-setup-path"
     if pointer.is_file():
-        candidates.append(Path(pointer.read_text().strip()))
+        location = Path(pointer.read_text().strip())
+        if location.is_absolute() or ".." not in location.parts:
+            candidates.append(project / location)
     here = Path(__file__).resolve()
     if here.parent.name == "foundation":
         candidates.append(here.parents[2])
