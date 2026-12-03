@@ -188,6 +188,7 @@ docker volume create "$COMPOSE_PROJECT_NAME-sdk" >/dev/null
         assert result.returncode == 0, result.stderr
         assert not resources.inventory((work / "scope").read_text()), "SDK-created resources survived"
         print("ok: SDK resource labels, implicit volumes, exec streams and registry base image retention")
+    subprocess.run([sys.executable, str(Path(__file__).with_name("template-image-cleanup.py"))], check=True)
     return 0
 
 

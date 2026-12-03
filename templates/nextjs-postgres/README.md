@@ -287,7 +287,11 @@ The example recovery targets are placeholders for the founding conversation.
 
 `npm run test:image` builds one image, runs each role against a fresh local
 database and checks health before, during and after the worker runs. It also
-checks database failure and JSON output, then removes its containers and image.
+checks database failure and JSON output. The check runs a dedicated rootless
+BuildKit container and keeps its intermediate layers in a private Docker volume.
+The wrapper removes the labelled containers, volume, network and result image on
+exit, including interruption. A first run pulls the pinned BuildKit image. Registry
+images remain available for other checks.
 The database and website receive Docker-assigned loopback ports.
 Dependency advisory findings and their runtime reach are recorded in
 [Dependency audit](DEPENDENCIES.md).

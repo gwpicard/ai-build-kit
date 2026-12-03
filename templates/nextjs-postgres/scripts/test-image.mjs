@@ -13,22 +13,31 @@ class ImageCheckFailure extends Error {
   }
 }
 
+// BuildKit keeps intermediate layers inside this daemon's state volume. The
+// outer docker-run.sh removes both by their labels, even if Node is interrupted.
+export function buildCheckImage(docker, labels, image) {
+  const state = docker(['volume', 'create', ...labels]);
+  const daemon = docker(['run', '-d', ...labels,
+    '--mount', `type=volume,source=${state},target=/home/user/.local/share/buildkit`,
+    '--security-opt', 'seccomp=unconfined', '--security-opt', 'apparmor=unconfined',
+    '--security-opt', 'systempaths=unconfined',
+    'moby/buildkit:v0.35.1-rootless@sha256:7d02292556e66feea6d2d89b7ec143503b57e4f59a4efc6b7ece8547e4d3e5be']);
+  const builder = docker(['buildx', 'create', '--driver', 'remote', `docker-container://${daemon}`]);
+  docker(['buildx', 'build', '--builder', builder, '--load', '--provenance=false', ...labels, '-t', image, '.']);
+}
+
 export async function checkImage({ spawn = spawnSync, request = fetch, sleep = delay, waitMs = 180_000,
   image: suppliedImage, report = console.log } = {}) {
 
   if (!process.env.ABK_DOCKER_SCOPE || !process.env.CODEX_RUN_ID) throw new Error('Run through scripts/docker-run.sh');
   const id = `handover-image-${randomBytes(6).toString('hex')}`;
-  const scratch = mkdtempSync(join(tmpdir(), id));
+  const scratch = mkdtempSync(join(process.env.ABK_DOCKER_TMPDIR || tmpdir(), id));
   const image = suppliedImage ?? `${id}:test`;
-  const ownImage = !suppliedImage;
-  const containers = [];
-  let network = false;
   const env = { ...process.env, BUILDX_CONFIG: join(scratch, 'buildx') };
   const labels = ['--label', `ai-build-kit.run=${env.CODEX_RUN_ID}`,
     '--label', `ai-build-kit.scope=${env.ABK_DOCKER_SCOPE}`];
   let context = { role: 'web/worker/migrate', stage: 'build' };
   let stderr = '';
-  let failure;
   function at(role, stage) { context = { role, stage }; }
   function run(command, args, extra = {}) {
     const result = spawn(command, args, { env: { ...env, ...extra }, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 600_000 });
@@ -50,11 +59,11 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
     throw new ImageCheckFailure(context, `timeout after ${waitMs / 1000}s`);
   }
   try {
-    if (ownImage) docker(['build', ...labels, '-t', image, '.']);
+    if (!suppliedImage) buildCheckImage(docker, labels, image);
     at('migrate', 'start');
-    docker(['network', 'create', ...labels, id]); network = true;
+    docker(['network', 'create', ...labels, id]);
     const password = randomBytes(24).toString('hex');
-    const db = `${id}-db`; containers.push(db);
+    const db = `${id}-db`;
     at('migrate', 'start');
     docker(['run', ...labels, '-d', '--name', db, '--network', id, '--network-alias', 'database',
       '--tmpfs', '/var/lib/postgresql/data', '-p', '127.0.0.1::5432',
@@ -101,7 +110,7 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
       SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'fixture', SMTP_PASSWORD: password,
       MAIL_FROM: 'tool@example.test', SOURCE_COMMIT: 'a'.repeat(40) };
     const options = Object.keys(runtime).flatMap(name => ['-e', name]);
-    const web = `${id}-web`; containers.push(web);
+    const web = `${id}-web`;
     at('web', 'start');
     docker(['run', ...labels, '-d', '--name', web, '--network', id, '-p', '127.0.0.1::3000', ...mounts, ...options, image, 'web'], runtime);
     const webPort = docker(['port', web, '3000/tcp']).split(':').at(-1);
@@ -109,7 +118,7 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
     at('web', 'health');
     await until(async () => (await health()).status === 503);
     assert.equal((await (await health()).json()).database, 'ok');
-    const worker = `${id}-worker`; containers.push(worker);
+    const worker = `${id}-worker`;
     at('worker', 'start');
     docker(['run', ...labels, '-d', '--name', worker, '--network', id, ...options, image, 'worker'], runtime);
     at('worker', 'heartbeat');
@@ -133,22 +142,10 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
     }
     report('Passed: web and worker emit JSON events without credentials');
   } catch (error) {
-    failure = error instanceof ImageCheckFailure ? error : new ImageCheckFailure(context, 'check exit code 1');
-  }
-  finally {
-    let failed = false;
-    for (const name of containers.reverse()) {
-      try { docker(['rm', '-f', '-v', name]); } catch { failed = true; }
-    }
-    if (network) { try { docker(['network', 'rm', id]); } catch { failed = true; } }
-    if (ownImage) { try { docker(['image', 'rm', image]); } catch { failed = true; } }
+    throw error instanceof ImageCheckFailure ? error : new ImageCheckFailure(context, 'check exit code 1');
+  } finally {
     rmSync(scratch, { recursive: true });
-    if (failed) {
-      failure ??= new ImageCheckFailure(context, 'check exit code 1');
-      failure.message += '\nContainer cleanup needs checking';
-    }
   }
-  if (failure) throw failure;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
