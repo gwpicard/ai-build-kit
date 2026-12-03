@@ -33,6 +33,13 @@ with tempfile.TemporaryDirectory() as work:
     assert ('adapter','.claude/commands/setup-hosting.md') in leftovers['skill_findings'](str(root))
     adapter.write_text(adapter.read_text()+'A local edit\n')
     assert ('adapter','.claude/commands/setup-hosting.md') not in leftovers['skill_findings'](str(root))
+    # A stale Build lock can coexist with a replacement Host skill reached by a link.
+    host_skill = root/'other/skills/setup-hosting'
+    host_skill.mkdir(parents=True)
+    (host_skill/'SKILL.md').write_text('---\nname: setup-hosting\ndescription: A different hosting kit\n---\n')
+    (root/'.agents/skills/setup-hosting').symlink_to(host_skill, target_is_directory=True)
+    lock.write_text(json.dumps({'skills':{'setup-hosting':{'source':'gwpicard/ai-build-kit'}}}))
+    assert ('installer','setup-hosting') not in leftovers['skill_findings'](str(root))
     record=root/'proof.md'
     areas=('Provision','Deploy','Company sign-in','Files','Jobs','Backup and restore','Previews','Rollback')
     rows=['Real run: 2026-01-15; versions: fixture=1.0']+[area+': passed - synthetic fixture' for area in areas]

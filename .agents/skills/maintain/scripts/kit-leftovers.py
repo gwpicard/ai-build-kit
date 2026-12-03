@@ -244,8 +244,15 @@ def skill_findings(project):
             if name == "setup-hosting":
                 paths = [os.path.join(folder, name) for folder in SKILL_FOLDERS
                          if os.path.lexists(os.path.join(project, folder, name))]
-                if any(not real_inside(project, os.path.join(project, path)) or
-                       retired_folder_problem(project, path) for path in paths):
+                def unchanged_build_copy(path):
+                    real = os.path.realpath(os.path.join(project, path))
+                    if not real_inside(project, real):
+                        return False
+                    skill, description = frontmatter(os.path.join(real, "SKILL.md"))
+                    if skill != name or description not in known.get(name, []):
+                        return False
+                    return retired_folder_problem(project, os.path.relpath(real, project)) is None
+                if any(not unchanged_build_copy(path) for path in paths):
                     found.append(("left", name, "the hosting skill is edited, external or no longer a recorded Build copy"))
                     continue
             found.append(("installer", name))

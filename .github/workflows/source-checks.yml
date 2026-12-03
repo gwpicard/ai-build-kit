@@ -75,10 +75,6 @@ jobs:
             .agents/tests/boundary-rules-rehearsal.sh
       - name: Share the restored npm downloads with rehearsal engines
         run: printf 'npm_config_cache=%s\n' "$(npm config get cache)" >> "$GITHUB_ENV"
-      - name: Prepare the starter's database tools
-        uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
-        with:
-          version: 2.117.0
       - name: Install Claude Code
         run: npm install --global @anthropic-ai/claude-code@2.1.289
       - name: Rehearse
