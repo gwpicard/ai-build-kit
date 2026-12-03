@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[3]
 check=ROOT/'.agents/tools/check-host-ownership.py'
 leftovers=runpy.run_path(str(ROOT/'.agents/skills/maintain/scripts/kit-leftovers.py'))
 proof=runpy.run_path(str(ROOT/'.agents/tools/check-host-record-vendor.py'))['complete_proof']
+subprocess.run(['python3',str(check),str(ROOT)],check=True)
 with tempfile.TemporaryDirectory() as work:
     root=Path(work)
     inventory=root/'.agents/tools/kit-inventory.txt'

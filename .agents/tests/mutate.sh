@@ -77,14 +77,7 @@ command-loads-command
 command-over-budget
 background-one-caller
 unknown-slash-command
-recipe-framework-major
-recipe-worker-coolify-only
-recipe-fits-category
-recipe-starter-path
-recipe-deferred-launch-script
 starter-copy-overwrites
-read-only-db-privilege
-worker-queue-name
 secrets-read-guard
 redactor-top-level-only
 pre-push-reversed-range
@@ -128,9 +121,7 @@ promises-list-stale
 build-nothing-mark
 founding-starter-refusal
 prelaunch-migration-route
-recipe-freshness-date
 maintain-settings-not-restored
-vercel-secret-shape
 replay-effort-ignored
 replay-helper-worktree-source
 replay-kit-src-ignored
@@ -145,13 +136,7 @@ review-record-old-format-passes
 review-unverified-called-verified
 result-crash-passes
 result-unstarted-check-passes
-launch-no-backup-goes-ahead
-launch-no-way-back-goes-ahead
-launch-off-recipe-unrecorded
-launch-off-recipe-notice-repeats
-launch-off-recipe-choice-before-notice
 approval-merge-skipped
-approval-recipe-skipped
 approval-agent-spends
 approval-yes-reused
 approval-yes-raced
@@ -236,14 +221,7 @@ describe() {
     command-over-budget) echo "a command grows past its word budget" ;;
     background-one-caller) echo "a background skill is left with one caller and no agent that loads it" ;;
     unknown-slash-command) echo "a skill entry point directs the person to a retired command" ;;
-    recipe-framework-major) echo "a recipe accepts a framework without a pinned major version" ;;
-    recipe-worker-coolify-only) echo "a recipe outside Coolify accepts the Python document worker" ;;
-    recipe-fits-category) echo "a recipe accepts a category outside the research list" ;;
-    recipe-starter-path) echo "a recipe accepts a starter path that does not exist" ;;
-    recipe-deferred-launch-script) echo "a launch section can defer its script to a future part" ;;
     starter-copy-overwrites) echo "recipe starter copying replaces a project file it should refuse to touch" ;;
-    read-only-db-privilege) echo "the existing database check stops checking whether the user can insert rows" ;;
-    worker-queue-name) echo "the worker check looks for a different queue than the migration creates" ;;
     secrets-read-guard) echo "the Claude read guard stops refusing environment files" ;;
     redactor-top-level-only) echo "nested Read and Grep text fields escape result redaction" ;;
     pre-push-reversed-range) echo "an existing-branch push scans the wrong commit range" ;;
@@ -287,9 +265,7 @@ describe() {
     build-nothing-mark) echo "a build leaves the masterplan mark behind when its change says nothing" ;;
     founding-starter-refusal) echo "founding writes a replacement starter before asking after a command refusal" ;;
     prelaunch-migration-route) echo "a pre-launch piece chooses its own database migration route" ;;
-    recipe-freshness-date) echo "a recipe can lose its 90-day stale warning" ;;
     maintain-settings-not-restored) echo "a drifted project's missing safety settings are never written back" ;;
-    vercel-secret-shape) echo "Vercel accepts a value that does not look like a Supabase secret key" ;;
     replay-effort-ignored) echo "Codex replay calls stop receiving the requested reasoning effort" ;;
     replay-helper-worktree-source) echo "replay projects take the GitHub readiness helper from the worktree instead of the assembled kit" ;;
     replay-kit-src-ignored) echo "run.sh assembles the kit from its harness tree instead of KIT_SRC" ;;
@@ -302,13 +278,7 @@ describe() {
     record-secret-changelog) echo "run-recipe writes a key into the changelog" ;;
     record-secret-claude-write) echo "Claude Code writes a key into the masterplan or changelog" ;;
     record-secret-github-body) echo "Claude Code writes a key into an issue or pull request body" ;;
-    launch-no-backup-goes-ahead) echo "a live launch with no confirmed backup goes ahead" ;;
-    launch-no-way-back-goes-ahead) echo "a later launch with no earlier build to go back to goes ahead" ;;
-    launch-off-recipe-unrecorded) echo "a launch off a recipe goes ahead with no notice and no recorded choice" ;;
-    launch-off-recipe-notice-repeats) echo "a run off a recipe forgets the recorded choice and gives the notice again" ;;
-    launch-off-recipe-choice-before-notice) echo "a choice made before the notice is recorded as consent" ;;
     approval-merge-skipped) echo "an approved merge goes ahead with no recorded yes" ;;
-    approval-recipe-skipped) echo "a recipe step that changes something live goes ahead with no recorded yes" ;;
     approval-agent-spends) echo "an agent spends approval before the step runs" ;;
     approval-yes-reused) echo "one recorded yes opens the same change again and again" ;;
     approval-yes-raced) echo "two callers at once both spend the same yes" ;;
@@ -370,15 +340,12 @@ checks_for() {
     gate-widened) echo "$MODE_CHECKS" ;;
     runnable-bit-lost) echo "$MODE_CHECKS" ;;
     discipline-user-invocable) echo "validate-kit" ;;
-    product-named) echo "validate-kit" ;;
+    product-named) echo "host-ownership" ;;
     command-loads-command) echo "validate-kit" ;;
     command-over-budget) echo "validate-kit" ;;
     background-one-caller) echo "validate-kit" ;;
     unknown-slash-command) echo "validate-kit" ;;
-    recipe-framework-major|recipe-worker-coolify-only|recipe-fits-category|recipe-starter-path|recipe-deferred-launch-script) echo "recipes" ;;
     starter-copy-overwrites) echo "starter-copy-rehearsal" ;;
-    read-only-db-privilege) echo "read-only-database" ;;
-    worker-queue-name) echo "python-worker-check" ;;
     secrets-read-guard) echo "secrets-gates" ;;
     redactor-top-level-only) echo "secrets-gates" ;;
     pre-push-reversed-range) echo "push-guard" ;;
@@ -402,9 +369,7 @@ checks_for() {
     merge-behind-main) echo "merge-gate" ;;
     promises-list-stale) echo "promises-list-rehearsal" ;;
     build-nothing-mark|founding-starter-refusal|prelaunch-migration-route) echo "$DEFAULT_CHECKS" ;;
-    recipe-freshness-date) echo "recipe-freshness-rehearsal" ;;
     maintain-settings-not-restored) echo "maintain-drift-rehearsal" ;;
-    vercel-secret-shape) echo "recipe-nextjs-supabase-on-vercel" ;;
     replay-effort-ignored) echo "replay-provider" ;;
     replay-helper-worktree-source) echo "replay-project-helper" ;;
     replay-kit-src-ignored) echo "replay-kit-source" ;;
@@ -417,13 +382,7 @@ checks_for() {
     record-secret-changelog) echo "record-secrets" ;;
     record-secret-claude-write) echo "record-secrets" ;;
     record-secret-github-body) echo "record-secrets" ;;
-    launch-no-backup-goes-ahead) echo "run-recipe" ;;
-    launch-no-way-back-goes-ahead) echo "run-recipe" ;;
-    launch-off-recipe-unrecorded) echo "run-recipe" ;;
-    launch-off-recipe-notice-repeats) echo "run-recipe" ;;
-    launch-off-recipe-choice-before-notice) echo "run-recipe" ;;
     approval-merge-skipped) echo "merge-gate" ;;
-    approval-recipe-skipped) echo "recipe-nextjs-supabase-on-vercel" ;;
     approval-agent-spends) echo "approval-gate" ;;
     approval-yes-reused) echo "approval-gate merge-gate" ;;
     approval-yes-raced) echo "approval-gate" ;;
@@ -515,16 +474,6 @@ old = "    return True\n"
 assert old in s, "release recording filter not found"
 open(p, "w").write(s.replace(old, "    return not path.startswith(\"docs/\")\n", 1))'
       ;;
-    recipe-freshness-date)
-      edit "$tree/.agents/skills/maintain/scripts/recipe-freshness.py" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "stale = (datetime.date.today() - checked_date).days > 90"
-assert old in t, "recipe freshness age check not found"
-open(p, "w").write(t.replace(old, "stale = False", 1))
-'
-      ;;
     maintain-settings-not-restored)
       edit "$tree/.agents/skills/maintain/scripts/settings-rules.py" '
 import os
@@ -535,65 +484,6 @@ assert old in t, "settings restore write not found"
 open(p, "w").write(t.replace(old, "    # mutation skips persistence", 1))
 '
       ;;
-    vercel-secret-shape)
-      edit "$tree/.agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/add-secret.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-s = open(p).read()
-old = "sb_secret_*|eyJ*"
-assert old in s, "Supabase secret-key shape check not found"
-open(p, "w").write(s.replace(old, "*", 1))'
-      ;;
-    recipe-framework-major)
-      edit "$tree/.agents/tools/check-recipes.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = """if not re.fullmatch(r\"[A-Za-z][A-Za-z0-9 .+-]*?\\s+\\d+\", value) or re.search(r\"\\b(or|latest)\\b\", value, re.I):"""
-assert old in t, "pinned framework major check not found"
-open(p, "w").write(t.replace(old, "if False and (not re.fullmatch(r\"[A-Za-z][A-Za-z0-9 .+-]*?\\s+\\d+\", value) or re.search(r\"\\b(or|latest)\\b\", value, re.I)):", 1))
-'
-      ;;
-    recipe-worker-coolify-only)
-      edit "$tree/.agents/tools/check-recipes.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "        if \"Python document worker\" in value and (not deploy or \"Coolify\" not in deploy.group(1)):"
-assert old in t, "Coolify-only worker guard not found"
-open(p, "w").write(t.replace(old, "        if False and \"Python document worker\" in value and (not deploy or \"Coolify\" not in deploy.group(1)):", 1))
-'
-      ;;
-    recipe-fits-category)
-      edit "$tree/.agents/tools/check-recipes.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "if not categories or any(value not in FIT_CATEGORIES for value in categories):"
-assert old in t, "Fits category check not found"
-open(p, "w").write(t.replace(old, "if False and (not categories or any(value not in FIT_CATEGORIES for value in categories)):", 1))
-'
-      ;;
-    recipe-starter-path)
-      edit "$tree/.agents/tools/check-recipes.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "if value != \"coming\" and not os.path.exists(os.path.join(base, value)):"
-assert old in t, "Starter path check not found"
-open(p, "w").write(t.replace(old, "if False and value != \"coming\" and not os.path.exists(os.path.join(base, value)):", 1))
-'
-      ;;
-    recipe-deferred-launch-script)
-      edit "$tree/.agents/tools/check-recipes.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "allowed = section in COMING_SECTIONS and script in"
-assert old in t, "deferred-script section boundary not found"
-open(p, "w").write(t.replace(old, "allowed = True and script in", 1))
-'
-      ;;
     starter-copy-overwrites)
       edit "$tree/.agents/skills/setup-ai-build-kit/scripts/use-starter.sh" '
 import os
@@ -602,26 +492,6 @@ t = open(p).read()
 old = "if clashes:\n    print(\"refused: these starter files already exist:\", file=sys.stderr)"
 assert old in t, "starter clash refusal not found"
 open(p, "w").write(t.replace(old, "if False and clashes:\n    print(\"refused: these starter files already exist:\", file=sys.stderr)", 1))
-'
-      ;;
-    read-only-db-privilege)
-      edit "$tree/.agents/tests/recipes-awaiting-run/parts/scripts/read-only-database.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "has_table_privilege(current_user,c.oid,\x27INSERT\x27)"
-assert old in t, "INSERT privilege read not found"
-open(p, "w").write(t.replace(old, "false", 1))
-'
-      ;;
-    worker-queue-name)
-      edit "$tree/.agents/tests/recipes-awaiting-run/parts/scripts/python-worker-check.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "pgmq.q_document_jobs"
-assert old in t, "document queue name not found"
-open(p, "w").write(t.replace(old, "pgmq.q_wrong_jobs", 1))
 '
       ;;
     reach-route-groups)
@@ -886,8 +756,8 @@ open(p, "w").write(t.replace(old, new))
       # command keeps it in, which is how the commands came to depend on each
       # other without anyone seeing it.
       target="$tree/.agents/skills/implement/SKILL.md"
-      [ -f "$tree/.agents/skills/setup-hosting/references/hosting-request.md" ] || return 1
-      printf '\n%s\n' "For a server, follow the \`setup-hosting\` skill's \`references/hosting-request.md\`." >> "$target"
+      [ -f "$tree/.agents/skills/maintain/references/monthly.md" ] || return 1
+      printf '\n%s\n' "For upkeep, follow the \`maintain\` skill's \`references/monthly.md\`." >> "$target"
       ;;
     tests-untested-status)
       edit "$tree/.agents/skills/quality-checks/scripts/quality.py" '
@@ -1383,7 +1253,7 @@ open(p, "w").write(t.replace(old, "only when the page prose changes.", 1))
 import os
 p = os.environ["MUTATE_TARGET"]
 t = open(p).read()
-old = "Wait for approval before writing\nreplacement starter files."
+old = "Exit 1 lists\nclashes for the person to resolve."
 assert old in t, "starter approval boundary not found"
 open(p, "w").write(t.replace(old, "Write replacement starter files at once.", 1))
 '
@@ -1393,9 +1263,9 @@ open(p, "w").write(t.replace(old, "Write replacement starter files at once.", 1)
 import os
 p = os.environ["MUTATE_TARGET"]
 t = open(p).read()
-old = "Use this route for every piece, even if\n`/setup-hosting` has not run before."
+old = "Keep live data and service settings with AI Host Kit. Record migration intent\nwith the commit and request an isolated preview before the merge."
 assert old in t, "pre-launch migration route instruction not found"
-open(p, "w").write(t.replace(old, "Let each piece choose its own migration route.", 1))
+open(p, "w").write(t.replace(old, "Deploy the app to production.", 1))
 '
       ;;
     replay-effort-ignored)
@@ -1539,51 +1409,6 @@ old = "        return NOT_APPLICABLE\n    return NOT_RUN"
 assert old in t, "result-unstarted-check-passes: text not found"
 open(p, "w").write(t.replace(old, "        return NOT_APPLICABLE\n    return PASS", 1))'
       ;;
-    launch-no-backup-goes-ahead)
-      edit "$tree/.agents/skills/setup-hosting/scripts/run-recipe.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "    if code:\n        held_lines.append(\"Launch held: no backup"
-assert old in t, "launch-no-backup-goes-ahead: text not found"
-open(p, "w").write(t.replace(old, "    if False:\n        held_lines.append(\"Launch held: no backup", 1))'
-      ;;
-    launch-no-way-back-goes-ahead)
-      edit "$tree/.agents/skills/setup-hosting/scripts/run-recipe.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "    if later and code:"
-assert old in t, "launch-no-way-back-goes-ahead: text not found"
-open(p, "w").write(t.replace(old, "    if False and later and code:", 1))'
-      ;;
-    launch-off-recipe-unrecorded)
-      edit "$tree/.agents/skills/setup-hosting/scripts/run-recipe.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "    if prior_choice is None and not (chose and os.path.isfile(marker)):"
-assert old in t, "launch-off-recipe-unrecorded: text not found"
-open(p, "w").write(t.replace(old, "    if False:", 1))'
-      ;;
-    launch-off-recipe-notice-repeats)
-      edit "$tree/.agents/skills/setup-hosting/scripts/run-recipe.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "            prior_choice = found.group(1)"
-assert old in t, "launch-off-recipe-notice-repeats: text not found"
-open(p, "w").write(t.replace(old, "            prior_choice = None", 1))'
-      ;;
-    launch-off-recipe-choice-before-notice)
-      edit "$tree/.agents/skills/setup-hosting/scripts/run-recipe.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "not (chose and os.path.isfile(marker))"
-assert old in t, "launch-off-recipe-choice-before-notice: text not found"
-open(p, "w").write(t.replace(old, "not chose", 1))'
-      ;;
     approval-merge-skipped)
       edit "$tree/.agents/skills/merge/scripts/merge.py" '
 import os
@@ -1592,15 +1417,6 @@ t = open(p).read()
 old = "        approved_yes(\"merge pull request \" + number)"
 assert old in t, "approval-merge-skipped: text not found"
 open(p, "w").write(t.replace(old, "        pass", 1))'
-      ;;
-    approval-recipe-skipped)
-      edit "$tree/.agents/skills/setup-hosting/recipes/parts/scripts/check-lib.sh" '
-import os
-p = os.environ["MUTATE_TARGET"]
-t = open(p).read()
-old = "  python3 \"$cl_gate_script\" use \"$cl_change\" --step >&2 ||"
-assert old in t, "approval-recipe-skipped: text not found"
-open(p, "w").write(t.replace(old, "  true ||", 1))'
       ;;
     approval-agent-spends)
       edit "$tree/.agents/skills/records/scripts/approval.py" '

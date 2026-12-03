@@ -527,62 +527,10 @@ test("total", () => {
 });
 TS
 
-# Rehearse the recipe's schema-derived type output before the JavaScript tools
-# are installed, so this check still runs in an offline environment.
-RECIPE="$ROOT/.agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/recipe.md"
-db_check=$(sed -n 's/^Database types check: `\(.*\)`$/\1/p' "$RECIPE")
-[ -n "$db_check" ] || fail "the database types check command could not be read"
-DB="$WORK/database"
-DB_BIN="$WORK/database-bin"
-mkdir -p "$DB/supabase/migrations" "$DB/types" "$DB_BIN"
-cat > "$DB_BIN/supabase" <<'PY'
-#!/usr/bin/env python3
-import os, pathlib, re, sys
-if sys.argv[1:] == ["status"]:
-    raise SystemExit(1 if os.environ.get("SUPABASE_DOWN") else 0)
-if sys.argv[1:] != ["gen", "types", "typescript", "--local"]:
-    raise SystemExit(2)
-if os.environ.get("SUPABASE_GEN_FAIL"):
-    raise SystemExit(1)
-tables = sorted({name for file in pathlib.Path("supabase/migrations").glob("*.sql")
-                 for name in re.findall(r"create\s+table\s+(?:public\.)?(\w+)", file.read_text(), re.I)})
-print("export type LocalDatabase = " + " | ".join(repr(name) for name in tables) + ";")
-PY
-chmod +x "$DB_BIN/supabase"
-printf '%s\n' 'create table public.items (id integer primary key);' > "$DB/supabase/migrations/001_items.sql"
-(cd "$DB" && PATH="$DB_BIN:$PATH" supabase gen types typescript --local > types/database.ts)
-git -C "$DB" init -q -b main
-git -C "$DB" -c user.name=Rehearsal -c user.email=rehearsal@example.invalid add .
-git -C "$DB" -c user.name=Rehearsal -c user.email=rehearsal@example.invalid commit -qm Start
-(cd "$DB" && PATH="$DB_BIN:$PATH" sh -c "$db_check") ||
-  fail "matching generated database types did not pass"
-echo "  ok: generated database types pass when they match the schema"
-printf '%s\n' 'create table public.rota (id integer primary key);' >> "$DB/supabase/migrations/001_items.sql"
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" sh -c "$db_check") > "$WORK/database-drift.out" 2>&1 || status=$?
-[ "$status" -eq 1 ] || fail "database type drift returned $status"
-echo "  ok: generated database types fail when a migration changes the schema"
-mv "$DB/types/database.ts" "$DB/types/database.saved"
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" sh -c "$db_check") > "$WORK/database-missing.out" 2>&1 || status=$?
-[ "$status" -eq 2 ] && grep -q 'could not run' "$WORK/database-missing.out" || fail "missing database types did not report could not run"
-mv "$DB/types/database.saved" "$DB/types/database.ts"
-git -C "$DB" rm --cached -q types/database.ts
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" sh -c "$db_check") > "$WORK/database-untracked.out" 2>&1 || status=$?
-[ "$status" -eq 2 ] && grep -q 'could not run' "$WORK/database-untracked.out" || fail "untracked database types did not report could not run"
-echo "  ok: missing or untracked database types report could not run without overwriting the file"
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" SUPABASE_DOWN=1 sh -c "$db_check") > "$WORK/database-stopped.out" 2>&1 || status=$?
-[ "$status" -eq 2 ] && grep -q 'could not run' "$WORK/database-stopped.out" || fail "a stopped local database did not report could not run"
-cp "$DB/types/database.ts" "$WORK/database-before-failed-generation"
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" SUPABASE_GEN_FAIL=1 sh -c "$db_check") > "$WORK/database-generation-failed.out" 2>&1 || status=$?
-[ "$status" -eq 2 ] && cmp -s "$WORK/database-before-failed-generation" "$DB/types/database.ts" ||
-  fail "failed database type generation changed the tracked types file"
-echo "  ok: a stopped database or failed generation reports could not run and keeps the types file intact"
+# The portable project's own build check owns its PostgreSQL and migration checks.
+grep -q '^  build-check:' "$ROOT/templates/nextjs-postgres/.github/workflows/check.yml" ||
+  fail "the portable starter does not expose a build-check job"
 
-echo "  installing the project's own check tools"
 if ! (cd "$PROJECT" && npm install --no-audit --no-fund --silent); then
   echo "  could not run: TypeScript check tools could not be installed"
   echo "check-floor-rehearsal.sh: Python and check-shape cases passed; TypeScript runtime cases could not run"

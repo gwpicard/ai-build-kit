@@ -53,9 +53,6 @@ the step that settles it:
                                path or the four-path control fields,
                                moved to the risk record by risk_move.py,
                                as references/risk-move.md says        fitcheck
-    recipe     FILE:LINE  NAME AGENTS.md naming its recipe by file,
-                               as NAME.md, before recipes were
-                               folders                                recipe
     ready      NUMBERS         open pieces shaped before the kit had
                                a `ready` label, so nothing builds
                                them                                   ready
@@ -98,8 +95,7 @@ labels the shaped pieces `ready` on GitHub, `remove`
 runs `kit-leftovers.py --remove`, `commands` runs `kit-leftovers.py
 --rewrite-commands`, `pointers` runs `old-skill-pointers.py --apply`,
 `settings` runs `settings-rules.py --apply`, `template` rewrites the one
-sentence, `recipe` names the recipe by its folder in AGENTS.md and in the
-check-up record's menu lines, and `access=private`, `access=open-address`
+sentence, and `access=private`, `access=open-address`
 or `access=public` writes the masterplan's `Access:` line the person
 chose, and `fitcheck` runs `risk_move.py --apply`: the risk record, the open
 pieces' risk areas and a changelog entry. It changes nothing live. `--apply helper` and `--apply ready` also print a `say` line with
@@ -222,12 +218,7 @@ WORKFLOW_GATES = (
 DECLINABLE = ("installer", "missing", "remove", "commands", "pointers", "settings", "template",
               "fitcheck", "access", *GATE_FILES)
 APPLIABLE = ("helper", "ready", "remove", "commands", "pointers", "settings", "template",
-             "recipe", "fitcheck", *GATE_FILES)
-
-# A project founded before recipes became folders names its recipe by its file,
-# as in `Recipe: <name>.md`. The kit reads that as the folder of the same
-# name, so nothing waits on it, but the record says the folder now. The line
-# may sit in a list item, in bold or in code quotes.
+             "fitcheck", *GATE_FILES)
 
 # The label /implement builds from, as founding creates it. A project founded
 # before the kit split /build into /shape and /implement never had it, so none
