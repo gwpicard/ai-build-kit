@@ -395,6 +395,15 @@ JSON
     echo "Finished supabase config push." ;;
   "init") down; mkdir -p supabase; printf 'project_id = "restore"\n' > supabase/config.toml ;;
   "start"|"stop"|"stop --no-backup") down; mkdir -p supabase ;;
+  "db push --remote=liveref --skip-vault --dry-run"|"db push --remote=liveref --skip-vault --yes")
+    [ "${RR_CLI_VERSION:-}" = 3.4.0 ] && [ "${RR_SESSION:-}" = linked ] &&
+      [ -z "${SUPABASE_DB_PASSWORD:-}" ] && [ "$(cat supabase/.temp/project-ref)" = liveref ] || exit 1
+    down
+    if [ "$5" = --dry-run ] && [ "${RR_DRY:-}" = colour ]; then
+      printf 'Would push these migrations:\n  20260101000000_pinned.sql\n'
+    else
+      echo "Remote database is up to date."
+    fi ;;
   "db push --help")
     echo "Push new migrations to a database."
     case "${RR_CLI_VERSION:-2.117.0}" in 3.4.0) echo "  --skip-vault   Skip updating vault secrets" ;; esac ;;
