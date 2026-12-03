@@ -108,8 +108,19 @@ function readBound(project, exchange, readPair, expectedAction) {
         evidence.migration !== request.migration || evidence.rehearsal !== response.rehearsal.status ||
         response.rehearsal.evidence !== response.evidence) return refused;
     if (request.action === 'release') {
-      if (response.status !== 'held' || response.reason !== evidence.reason || response.running_commit !== null) return refused;
-      return { ...outcome, commit: request.commit, checked_ms: evidence.checked_ms };
+      if (response.status === 'held') {
+        if (response.reason !== evidence.reason || response.running_commit !== null) return refused;
+        return { ...outcome, commit: request.commit, checked_ms: evidence.checked_ms };
+      }
+      const hostRecord = parse(fs.readFileSync(checkedPath(join(root, 'hosting/host-record.json')), 'utf8'));
+      if (hostRecord.tool !== request.tool || hostRecord.deploys_on_merge !== true) return refused;
+      if (request.migration || evidence.mode !== 'observed-after-merge' || evidence.deploys_on_merge !== true ||
+          !Number.isSafeInteger(evidence.pull_request) || evidence.pull_request < 1 ||
+          evidence.running_commit !== response.running_commit ||
+          (response.status === 'passed' && (response.running_commit !== request.commit ||
+            typeof evidence.pull_id !== 'string' || !/^[A-Za-z0-9_=-]{1,128}$/.test(evidence.pull_id)))) return refused;
+      return { ...outcome, commit: request.commit, running_commit: response.running_commit,
+        pull_request: evidence.pull_request, checked_ms: evidence.checked_ms };
     }
     if (evidence.branch !== request.branch) return refused;
     if (response.status === 'passed') {

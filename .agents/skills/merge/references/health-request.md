@@ -53,5 +53,11 @@ Run `node <reader> prepare-release . <full-commit> <true-or-false>`. Pass
 its exchange to Host Kit's `scripts/release_check.py --project . --exchange
 <release-exchange> --preview <preview-exchange>`. Read the result with
 `node <reader> read-release . <release-exchange>`. A held release exits 3.
-Report its reason and keep the release pending. This command checks the local
-rehearsal and leaves deployment for a separate approved step.
+Report its reason and keep the release pending. A successful preview checks an empty database. A release migration stays held
+until Host Kit has rehearsed against a fresh copy of the live data.
+
+For a host that deploys on merge, a release without migrations can be
+verified after the merge. Supply `--merged-pull-request <number>` to Host
+Kit’s release check. Host Kit reads the merged default-branch commit and the
+running tool. A passed result confirms the requested commit is healthy.
+A failed or unavailable check leaves the release unverified.

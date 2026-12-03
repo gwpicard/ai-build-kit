@@ -128,6 +128,26 @@ try {
     commit: running, migration: true, checked_ms: intent.created_ms, rehearsal: 'passed' });
   assert.equal(cli('read-release', root, release).status, 3);
   assert.equal(cli('read-preview', root, release).status, 1);
+  write(join(hosting, 'host-record.json'), {tool: 'team-tool', deploys_on_merge: true});
+  const merged = cli('prepare-release', root, running, 'false').stdout.trim();
+  const receipt = json(file(merged, 'invocation.json')), mergedRef = merged + '/evidence.json';
+  const observation = { action: 'release', commit: running, status: 'passed', migration: false, running_commit: running,
+    evidence: mergedRef, rehearsal: { status: 'not-needed', evidence: mergedRef } };
+  const confirmation = { ...receipt, tool: 'team-tool', mode: 'observed-after-merge', status: 'passed', commit: running,
+    running_commit: running, migration: false, rehearsal: 'not-needed', checked_ms: receipt.created_ms,
+    deploys_on_merge: true, pull_request: 14, pull_id: 'PR_test' };
+  for (const [status, code, observed] of [['passed',0,running], ['failed',1,'b'.repeat(40)], ['could-not-check',2,null]]) {
+    write(file(merged, 'response.json'), { ...observation, status, running_commit: observed });
+    write(file(merged, 'evidence.json'), { ...confirmation, status, running_commit: observed });
+    const answer = cli('read-release',root,merged);
+    assert.equal(answer.status, code, answer.stdout);
+    assert.equal(JSON.parse(answer.stdout).read, 'usable');
+  }
+  write(file(merged, 'response.json'), observation);
+  for (const fault of [{pull_id:null},{deploys_on_merge:false},{mode:'other'},{pull_request:0},{running_commit:'c'.repeat(40)}]) {
+    write(file(merged, 'evidence.json'), { ...confirmation, ...fault });
+    assert.equal(JSON.parse(cli('read-release',root,merged).stdout).read, 'refused');
+  }
   write(file(preview, 'closed.json'), { closed: true });
   assert.equal(cli('read-preview', root, preview).status, 1);
   console.log('Verified health, logs, local preview and held release exchanges, binding, freshness, closure and private field refusal.');
