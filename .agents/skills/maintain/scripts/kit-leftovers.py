@@ -69,10 +69,10 @@ import re
 import shutil
 import sys
 
-# The kit's skills today: the six commands first, then the background skills.
+# The kit's skills today: the five commands first, then the background skills.
 # validate-kit.sh holds this list to the kit's inventory.
 KIT_SKILLS = (
-    "setup-ai-build-kit", "shape", "implement", "setup-hosting", "maintain",
+    "setup-ai-build-kit", "shape", "implement", "maintain",
     "what-now", "clarify", "second-opinion", "records", "fit-check", "repair",
     "merge", "screen-check", "research", "quality-checks", "live-copy",
     "evidence-run", "triage", "build-piece",
@@ -87,7 +87,7 @@ KIT_SKILLS = (
 # `screen-check` left for a time and came back under its own name, so it is a
 # kit skill again and not a former name.
 FORMER_NAMES = ("build", "start", "plan", "grilling", "fix", "queue", "sync", "ship",
-                "change-triage", "section-builder")
+                "change-triage", "section-builder", "setup-hosting")
 
 KIT_SOURCE = "gwpicard/ai-build-kit"
 SKILL_FOLDERS = (".agents/skills", ".claude/skills")
@@ -241,6 +241,13 @@ def skill_findings(project):
 
     for name in FORMER_NAMES:
         if name in kit_listed:
+            if name == "setup-hosting":
+                paths = [os.path.join(folder, name) for folder in SKILL_FOLDERS
+                         if os.path.lexists(os.path.join(project, folder, name))]
+                if any(not real_inside(project, os.path.join(project, path)) or
+                       retired_folder_problem(project, path) for path in paths):
+                    found.append(("left", name, "the hosting skill is edited, external or no longer a recorded Build copy"))
+                    continue
             found.append(("installer", name))
             continue
         if name in any_listed:
@@ -270,7 +277,14 @@ def skill_findings(project):
             else:
                 found.append(("left", path, "not recognised as the kit's"))
 
-    def adapter_wanted(stem):
+    def adapter_wanted(stem, path):
+        if stem == "setup-hosting":
+            if stem in any_listed and stem not in kit_listed:
+                return False
+            hashes = released().get(path, [])
+            return digest(os.path.join(project, path)) in hashes
+        if stem not in KIT_SKILLS and stem not in FORMER_NAMES:
+            return False
         # A generated copy for a retired command opens nothing on any route.
         # One for a current name is only a second copy where the installer
         # already reaches it, which is the shared route.
@@ -285,7 +299,7 @@ def skill_findings(project):
             full = os.path.join(project, path)
             if os.path.islink(full) or not os.path.isfile(full):
                 continue
-            if generated(full) and adapter_wanted(os.path.splitext(entry)[0]):
+            if generated(full) and adapter_wanted(os.path.splitext(entry)[0], path):
                 found.append(("adapter", path))
     for folder in SKILL_ADAPTER_FOLDERS:
         where = os.path.join(project, folder)
@@ -299,7 +313,8 @@ def skill_findings(project):
             # A generated skill folder under a current name is how Claude Code
             # reaches that background skill until the installer puts its own
             # link there, so only one under a name the kit dropped is stale.
-            if not generated(os.path.join(full, "SKILL.md")) or entry in KIT_SKILLS:
+            if (not generated(os.path.join(full, "SKILL.md")) or entry in KIT_SKILLS
+                    or not adapter_wanted(entry, os.path.join(path, "SKILL.md"))):
                 continue
             if not once(full):
                 continue

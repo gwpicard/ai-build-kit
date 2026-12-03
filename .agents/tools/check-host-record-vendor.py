@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the vendored Host Kit schema against its recorded byte fingerprints."""
+from datetime import date
 import hashlib
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VENDOR = '.agents/skills/merge/contracts/ai-host-kit'
 
 
-def check(root=ROOT, checkout=None):
+def check(root=ROOT, checkout=None, require_proof=False):
     folder = root / VENDOR
     try:
         pin = json.loads((folder / 'upstream.json').read_text())
@@ -40,11 +41,11 @@ def check(root=ROOT, checkout=None):
         return 1
     if checkout is None:
         with tempfile.TemporaryDirectory() as work:
-            return verify_release(pin, Path(work) / 'upstream')
-    return verify_release(pin, checkout)
+            return verify_release(pin, Path(work) / 'upstream', require_proof)
+    return verify_release(pin, checkout, require_proof)
 
 
-def verify_release(pin, checkout):
+def verify_release(pin, checkout, require_proof=False):
     """Fetch only the published tag. Check the commit before running upstream code."""
     try:
         subprocess.run(['git', 'clone', '--quiet', '--depth=1', '--single-branch',
@@ -62,12 +63,35 @@ def verify_release(pin, checkout):
     except (OSError, subprocess.SubprocessError):
         print('could-not-run: could not check the pinned upstream release with Git')
         return 2
+    if require_proof:
+        recipe = checkout / '.agents/skills/host-fit/resources/recipes/coolify-hetzner/PROVEN.md'
+        if not complete_proof(recipe):
+            print('failed: the pinned Host release lacks a complete real-run recipe proof')
+            return 1
     print('passed: the release tag, commit and schema match the vendored bytes')
     return 0
 
 
+def complete_proof(path):
+    try:
+        lines = path.read_text().splitlines()
+        runs = [line for line in lines if line.startswith('Real run:')]
+        version = r'[A-Za-z][A-Za-z0-9_.-]*=v?[0-9][A-Za-z0-9_.+-]*'
+        match = re.fullmatch(r'Real run: (\d{4}-\d{2}-\d{2}); versions: ' + version + '(?:, '+version+')*',
+                             runs[0]) if len(runs) == 1 else None
+        if not match:
+            return False
+        date.fromisoformat(match[1])
+    except (OSError,ValueError):
+        return False
+    for area in ('Provision','Deploy','Company sign-in','Files','Jobs','Backup and restore','Previews','Rollback'):
+        results = [line for line in lines if line.startswith(area+':')]
+        if len(results) != 1 or not re.fullmatch(re.escape(area)+r': passed - \S.*',results[0]):
+            return False
+    return True
+
+
 if __name__ == '__main__':
-    if len(sys.argv) != 1:
-        print('Use check-host-record-vendor.py without arguments')
-        sys.exit(2)
-    sys.exit(check())
+    if sys.argv[1:] not in ([], ['--proven-release']):
+        sys.exit('Use check-host-record-vendor.py [--proven-release]')
+    sys.exit(check(require_proof=bool(sys.argv[1:])))

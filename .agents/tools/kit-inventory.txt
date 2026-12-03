@@ -1,6 +1,6 @@
 # The kit's skills and agents, one per line as "<kind> <name>".
 #
-# command     a skill the person types. There are six, and only six.
+# command     a skill the person types. There are five.
 # background  a skill a command or an agent loads. Its SKILL.md carries
 #             `user-invocable: false`.
 # agent       a file in .agents/agents/ that runs one or more background
@@ -13,7 +13,6 @@
 command setup-ai-build-kit
 command shape
 command implement
-command setup-hosting
 command maintain
 command what-now
 

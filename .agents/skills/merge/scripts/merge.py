@@ -390,11 +390,11 @@ def merge_effect(head):
     if paths.returncode:
         stop('merge: could not read the proposed host record', 2)
     if not paths.stdout.strip():
-        print('hosting/host-record.json: absent; use the existing recipe and masterplan merge setting')
+        print('hosting/host-record.json: absent; deployment is unverified; ask AI Host Kit for the current host record')
         return
     record = git('show', head + ':hosting/host-record.json')
     if record.returncode:
-        print('hosting/host-record.json: could not read; use the existing recipe and masterplan merge setting')
+        print('hosting/host-record.json: could not read; deployment is unverified; ask AI Host Kit for the current host record')
         return
     handover = git('show', head + ':hosting/handover.json')
     try:
@@ -403,7 +403,7 @@ def merge_effect(head):
         tool = None
     if not isinstance(tool, str) or not re.fullmatch(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*', tool):
         print('tool: could not read the tool name from the proposed hosting/handover.json; the host record is not used')
-        print('Use the existing recipe and masterplan merge setting.')
+        print('Deployment is unverified. Ask AI Host Kit for the current host record.')
         return
     reader = Path(__file__).with_name('host-record.cjs')
     try:
@@ -412,7 +412,7 @@ def merge_effect(head):
     except OSError:
         result = None
     if result is None or result.returncode not in (0, 1, 2) or not result.stdout.strip():
-        print('hosting/host-record.json: reader could not run; use the existing recipe and masterplan merge setting')
+        print('hosting/host-record.json: reader could not run; deployment is unverified; ask AI Host Kit for the current host record')
     else:
         print(result.stdout.strip())
 

@@ -23,7 +23,7 @@ ask which to take. Unattended, take the lowest-numbered.
 A piece must be ready, have `## Done when`, and wait on no question. A piece with open parts is a container; build its parts. Send an unready piece to
 `/shape` with the reason; it does not settle the question. A plain
 request must match a ready piece or goes to `/shape`. For a live break, follow
-`live-copy`'s rollback route.
+the `live-copy` skill.
 
 Skip questions, missing `Done when`, `## Waiting on you`, unmet dependencies,
 another person's assignment or a recorded block. Say why; take the next

@@ -37,11 +37,6 @@
         "script": "checks.yml",
         "path": ".agents/skills/setup-ai-build-kit/templates/foundation/checks.yml",
         "description": "Without a selected recipe, the initial project check deliberately fails until the agent replaces the placeholder with real project tests."
-      },
-      {
-        "script": "check.yml",
-        "path": ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/.github/workflows/check.yml",
-        "description": "New projects using the recipe starter receive its recipe-check workflow. Adopted applications keep their existing stack and checks."
       }
     ],
     "person_decides": "You answer the founding interview questions and decide whether to use existing work.",
@@ -189,43 +184,6 @@
     "source": ".agents/skills/merge/SKILL.md"
   },
   {
-    "id": "live",
-    "title": "Set up or check the live copy",
-    "checks_anchor": "set-up-or-check-the-live-copy",
-    "summary": "On a recipe, the launch script blocks recording a live address until a backup is confirmed and the recipe has a way back. Later runs also need a confirmed earlier build to return to.",
-    "command": "/setup-hosting",
-    "skills": [
-      "fit-check",
-      "evidence-run",
-      "live-copy",
-      "merge"
-    ],
-    "checks": [
-      {
-        "script": "run-recipe.sh",
-        "path": ".agents/skills/setup-hosting/scripts/run-recipe.sh",
-        "description": "On a recipe, the launch script blocks recording a live address if no backup is confirmed or no way back is defined. It cannot stop a host that deploys on merge. With no recipe, it gives a one-time notice that recipe checks cannot run."
-      },
-      {
-        "script": "approval.py",
-        "path": ".agents/skills/records/scripts/approval.py",
-        "description": "Before a live change, the approval script verifies that an unused approval names that exact change."
-      },
-      {
-        "script": "live-check.sh",
-        "path": ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/live-check.sh",
-        "description": "The live check compares the live version with the main branch without changing the live copy."
-      },
-      {
-        "script": "live-check.sh",
-        "path": ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/live-check.sh",
-        "description": "The live check compares the live version with the main branch without changing the live copy."
-      }
-    ],
-    "person_decides": "You decide whether to launch after the agent explains the proposed live change.",
-    "source": ".agents/skills/setup-hosting/SKILL.md"
-  },
-  {
     "id": "maintain",
     "title": "Maintain the project",
     "checks_anchor": "maintain-the-project",
@@ -240,19 +198,9 @@
     ],
     "checks": [
       {
-        "script": "live-check.sh",
-        "path": ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/live-check.sh",
-        "description": "The live check runs at each maintenance visit once a live address and a recipe are recorded."
-      },
-      {
         "script": "upgrade-check.py",
         "path": ".agents/skills/maintain/scripts/upgrade-check.py",
         "description": "The update check lists the follow-up work that maintenance needs to complete after a kit update."
-      },
-      {
-        "script": "recipe-freshness.py",
-        "path": ".agents/skills/maintain/scripts/recipe-freshness.py",
-        "description": "The recipe freshness check reports when the project's recipe has left the current menu, was last checked more than 90 days ago, or still uses superseded settings."
       },
       {
         "script": "stale-branches.py",

@@ -1,11 +1,11 @@
 #!/usr/bin/env sh
-# use-starter.sh: copy a recipe's pinned starter without replacing project files.
+# use-starter.sh: copy the portable Postgres starter without replacing project files.
 
 set -eu
 
 SKILL_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P) || exit 2
-[ "$#" -ge 1 ] && [ "$#" -le 2 ] || {
-  echo "could not run: usage: use-starter.sh <recipe-folder> [project-folder]" >&2
+[ "$#" -le 1 ] || {
+  echo "could not run: usage: use-starter.sh [project-folder]" >&2
   exit 2
 }
 command -v python3 >/dev/null 2>&1 || {
@@ -22,54 +22,54 @@ def stop(message, code=2):
     raise SystemExit(code)
 
 skill = os.path.realpath(sys.argv[1])
-recipe_arg = sys.argv[2]
-recipe = recipe_arg if os.path.isabs(recipe_arg) else os.path.join(skill, "..", "setup-hosting", recipe_arg)
-if not os.path.isdir(recipe) or os.path.islink(recipe):
-    stop("could not run: recipe folder is missing or redirected")
-recipe = os.path.realpath(recipe)
-recipe_file = os.path.join(recipe, "recipe.md")
-if not os.path.isfile(recipe_file) or os.path.islink(recipe_file):
-    stop("could not run: recipe.md is missing")
-with open(recipe_file, encoding="utf-8") as handle:
-    starters = [line.removeprefix("Starter: ").strip() for line in handle if line.startswith("Starter: ")]
-if len(starters) != 1 or not starters[0] or os.path.isabs(starters[0]):
-    stop("could not run: recipe has no safe Starter path")
-starter = os.path.realpath(os.path.join(recipe, starters[0]))
-allowed = os.path.realpath(os.path.join(skill, "..", "setup-hosting", "recipes", "parts", "starters"))
-if os.path.commonpath((allowed, starter)) != allowed or not os.path.isdir(starter):
-    stop("could not run: starter folder is missing or outside the shared recipe starter directory")
-project = sys.argv[3] if len(sys.argv) == 4 else os.getcwd()
+embedded = os.path.join(skill, "templates", "nextjs-postgres")
+repository = os.path.abspath(os.path.join(skill, "..", "..", ".."))
+starter = embedded if os.path.isdir(embedded) else os.path.join(repository, "templates", "nextjs-postgres")
+if not os.path.isdir(starter) or os.path.islink(starter):
+    stop("could not run: the portable starter is missing from this installation")
+project = sys.argv[2] if len(sys.argv) == 3 else os.getcwd()
 if not os.path.isdir(project):
     stop("could not run: project folder does not exist")
 project = os.path.realpath(project)
 if project == os.path.sep or project == starter:
     stop("could not run: choose a project folder outside the starter")
 
+# A source checkout may contain private local settings or build output.
+# Only files in Git's template inventory belong to that form of the starter.
 files = []
-for root, dirs, names in os.walk(starter, followlinks=False):
-    if any(os.path.islink(os.path.join(root, name)) for name in dirs):
-        stop("could not run: starter contains a redirected folder")
-    for name in names:
-        source = os.path.join(root, name)
-        if os.path.islink(source) or not os.path.isfile(source):
-            stop("could not run: starter contains a non-regular file")
-        files.append((source, os.path.relpath(source, starter)))
-if not files:
-    stop("could not run: starter folder is empty")
+if starter != embedded:
+    import subprocess
+    names = subprocess.check_output(["git", "-C", repository, "ls-files", "-z", "--", "templates/nextjs-postgres"])
+    for item in names.split(b"\0"):
+        if item:
+            source = os.path.join(repository, os.fsdecode(item))
+            files.append((source, os.path.relpath(source, starter)))
+    for source, dest in (
+        ("hosting/handover.schema.json","handover.schema.json"),
+        (".agents/skills/merge/scripts/host-record.cjs","host-record.cjs"),
+        (".agents/skills/merge/scripts/host-record-validator.cjs","host-record-validator.cjs"),
+        (".agents/skills/merge/contracts/ai-host-kit/host-record.schema.json","host-record.schema.json"),
+    ):
+        files.append((os.path.join(repository,source),os.path.join("hosting",dest)))
+    files.append((os.path.join(repository,".agents/skills/maintain/scripts/docker_proxy.py"),
+                  "scripts/docker_proxy.py"))
+else:
+    for folder, dirs, names in os.walk(starter, followlinks=False):
+        if any(os.path.islink(os.path.join(folder, d)) for d in dirs):
+            stop("could not run: starter contains a redirected folder")
+        for name in names:
+            source = os.path.join(folder,name)
+            files.append((source,os.path.relpath(source,starter)))
+if not files or any(os.path.islink(src) or not os.path.isfile(src) for src,_ in files):
+    stop("could not run: starter contains missing or redirected files")
+if os.path.commonpath((project, starter)) == starter:
+    stop("could not run: choose a project folder outside the starter")
 
-# Keep the project check independent of where a coding agent installs the kit.
-# These are the recipe's own scripts, copied through the same clash checks.
-if os.path.isfile(os.path.join(starter, ".github", "workflows", "check.yml")):
-    shared = os.path.join(allowed, "..", "scripts")
-    for name in ("rls.sh", "check-lib.sh", "database-check.sh"):
-        source = os.path.join(shared, name)
-        if not os.path.isfile(source) or os.path.islink(source):
-            stop("could not run: shared row rules script is missing: " + name)
-        files.append((source, os.path.join("scripts", name)))
-    cleanup = os.path.join(skill, "..", "maintain", "scripts")
-    for name in ("docker-run.sh", "docker-resources.py", "docker_proxy.py"):
-        files.append((os.path.join(cleanup, name), os.path.join("scripts", name)))
-
+# Founding writes the project plan before installing its starter. The handover
+# renderer owns only its marked section and preserves the existing plan.
+plan = os.path.join(project, "masterplan.md")
+if os.path.isfile(plan) and not os.path.islink(plan):
+    files = [(src, rel) for src,rel in files if rel != "masterplan.md"]
 clashes = []
 list_files = {".gitignore", ".env.example"}
 for _, relative in files:

@@ -66,12 +66,8 @@ print('ok: schema and pin mutations are detected')
 PY
 WORK=$(mktemp -d)
 trap 'rm -R "$WORK"' EXIT
-node - "$ROOT" "$WORK" <<'JS'
-const { readFileSync, writeFileSync } = require('node:fs');
-const [root, project] = process.argv.slice(2);
-const lock = JSON.parse(readFileSync(`${root}/.agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/package-lock.json`));
-const version = lock.packages['node_modules/ajv'].version;
-writeFileSync(`${project}/package.json`, JSON.stringify({ private: true, dependencies: { ajv: version } }));
-JS
+# Ajv from the published v1.2.6 legacy starter. The old hosting recipe does not ship with this kit.
+printf '%s\n' '{"private":true,"dependencies":{"ajv":"6.15.0"}}' > "$WORK/package.json"
+
 npm install --prefix "$WORK" --cache "${npm_config_cache:-$WORK/npm-cache}" --ignore-scripts --no-audit --no-fund > "$WORK/install.log" 2>&1 || { cat "$WORK/install.log"; exit 1; }
 HOST_RECORD_LEGACY_PROJECT="$WORK" node --test "$ROOT/.agents/tests/host-record.test.cjs"

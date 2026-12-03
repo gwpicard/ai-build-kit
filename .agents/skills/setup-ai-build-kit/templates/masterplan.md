@@ -78,23 +78,6 @@ against work the team knows. -->
 <!-- User-facing errors, manual fallback, recovery owner, and any consequence
 that changes the risk record. -->
 
-## How it stays running
-
-<!-- Password files: paths are written here by /setup-hosting when supplied. -->
-
-<!-- Optional for live tools. Services, alerts, backup, billing owner, access
-owner, and manual fallback. Do not copy credentials here. Where a secret lives
-outside the project goes here as its location only: a file path, a password
-manager entry's name, or an environment variable's name. Never a value.
-
-Where AGENTS.md names a recipe, that recipe says how the tool previews,
-goes live, rolls back, and is backed up and restored. Link it rather than
-copying it, and write here only what it cannot know, such as who owns billing.
-
-Where the tool runs on a server somebody else runs, /setup-hosting writes a hosting
-request here on the first launch: repo and branch, lane, port, env var names,
-persisted paths and health check path. Names only, never a value. What comes
-back from the server goes under it. Later launches read it back. -->
 
 ## Out of scope
 

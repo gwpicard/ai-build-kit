@@ -104,8 +104,13 @@ def main(argv):
     repo, branch = args
     required_contexts = ["project-check"]
     workflow = Path(".github/workflows/check.yml")
-    if workflow.is_file() and re.search(r"(?m)^\s+recipe-check:\s*$", workflow.read_text()):
-        required_contexts.append("recipe-check")
+    if workflow.is_file():
+        jobs = workflow.read_text()
+        # Existing projects may still require the previous job. Keep it until
+        # their workflow and protected-branch settings move together.
+        for job in ("build-check", "recipe-check"):
+            if re.search(r"(?m)^  " + job + r":\s*$", jobs):
+                required_contexts.append(job)
     check_names = ", ".join(required_contexts)
 
     def unreadable(message, detail=""):

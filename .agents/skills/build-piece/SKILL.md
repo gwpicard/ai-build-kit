@@ -75,15 +75,8 @@ Stop if the work grows beyond agreement. Run
 `quality.py tests --base <start commit> --piece <number>` once; report
 strength misses and whether the check could not run.
 
-For outside services, follow AGENTS.md's Secrets rule. A change to a live
-service's settings or data, apart from saving code, requires approval naming
-each change. Say whether it can be undone. Ask before acting. In an
-unattended run leave it unchanged. A live build never applies a migration;
-`/setup-hosting` does that before merge.
-
-Before first launch, `/setup-hosting` applies each piece's migration to the
-chosen database before launch. Use this route for every piece, even if
-`/setup-hosting` has not run before.
+Keep live data and service settings with AI Host Kit. Record migration intent
+with the commit and request an isolated preview before the merge.
 
 For `visual` work or a change to a rendered interface, load `screen-check`
 before the guided check. File new work uncovered during the build through

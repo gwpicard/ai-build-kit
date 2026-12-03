@@ -41,11 +41,9 @@
     have reached 240 lines, and 30 of them describe the folder layout the code
     already shows. Shall I trim them?" Never invent removable content. Cut
     nothing without approval. Otherwise say nothing.
-10. Run "Offering a move onto a
-    recipe" in `recipe-move.md` beside this file.
-11. Load the `quality-checks` skill's `references/stale-branches.md` and run its script. Never remove a
+10. Load the `quality-checks` skill's `references/stale-branches.md` and run its script. Never remove a
     branch.
-12. Record the visit: today's date on `last-light-pass` in
+11. Record the visit: today's date on `last-light-pass` in
     `.ai-build-kit-maintenance`, as YYYY-MM-DD. If the file is missing, create
     it with a `founded` line (the date masterplan.md was first saved) and the
     two pass lines. Where `.agents/hooks/session-start.sh` is missing, copy it

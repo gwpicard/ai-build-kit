@@ -65,7 +65,7 @@ import sys
 # The kit's skills. A name outside this list may be the project's own
 # skill, and its pointer is the person's to keep.
 KIT_SKILLS = (
-    "setup-ai-build-kit", "shape", "implement", "setup-hosting", "maintain",
+    "setup-ai-build-kit", "shape", "implement", "maintain",
     "what-now", "clarify", "second-opinion", "records", "fit-check", "repair",
     "merge", "screen-check", "research", "quality-checks", "live-copy",
     "evidence-run", "triage", "build-piece",
@@ -76,7 +76,7 @@ KIT_SKILLS = (
 # the rename migration removes that folder, so those pointers open nothing on
 # any install route.
 FORMER_NAMES = {
-    "start": "setup-ai-build-kit", "ship": "setup-hosting", "fix": "implement",
+    "start": "setup-ai-build-kit", "ship": "setup-hosting", "setup-hosting": "setup-hosting", "fix": "implement",
     "queue": "implement", "sync": "maintain", "change-triage": "triage",
     "section-builder": "build-piece",
 }
@@ -107,6 +107,7 @@ FORMER_FILES = {
 # commands were thinned and each shared rule went to the skill whose job it is.
 # A project's AGENTS.md and masterplan.md name some of these by the old place.
 MOVED = {
+    ("maintain", "references/handover-retirement.md"): ("maintain", "references/ownership-and-retirement.md"),
     ("setup-ai-build-kit", "references/pieces.md"): ("records", "references/pieces.md"),
     ("setup-ai-build-kit", "references/masterplan-changes.md"): ("records", "references/masterplan-changes.md"),
     ("setup-ai-build-kit", "references/coverage-read.md"): ("records", "references/coverage-read.md"),
@@ -174,6 +175,8 @@ INSTALLED = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 
 def target_problem(skill, path):
     """Say why the new pointer would open nothing, or return None."""
+    if skill == "setup-hosting":
+        return "AI Host Kit owns hosting setup; review this older Build pointer before changing it"
     if not os.path.isdir(os.path.join(INSTALLED, skill)):
         return None
     where = os.path.join(INSTALLED, skill, path)

@@ -3,40 +3,18 @@
 Unless answered, ask whether the team uses a browser and needs the tool when
 this computer is off. Describe it in one sentence.
 
-Read `recipe.md` files in the installed `setup-hosting/recipes/`. Keep recipes
-whose `Fits:` line matches. Run `scripts/recipe-menu.sh` from this installed
-skill with `--record .ai-build-kit-maintenance` and the matching recipes or
-`--none`. Exit 3 means several fit: recommend the best `Recommended when:`
-match, or the first by name, then rerun with `--recommend <recipe>`. Exit 4:
-correct an invalid name. Exit 0: use its printed lines. Handle other exits by
-these rules.
+For a new web tool, run this skill’s `scripts/use-starter.sh <project-folder>`.
+It copies the portable PostgreSQL starter and its hosting contract. Exit 1 lists
+clashes for the person to resolve. Exit 2 means the starter could not be copied.
+Keep an adopted application’s existing stack, files and checks. If its hosting
+requirements are unknown, record the gap in the masterplan.
 
-Include menu lines verbatim in the closing reply. After the list, explain
-launch checks, account ownership, and whether the recipe runs on a platform or
-rented server. Use recipe product names, not prices. For work or paid use,
-include `Plan terms:` once, uninterpreted, for the person to read. Omit
-it for personal use. End with the menu question and continue with the
-recommendation unless they choose another recipe.
-
-If they choose another stack, record `Recipe: none`, explain what the kit
-cannot check, and do not raise it again. If no recipe fits, record none and
-use an established stack.
-
-Keep adopted tools' stacks; skip the starter. Otherwise use the recipe's
-stack fields; record its folder in AGENTS.md. Run
-`scripts/use-starter.sh <folder>` with the menu's path.
-If the harness refuses the starter, report it and ask whether to build it
-another way. Wait for approval before writing
-replacement starter files.
-Starter exit 1: list only reported clashes and ask which to keep. Exit 2: say what
-could not run. With no recipe, copy `templates/foundation/env.example` to
-`.env.example`.
-
-Use managed services for sign-in, payments and files. Hand-build them only if
-a professional responsible for the work owns another recorded design.
-For tasks requiring the person, follow `manual-setup.md`. If hosting is
-needed, arrange a preview address using the recipe; `/setup-hosting` sets up
-the team's address later. Record run/check commands, unusual conventions, and
+Run `node scripts/found-handover.mjs --questions` in the new project.
+Collect the team’s answers and run `node scripts/found-handover.mjs --answers
+<local-answer-file> .` after installing the application’s dependencies. Run
+`npm run handover:check` and keep the generated hosting section in the
+masterplan. AI Host Kit reads this handover when the team wants hosting.
+Record run/check commands, unusual conventions, and
 the interview's design tool in AGENTS.md. If none, record
 `Design tool: none recorded`. If confidential files came up, create and ignore
 their folder, include it in the working-copy file list, and record handling
@@ -54,8 +32,7 @@ on this computer, publish nothing, then stop. Give AGENTS.md's
 warning about a possible confirmation box. Before saving, say it will save a
 local checkpoint and upload nothing.
 
-Run `scripts/check-tooling.sh --conditions`, with `--recipe <folder>` for
-a chosen recipe. It opens and closes one test issue and protects an existing
+Run `scripts/check-tooling.sh --conditions`. It opens and closes one test issue and protects an existing
 `main`. A non-zero exit stops
 founding: give each `missing:` line and its step, and save no checkpoint.
 

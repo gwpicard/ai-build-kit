@@ -143,6 +143,8 @@ Copyright © 2023 W3C®. This software or document includes material copied from
 
 ## Project checks in CI
 
+References to the earlier hosting recipes in this register preserve their sources and licences. Their files and dated proofs remain in the corresponding public Build releases.
+
 The database check's service exclusions, bootstrap settings and registry choice
 follow the [pinned CLI's implementation](https://github.com/supabase/cli/tree/v2.117.0/apps/cli/src/commands/start).
 The shared stack evidence in
@@ -150,9 +152,9 @@ The shared stack evidence in
 individual sources and records why each service or job is needed.
 
 [GitHub's branch protection guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-warns that job names must be unique across workflows. The starter reports
-`recipe-check` beside the foundation's `project-check`, and the branch
-protection script requires both for a recipe project.
+warns that job names must be unique across workflows. The portable starter reports
+`build-check` beside the foundation’s `project-check`. Existing projects keep
+their required check names until the change has been rehearsed.
 
 ## Portable hosting handover
 

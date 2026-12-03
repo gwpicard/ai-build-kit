@@ -17,7 +17,7 @@ Check the branch and any unsaved work before editing.
 
 ## Where things live
 
-- `.agents/skills/`: the six commands and the background skills. The single
+- `.agents/skills/`: the five commands and the background skills. The single
   source of truth. Nothing else belongs in it.
 - `.agents/agents/`: the agents, each a thin brief that names the background
   skills it loads. `.agents/tools/kit-inventory.txt` lists every skill and
@@ -26,11 +26,9 @@ Check the branch and any unsaved work before editing.
   `.agents/skills/` and `.claude/skills/` so no installer offers them, and they
   get no adapter. Load one by its path: `writing-review/SKILL.md` for writing,
   `review-issues/SKILL.md` to choose the next piece of work,
-  `stack-research/SKILL.md` to check the recipes against their products,
   `review-public-docs/SKILL.md` before a release, `release-notes/SKILL.md`
   to write a release's notes, and `housekeeping/SKILL.md` to clear what
-  maintainer work left on this computer. The stack-research note goes to
-  `.agents/tmp/stack-research/`, which git ignores, so it never ships.
+  maintainer work left on this computer.
 - `.claude/`, `.cursor/`, `.gemini/`, `.codex/agents/`, `.github/agents/`:
   generated adapters. Change the canonical skill or agent, then run
   `.agents/tools/build-adapters.sh`, and commit both together.
