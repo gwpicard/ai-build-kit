@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { mkdtempSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, chmodSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -13,16 +13,41 @@ class ImageCheckFailure extends Error {
   }
 }
 
+// Ubuntu's hosted runner supplies a per-program RootlessKit AppArmor profile.
+// Its kernel restricts user namespaces for processes labelled "unconfined".
+export function builderAppArmorProfile(env = process.env, read = readFileSync) {
+  if (env.RUNNER_ENVIRONMENT !== 'github-hosted' || env.RUNNER_OS !== 'Linux') return 'unconfined';
+  try {
+    return read('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8').trim() === '1'
+      ? 'rootlesskit' : 'unconfined';
+  } catch (error) {
+    if (error.code === 'ENOENT') return 'unconfined';
+    throw error;
+  }
+}
+
 // BuildKit keeps intermediate layers inside this daemon's state volume. The
 // outer docker-run.sh removes both by their labels, even if Node is interrupted.
-export function buildCheckImage(docker, labels, image) {
+export function buildCheckImage(docker, labels, image, setStage = () => {}) {
+  setStage('builder volume');
   const state = docker(['volume', 'create', ...labels]);
+  setStage('builder start');
   const daemon = docker(['run', '-d', ...labels,
     '--mount', `type=volume,source=${state},target=/home/user/.local/share/buildkit`,
-    '--security-opt', 'seccomp=unconfined', '--security-opt', 'apparmor=unconfined',
+    '--security-opt', 'seccomp=unconfined', '--security-opt', `apparmor=${builderAppArmorProfile()}`,
     '--security-opt', 'systempaths=unconfined',
     'moby/buildkit:v0.35.1-rootless@sha256:7d02292556e66feea6d2d89b7ec143503b57e4f59a4efc6b7ece8547e4d3e5be']);
+  setStage('builder readiness');
+  docker(['exec', daemon, 'sh', '-ec', `
+    for attempt in $(seq 1 45); do
+      if buildctl debug workers >/dev/null 2>&1; then exit 0; fi
+      sleep 1
+    done
+    exit 1
+  `], {}, 60_000);
+  setStage('builder connection');
   const builder = docker(['buildx', 'create', '--driver', 'remote', `docker-container://${daemon}`]);
+  setStage('build');
   docker(['buildx', 'build', '--builder', builder, '--load', '--provenance=false', ...labels, '-t', image, '.'], {}, 20 * 60_000);
 }
 
@@ -59,7 +84,7 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
     throw new ImageCheckFailure(context, `timeout after ${waitMs / 1000}s`);
   }
   try {
-    if (!suppliedImage) buildCheckImage(docker, labels, image);
+    if (!suppliedImage) buildCheckImage(docker, labels, image, stage => at('web/worker/migrate', stage));
     at('migrate', 'start');
     docker(['network', 'create', ...labels, id]);
     const password = randomBytes(24).toString('hex');

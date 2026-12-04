@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi, afterEach } from 'vitest';
-import { checkImage } from '../scripts/test-image.mjs';
+import { builderAppArmorProfile, checkImage } from '../scripts/test-image.mjs';
 
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
@@ -21,7 +21,11 @@ function fixture(fault, commandTimeout = false) {
     calls.push({ command, args, options });
     const role = args.at(-1);
     if (args[0] === 'run' && ['web', 'worker'].includes(role)) password = options.env.SMTP_PASSWORD;
-    if (fault === 'build' && args[0] === 'buildx' && args[1] === 'build'
+    if (fault === 'builder volume' && args[0] === 'volume'
+      || fault === 'builder start' && args.includes('--security-opt')
+      || fault === 'builder readiness' && args[0] === 'exec' && args[2] === 'sh'
+      || fault === 'builder connection' && args[0] === 'buildx' && args[1] === 'create'
+      || fault === 'build' && args[0] === 'buildx' && args[1] === 'build'
       || fault === 'network start' && args[0] === 'network' && args[1] === 'create'
       || fault === 'database start' && args[0] === 'run' && args.includes('postgres:17.6-alpine')
       || fault === `${role} start` && args[0] === 'run'
@@ -31,7 +35,7 @@ function fixture(fault, commandTimeout = false) {
       return { status: commandTimeout ? null : 23, stdout: output, stderr: output,
         error: commandTimeout ? Object.assign(new Error(output), { code: 'ETIMEDOUT' }) : undefined };
     }
-    if (fault === 'database readiness' && args[0] === 'exec') return { status: 1, stdout: output, stderr: output };
+    if (fault === 'database readiness' && args.includes('pg_isready')) return { status: 1, stdout: output, stderr: output };
     if (fault === 'migration readiness' && args.includes('--entrypoint')) return { status: 1, stdout: output, stderr: output };
     if (args[0] === 'port') return success('127.0.0.1:12345');
     if (args[0] === 'run' && role === 'worker') worker = true;
@@ -59,7 +63,8 @@ function fixture(fault, commandTimeout = false) {
 }
 
 const commandFailures = [
-  ['build', 'web/worker/migrate', 'build'], ['network start', 'migrate', 'start'],
+  ...['builder volume', 'builder start', 'builder readiness', 'builder connection', 'build']
+    .map(stage => [stage, 'web/worker/migrate', stage]), ['network start', 'migrate', 'start'],
   ['database start', 'migrate', 'start'], ['web start', 'web', 'start'], ['worker start', 'worker', 'start'],
   ['bootstrap', 'migrate', 'bootstrap'], ['migrate', 'migrate', 'migrate'], ['file permissions', 'web', 'permissions'],
 ];
@@ -100,7 +105,7 @@ for (const [fault, role, stage, reason] of failures) test(`names a planted ${fau
 
 for (const [fault, role, stage] of commandFailures) test(`reports a ${fault} command timeout without its error text`, async () => {
   const f = fixture(fault, true);
-  const seconds = fault === 'build' ? 1200 : 600;
+  const seconds = fault === 'build' ? 1200 : fault === 'builder readiness' ? 60 : 600;
   await expect(checkImage(f.options)).rejects.toThrow(
     `${role} ${stage} failed (timeout after ${seconds}s); diagnostics withheld because they may contain connection data`);
 });
@@ -123,6 +128,18 @@ test('keeps every image assertion and labels resources for the wrapper', async (
   }
 });
 
+test('uses the Ubuntu RootlessKit profile only on restricted hosted Linux runners', () => {
+  const linux = { RUNNER_OS: 'Linux', RUNNER_ENVIRONMENT: 'github-hosted' };
+  const enabled = vi.fn(() => '1\n');
+  expect(builderAppArmorProfile(linux, enabled)).toBe('rootlesskit');
+  expect(enabled).toHaveBeenCalledWith('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8');
+  expect(builderAppArmorProfile(linux, () => '0\n')).toBe('unconfined');
+  expect(builderAppArmorProfile(linux, () => { throw Object.assign(new Error(), { code: 'ENOENT' }); })).toBe('unconfined');
+  for (const env of [{}, { ...linux, RUNNER_ENVIRONMENT: 'self-hosted' }, { ...linux, RUNNER_OS: 'macOS' }]) {
+    expect(builderAppArmorProfile(env, () => { throw new Error('unexpected kernel read'); })).toBe('unconfined');
+  }
+});
+
 test('allows twenty minutes only for the Docker build and load', async () => {
   const f = fixture();
   await checkImage(f.options);
@@ -130,7 +147,8 @@ test('allows twenty minutes only for the Docker build and load', async () => {
   expect(builds).toHaveLength(1);
   expect(builds[0].args).toContain('--load');
   for (const call of f.calls) {
-    expect(call.options.timeout).toBe(call === builds[0] ? 1_200_000 : 600_000);
+    const readiness = call.args[0] === 'exec' && call.args[2] === 'sh';
+    expect(call.options.timeout).toBe(call === builds[0] ? 1_200_000 : readiness ? 60_000 : 600_000);
   }
 });
 
@@ -176,7 +194,7 @@ for (const readiness of ['database', 'web']) test(`waits for ${readiness} readin
   const timeout = vi.spyOn(AbortSignal, 'timeout');
   await checkImage({ ...f.options, waitMs: undefined, sleep: async ms => { elapsed += ms; },
     spawn: (...args) => {
-      if (readiness === 'database' && args[1][0] === 'exec' && attempts++ < 100) return { status: 1, stdout: '', stderr: '' };
+      if (readiness === 'database' && args[1].includes('pg_isready') && attempts++ < 100) return { status: 1, stdout: '', stderr: '' };
       return f.options.spawn(...args);
     },
     request: async (...args) => {
@@ -209,7 +227,7 @@ test('the command line withholds builder setup output', () => {
     });
     expect(result.status).toBe(1);
     expect(result.stdout).toBe('');
-    expect(result.stderr).toBe('web/worker/migrate build failed (exit code 23); diagnostics withheld because they may contain connection data\n');
+    expect(result.stderr).toBe('web/worker/migrate builder volume failed (exit code 23); diagnostics withheld because they may contain connection data\n');
     expect(result.stderr).not.toContain(canary);
   } finally {
     rmSync(work, { recursive: true, force: true });
