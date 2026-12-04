@@ -97,9 +97,23 @@ def complete_proof(path):
         date.fromisoformat(match[1])
     except (OSError,ValueError):
         return False
-    for area in ('Provision','Deploy','Company sign-in','Files','Jobs','Backup and restore','Previews','Rollback'):
+    scopes = [line for line in lines if line.startswith('Sign-in scope:')]
+    areas = ('Provision','Deploy','Company sign-in','Files','Jobs','Backup and restore','Previews','Rollback')
+    if scopes:
+        if scopes != ['Sign-in scope: invited-email; experimental: google-workspace, microsoft-entra']:
+            return False
+        areas = tuple('Sign-in and access' if area == 'Company sign-in' else area for area in areas)
+        checks = [line for line in lines if line.startswith('Access checks:')]
+        if checks != ['Access checks: invited-viewer=passed, signed-out=refused, outsider=refused']:
+            return False
+        if any(line.startswith('Company sign-in:') for line in lines):
+            return False
+    elif any(line.startswith(('Sign-in and access:', 'Access checks:')) for line in lines):
+        return False
+    for area in areas:
         results = [line for line in lines if line.startswith(area+':')]
-        if len(results) != 1 or not re.fullmatch(re.escape(area)+r': passed - \S.*',results[0]):
+        if (len(results) != 1 or not re.fullmatch(re.escape(area)+r': passed - \S.*',results[0])
+                or 'No real run yet' in results[0]):
             return False
     return True
 

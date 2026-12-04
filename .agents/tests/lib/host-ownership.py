@@ -97,4 +97,22 @@ with tempfile.TemporaryDirectory() as work:
     for i,area in enumerate(areas,1):
         record.write_text('\n'.join(rows[:i]+rows[i+1:]))
         assert not proof(record)
-    print('Five commands, foreign and edited adapter retention, both planted hosting faults and eight missing-proof cases passed.')
+    scope='Sign-in scope: invited-email; experimental: google-workspace, microsoft-entra'
+    access='Access checks: invited-viewer=passed, signed-out=refused, outsider=refused'
+    invited='\n'.join(rows).replace('Company sign-in:', 'Sign-in and access:')+'\n'+scope+'\n'+access+'\n'
+    record.write_text(invited)
+    assert proof(record)
+    rejected=[invited.replace(scope,''), invited+scope+'\n', invited.replace('experimental:', 'supported:'),
+              invited.replace('invited-email;', 'google-workspace;'), invited.replace(access,''), invited+access+'\n',
+              invited+'Company sign-in: passed - viewer evidence is not corporate evidence\n',
+              invited.replace('Sign-in and access:', 'Company sign-in:')]
+    for value in ('invited-viewer=passed', 'signed-out=refused', 'outsider=refused'):
+        rejected.append(invited.replace(value,value.split('=')[0]+'=unknown'))
+    for area in ('Provision','Deploy','Sign-in and access','Files','Jobs','Backup and restore','Previews','Rollback'):
+        line=next(line for line in invited.splitlines() if line.startswith(area+':'))
+        rejected.extend((invited.replace(line,''),invited.replace(line,line.replace('passed','failed')),
+                         invited.replace(line,line+'\n'+line),invited.replace(line,area+': passed - No real run yet')))
+    for text in rejected:
+        record.write_text(text)
+        assert not proof(record), text
+    print('Five commands, foreign and edited adapter retention, both planted hosting faults and scoped proof refusals passed.')
