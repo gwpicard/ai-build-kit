@@ -32,3 +32,13 @@ resources and clean-up.
 No new real run was made for these changes. The maintainer decided to release
 v1.2.6 without one. Backup and restore remain untried in a real run; the earlier
 evidence above does not prove the changed steps.
+
+## Hosted migration check on 2026-12-03
+
+The Vercel recipe in v1.3.0-preview.2 used Supabase CLI 3.4.0 against the
+linked production Supabase database. The dry run found one pending migration.
+After approval, the recipe applied it. The hosted migration history contained
+one entry for that migration, row-level security was enabled on the new table,
+and a second dry run found no pending migrations.
+
+This check covered the migration step. A complete founding run remains open.
