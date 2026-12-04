@@ -249,6 +249,21 @@ grep -qF 'gh release download' "$VERIFY_WORKFLOW" || \
   fail "release verification does not retrieve the reviewed starter"
 grep -qF 'diff -qr' "$VERIFY_WORKFLOW" || \
   fail "release verification does not compare its rebuild with the reviewed starter"
+# Run the workflow's comparison on identical bytes, then change only the
+# executable bit. Losing it from an archive breaks scripts launched by path.
+archive_compare='git -c core.fileMode=true diff --no-index --quiet --no-ext-diff --no-textconv -- "$RUNNER_TEMP/starter" "$RUNNER_TEMP/prepared-starter"'
+grep -qF "$archive_compare" "$VERIFY_WORKFLOW" || fail "release verification does not check executable bits"
+mode_trial="$SCRATCH/archive-mode-check"
+mkdir -p "$mode_trial/starter" "$mode_trial/prepared-starter"
+printf '%s\n' 'exit 0' > "$mode_trial/starter/check"
+cp "$mode_trial/starter/check" "$mode_trial/prepared-starter/check"
+chmod 755 "$mode_trial/starter/check" "$mode_trial/prepared-starter/check"
+RUNNER_TEMP="$mode_trial" sh -ec "$archive_compare" || fail "matching archive file modes were refused"
+chmod 644 "$mode_trial/prepared-starter/check"
+if RUNNER_TEMP="$mode_trial" sh -ec "$archive_compare"; then
+  fail "release verification accepted an archive that lost a script's executable bit"
+fi
+
 if grep -q '^concurrency:' "$PREPARE_WORKFLOW" "$VERIFY_WORKFLOW"; then
   fail "release workflows use a queue that can silently cancel pending releases"
 fi
