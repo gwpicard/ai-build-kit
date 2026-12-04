@@ -177,7 +177,8 @@ provider accounts and grants access for hosting work.
 
 Build writes the application's requirements to its handover. Host Kit owns
 provider choice, deployment and operational checks. Build sends preview,
-release, log and health requests, then checks the returned tool and revision.
+release, logs and health requests, then checks the returned tool and, when
+requested, revision.
 A valid record alone cannot establish what is running. Missing or unsupported
 hosting evidence remains visible, and the selected Host recipe's dated record
 owns its verified scope.
