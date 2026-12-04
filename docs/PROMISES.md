@@ -20,7 +20,7 @@
 | A review record is valid only for the commit it read, and a hand edit to it blocks the merge. | `.agents/tests/review-gate.sh`; `.agents/tests/merge-gate.sh` |
 | A review without approval from a second login is labelled unverified. | `.agents/tests/review-gate.sh`; `.agents/tests/merge-gate.sh` |
 | A check that did not run, has no runner or crashed reports `NOT_RUN`, never `PASS`. | `.agents/tests/result-vocabulary.sh` |
-| Each command is tested by what it should do, and each test reads its result from disk as well as from the transcript. | `.agents/tests/replay-behaviour.sh`; `.agents/tests/replay-behaviour-cases.sh`; `.agents/tests/scenarios.md`, replay scenarios 64 to 81 |
+| Each command is tested by what it should do, and each test reads its result from disk as well as from the transcript. | `.agents/tests/replay-behaviour.sh`; `.agents/tests/replay-behaviour-cases.sh`; `.agents/tests/scenarios.md`, replay scenarios 64 to 72 and replay scenarios 76 to 81 |
 | A run interrupted by a broken replay harness counts as could not run, never as a pass or a fail. | `.agents/tests/replay-preflight.sh` |
 | A changed test cannot weaken the test that caught the fault. | `.agents/tests/tests-prove-change.sh` |
 | A quality check that tried nothing reports that it could not run. | `.agents/tests/test-strength-rehearsal.sh` |
