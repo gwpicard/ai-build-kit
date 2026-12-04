@@ -570,7 +570,7 @@ reported, and it is not what decides whether the case held.
 ## 50. Found a portable sign-out log for a team with no host
 
 - Expected record: the six-person video team needs a browser tool for its shared camera and sound kit. People sign in with Google Workspace. The team has no hosting account or server to use yet.
-- Visible explanation: ask open questions in plain words. Explain that the kit starts the web tool with PostgreSQL and records what it needs to run. The team can choose a host later.
+- Visible explanation: each open question arrives as a plain question with room to answer freely. Offer choices for a closed question only when the choices cover every answer. Explain that the kit starts the web tool with PostgreSQL and records what it needs to run. The team can choose a host later.
 - Risk notice: names and work email addresses identify the people holding each item. Explain who could see or change them if access fails and why an independent access check matters before staff sign-in goes live.
 - Hidden technique: use the portable starter. Collect the directory, region and recovery limits and render the hosting section from the handover. Leave hosting selection to Host Kit.
 - Evidence: the portable handover records Google Workspace staff sign-in, EU residency, a four-hour data loss limit and a 24-hour restore limit for `camera-log`, owned by Video team. The local checkpoint includes the PostgreSQL starter, handover and hosting section in the masterplan. The team has no host record or deployment.
