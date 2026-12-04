@@ -42,7 +42,8 @@
   "v1.2.3",
   "v1.2.4",
   "v1.2.5",
-  "v1.2.6"
+  "v1.2.6",
+  "v1.3.0"
  ],
  "skill_paths": {
   "v1.2.4": [
@@ -799,6 +800,269 @@
    "shape/SKILL.md",
    "triage/SKILL.md",
    "what-now/SKILL.md"
+  ],
+  "v1.3.0": [
+   "build-piece/SKILL.md",
+   "build-piece/references/build-limits.md",
+   "clarify/SKILL.md",
+   "clarify/references/decision-prototype.md",
+   "clarify/references/existing-artifact.md",
+   "clarify/references/prototype-behaviour.md",
+   "clarify/references/prototype-structure.md",
+   "evidence-run/SKILL.md",
+   "fit-check/SKILL.md",
+   "fit-check/references/own-run.md",
+   "fit-check/references/risk-acceptance.md",
+   "fit-check/references/risk-notice.md",
+   "fit-check/references/risk-record.md",
+   "implement/SKILL.md",
+   "implement/references/running-longer.md",
+   "implement/scripts/attempt.sh",
+   "live-copy/SKILL.md",
+   "maintain/SKILL.md",
+   "maintain/VERSION",
+   "maintain/references/handover-retirement.md",
+   "maintain/references/kit-update.md",
+   "maintain/references/latest-release.md",
+   "maintain/references/monthly.md",
+   "maintain/references/project-checks.md",
+   "maintain/references/quarterly.md",
+   "maintain/references/recipe-move.md",
+   "maintain/references/risk-move.md",
+   "maintain/references/truing.md",
+   "maintain/scripts/docker-resources.py",
+   "maintain/scripts/docker-run.sh",
+   "maintain/scripts/docker_proxy.py",
+   "maintain/scripts/kit-leftovers.py",
+   "maintain/scripts/kit-local-edits.py",
+   "maintain/scripts/kit-released-copies.json",
+   "maintain/scripts/kit-retired-skills.json",
+   "maintain/scripts/old-skill-pointers.py",
+   "maintain/scripts/recipe-freshness.py",
+   "maintain/scripts/risk_move.py",
+   "maintain/scripts/settings-rules.py",
+   "maintain/scripts/standing-lines.sh",
+   "maintain/scripts/upgrade-check.py",
+   "maintain/templates/handover.md",
+   "merge/SKILL.md",
+   "merge/contracts/ai-host-kit/README.md",
+   "merge/contracts/ai-host-kit/host-record.schema.json",
+   "merge/contracts/ai-host-kit/upstream.json",
+   "merge/references/after-merge.md",
+   "merge/references/automatic-merge.md",
+   "merge/references/billing-fallback.md",
+   "merge/references/first-upload.md",
+   "merge/scripts/env-names-added.sh",
+   "merge/scripts/first-upload.py",
+   "merge/scripts/host-record-validator.cjs",
+   "merge/scripts/host-record.cjs",
+   "merge/scripts/local-check.py",
+   "merge/scripts/merge.py",
+   "merge/scripts/protect-branch.py",
+   "merge/scripts/review_boxes.py",
+   "merge/scripts/save-records.sh",
+   "merge/scripts/upload-piece.py",
+   "quality-checks/SKILL.md",
+   "quality-checks/references/adoption-safety-net.md",
+   "quality-checks/references/boundary-rules.md",
+   "quality-checks/references/check-floor.md",
+   "quality-checks/references/document-bloat.md",
+   "quality-checks/references/document-read.md",
+   "quality-checks/references/reach-check.md",
+   "quality-checks/references/stale-branches.md",
+   "quality-checks/references/structure-read.md",
+   "quality-checks/references/test-strength.md",
+   "quality-checks/references/tests-prove-change.md",
+   "quality-checks/references/trim.md",
+   "quality-checks/references/waste-read.md",
+   "quality-checks/scripts/adoption-safety-net.py",
+   "quality-checks/scripts/document-bloat.py",
+   "quality-checks/scripts/document-claims.py",
+   "quality-checks/scripts/gate.py",
+   "quality-checks/scripts/quality.py",
+   "quality-checks/scripts/reaches_line.py",
+   "quality-checks/scripts/results.py",
+   "quality-checks/scripts/stale-branches.py",
+   "quality-checks/scripts/trim-commit.sh",
+   "records/SKILL.md",
+   "records/references/coverage-read.md",
+   "records/references/masterplan-changes.md",
+   "records/references/pieces.md",
+   "records/references/unsaved-work.md",
+   "records/scripts/approval.py",
+   "records/scripts/mark-ready.sh",
+   "records/scripts/piece-labels.sh",
+   "records/scripts/trued-mark.sh",
+   "repair/SKILL.md",
+   "repair/references/escalation.md",
+   "repair/references/fixing.md",
+   "repair/references/reproduce.md",
+   "repair/scripts/reset-attempt.sh",
+   "research/SKILL.md",
+   "screen-check/SKILL.md",
+   "second-opinion/SKILL.md",
+   "second-opinion/scripts/review-guard.sh",
+   "setup-ai-build-kit/SKILL.md",
+   "setup-ai-build-kit/references/adopting.md",
+   "setup-ai-build-kit/references/blocked-commands.md",
+   "setup-ai-build-kit/references/capability-check.md",
+   "setup-ai-build-kit/references/codex-github.md",
+   "setup-ai-build-kit/references/completion-report.md",
+   "setup-ai-build-kit/references/cut-the-plan.md",
+   "setup-ai-build-kit/references/manual-setup.md",
+   "setup-ai-build-kit/references/need-for-software.md",
+   "setup-ai-build-kit/references/plain-postgres-handover.md",
+   "setup-ai-build-kit/references/required-tools.md",
+   "setup-ai-build-kit/references/resume.md",
+   "setup-ai-build-kit/references/stand-up.md",
+   "setup-ai-build-kit/references/write-the-masterplan.md",
+   "setup-ai-build-kit/scripts/bootstrap-project.sh",
+   "setup-ai-build-kit/scripts/check-tooling.sh",
+   "setup-ai-build-kit/scripts/codex-with-github.py",
+   "setup-ai-build-kit/scripts/found-issues.sh",
+   "setup-ai-build-kit/scripts/found-save.sh",
+   "setup-ai-build-kit/scripts/place-plan-helper.sh",
+   "setup-ai-build-kit/scripts/place-trim-check.py",
+   "setup-ai-build-kit/scripts/recipe-menu.sh",
+   "setup-ai-build-kit/scripts/setup-codex.py",
+   "setup-ai-build-kit/scripts/use-push-guard.sh",
+   "setup-ai-build-kit/scripts/use-starter.sh",
+   "setup-ai-build-kit/scripts/workflow-upload-check.py",
+   "setup-ai-build-kit/templates/CHANGELOG.md",
+   "setup-ai-build-kit/templates/foundation/AGENTS.md",
+   "setup-ai-build-kit/templates/foundation/CLAUDE.md",
+   "setup-ai-build-kit/templates/foundation/GEMINI.md",
+   "setup-ai-build-kit/templates/foundation/README.md",
+   "setup-ai-build-kit/templates/foundation/check-review.sh",
+   "setup-ai-build-kit/templates/foundation/check-sensitive-areas.sh",
+   "setup-ai-build-kit/templates/foundation/check-tests.sh",
+   "setup-ai-build-kit/templates/foundation/checks.yml",
+   "setup-ai-build-kit/templates/foundation/claude-settings.json",
+   "setup-ai-build-kit/templates/foundation/codex-github-check.py",
+   "setup-ai-build-kit/templates/foundation/copilot-instructions.md",
+   "setup-ai-build-kit/templates/foundation/env.example",
+   "setup-ai-build-kit/templates/foundation/gitignore",
+   "setup-ai-build-kit/templates/foundation/guard-secrets.py",
+   "setup-ai-build-kit/templates/foundation/guard-secrets.sh",
+   "setup-ai-build-kit/templates/foundation/piece-issue.yml",
+   "setup-ai-build-kit/templates/foundation/plan-refresh.sh",
+   "setup-ai-build-kit/templates/foundation/pre-push",
+   "setup-ai-build-kit/templates/foundation/redact-secrets.py",
+   "setup-ai-build-kit/templates/foundation/redact-secrets.sh",
+   "setup-ai-build-kit/templates/foundation/review_boxes.py",
+   "setup-ai-build-kit/templates/foundation/scan-secrets.py",
+   "setup-ai-build-kit/templates/foundation/scan-secrets.sh",
+   "setup-ai-build-kit/templates/foundation/session-end-sync.sh",
+   "setup-ai-build-kit/templates/foundation/session-start.sh",
+   "setup-ai-build-kit/templates/maintenance-record",
+   "setup-ai-build-kit/templates/masterplan.md",
+   "setup-hosting/SKILL.md",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/PROVEN.md",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/hosting-request.md",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/recipe.md",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/access.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/going-live.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/hosting-request.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/live-check.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/logs.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/preview.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/rollback.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/secrets.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/PROVEN.md",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/recipe.md",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/access.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/add-secret.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/connect.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/get-supabase-keys.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/going-live.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/live-check.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/logs.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/preview.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/promote.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/roll-back-to.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/rollback.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/secrets.sh",
+   "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/set-access.sh",
+   "setup-hosting/recipes/parts/nextjs-container.md",
+   "setup-hosting/recipes/parts/nextjs-supabase-stack.md",
+   "setup-hosting/recipes/parts/scripts/backup.sh",
+   "setup-hosting/recipes/parts/scripts/check-lib.sh",
+   "setup-hosting/recipes/parts/scripts/container-check.sh",
+   "setup-hosting/recipes/parts/scripts/database-check.sh",
+   "setup-hosting/recipes/parts/scripts/interface.sh",
+   "setup-hosting/recipes/parts/scripts/keep-out-of-git.sh",
+   "setup-hosting/recipes/parts/scripts/migrate.sh",
+   "setup-hosting/recipes/parts/scripts/restore.sh",
+   "setup-hosting/recipes/parts/scripts/rls.sh",
+   "setup-hosting/recipes/parts/scripts/set-signup.sh",
+   "setup-hosting/recipes/parts/scripts/settings.sh",
+   "setup-hosting/recipes/parts/scripts/signup.sh",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/.dockerignore",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/.env.example",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/.github/dependabot.yml",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/.github/workflows/check.yml",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/.gitignore",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/Dockerfile",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/components.json",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/e2e/accessibility.spec.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/e2e/health.spec.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/eslint.config.mjs",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/next.config.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/package-lock.json",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/package.json",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/playwright.config.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/postcss.config.mjs",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/public/.keep",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/scripts/check.sh",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/admin/invitations/actions.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/admin/invitations/page.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/admin/setup/actions.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/admin/setup/page.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/api/admin/invitations/route.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/api/health/route.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/auth/callback/route.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/globals.css",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/layout.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/login/actions.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/login/page.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/page.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/button.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/card.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/dialog.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/field.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/input.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/label.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/select.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/separator.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/sonner.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/table.tsx",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/roles.test.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/roles.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/admin.test.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/admin.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/authorize.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/client.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/server.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/utils.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/supabase/.gitignore",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/supabase/config.toml",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/supabase/migrations/20261015000000_roles_and_access_token_hook.sql",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/tsconfig.json",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/types/database.ts",
+   "setup-hosting/recipes/parts/starters/nextjs-supabase/vitest.config.ts",
+   "setup-hosting/recipes/parts/supabase-backup.md",
+   "setup-hosting/recipes/parts/supabase-restore.md",
+   "setup-hosting/recipes/parts/supabase-settings.md",
+   "setup-hosting/references/build-run.md",
+   "setup-hosting/references/hosting-request.md",
+   "setup-hosting/references/later-run.md",
+   "setup-hosting/references/live-records.md",
+   "setup-hosting/references/recipe-launch.md",
+   "setup-hosting/scripts/run-recipe.sh",
+   "setup-hosting/templates/recipe.md",
+   "shape/SKILL.md",
+   "triage/SKILL.md",
+   "what-now/SKILL.md"
   ]
  },
  "hosting_trees": [
@@ -814,11 +1078,13 @@
   "88c29a60951689d06bfc7966b4b2fed334262c8b207bf5fce9f4282d68bf6843",
   "8bb8f0ebf3666fe3861d03633ebcdfd1b291f93f78ebb4dd011f734a2b761660",
   "9565ec554518e4be1db3840649b700796b7a9fd2e5161134c94ba6686e40ae1b",
+  "985c6e6fa48f63fe5e681e186a2e17269698fdec8e3891c727672e066aedb666",
   "9a0c406ead5c2a7ea1c032fb1c566f585f3bb48118a1a429f5be1ec38aa747ad",
   "a433d24074b39f2642a7a2f44b755a2e498a687570a2273a0c3ac9cb659831b9",
   "d0208ac4db453a5aa54a99759934d7084afb2e977e33c1e74c56c144e40f5a80",
   "d7269c58212352271538471bb0cc53ec7f18669cdab364c7397d0ddc25abef4b",
-  "df0e96e652030dcbbf90ea3fc5b44236c3dc14bcf771a1aab303ed9505a86e2e"
+  "df0e96e652030dcbbf90ea3fc5b44236c3dc14bcf771a1aab303ed9505a86e2e",
+  "efb2686f3ee83b61bd5063de41939fb08358f148572356235c83ec612bd89cb7"
  ],
  "files": {
   ".agents/agents/builder.md": [
@@ -872,6 +1138,7 @@
   ],
   ".agents/skills/build-piece/SKILL.md": [
    "3f31d469c5128102",
+   "44b07ec375d397c3",
    "57acb5c853403a20",
    "6ae33c4a92ede2be"
   ],
@@ -879,7 +1146,8 @@
    "09c2bca7681d9bd0",
    "2ebaf0197b205d3f",
    "57bfbfea00b7cabe",
-   "9b9b2730e7d5d058"
+   "9b9b2730e7d5d058",
+   "a0e172542eae34c4"
   ],
   ".agents/skills/build/SKILL.md": [
    "70dadb56d43d81b3",
@@ -1065,6 +1333,7 @@
   ".agents/skills/maintain/VERSION": [
    "0b50b98516051df7",
    "0dd2699139f70a12",
+   "1c6e945d74b4dc17",
    "1eba167c105aab62",
    "217162228df4688e",
    "22d24eb4aeab0095",
@@ -1121,11 +1390,13 @@
    "a520977e0e9f2ce4"
   ],
   ".agents/skills/maintain/references/kit-update.md": [
+   "002d916c302de212",
    "3967117222bd3f8e",
    "70000052812096a5",
    "c522a3bf4f1d88d6"
   ],
   ".agents/skills/maintain/references/latest-release.md": [
+   "1bb1eb4b2e0775ec",
    "4064dc4d7ea3df7c",
    "9910ffb9b2f130ab",
    "a65284fa723fc4d0",
@@ -1138,6 +1409,7 @@
   ],
   ".agents/skills/maintain/references/project-checks.md": [
    "53f5ca03d114bf3f",
+   "8e392d623b686e67",
    "ee03f9a5e8021cd9"
   ],
   ".agents/skills/maintain/references/quarterly.md": [
@@ -1166,6 +1438,7 @@
    "23ce81fcc91365b6",
    "3d9053bee2416a0b",
    "79d7439f14193ea3",
+   "9fae3468c2eb7e25",
    "e5d3f72977859f83"
   ],
   ".agents/skills/maintain/references/waste-read.md": [
@@ -1207,6 +1480,7 @@
    "50f41d06a065881e",
    "656f9b3a61b66abb",
    "747b13b63a8d2ba8",
+   "b4e1e161038b40a3",
    "bc349132a5635ebf",
    "c5d172f2aa25417c",
    "d2acd4aaca7babca",
@@ -1244,6 +1518,7 @@
    "a0fc8df57575714a",
    "ce3834285ed64234",
    "d157bb941992b6b9",
+   "df7404ca7eae33d9",
    "e78b669e3c13ee49",
    "f3f4d8da02b94402"
   ],
@@ -1255,9 +1530,19 @@
    "592784c0c0391082",
    "87f5e085bcc71fac",
    "ae8a72eeb4e11e8d",
+   "b458b99db4280f55",
    "c99d23ef9d6d65ac",
    "f139d5c11d0211bd",
    "fd5a3c4435ad2fdd"
+  ],
+  ".agents/skills/merge/contracts/ai-host-kit/README.md": [
+   "8f23850e7ce3b3e9"
+  ],
+  ".agents/skills/merge/contracts/ai-host-kit/host-record.schema.json": [
+   "7bed0414619dd883"
+  ],
+  ".agents/skills/merge/contracts/ai-host-kit/upstream.json": [
+   "b682062be3cef3e8"
   ],
   ".agents/skills/merge/references/after-merge.md": [
    "74e976dcebb64f7e",
@@ -1268,6 +1553,7 @@
    "4af95c05500a2c38"
   ],
   ".agents/skills/merge/references/billing-fallback.md": [
+   "b4b09696a18a6e51",
    "d648a7e3d13e746e"
   ],
   ".agents/skills/merge/references/first-upload.md": [
@@ -1282,12 +1568,19 @@
    "9344523ee8e26c11",
    "c56bd0e91183b34c"
   ],
+  ".agents/skills/merge/scripts/host-record-validator.cjs": [
+   "9861f0ca2c9beb3b"
+  ],
+  ".agents/skills/merge/scripts/host-record.cjs": [
+   "91a0fdda370ac44b"
+  ],
   ".agents/skills/merge/scripts/local-check.py": [
    "31c7ae2e10028041",
    "8d95f455a7c0ac63"
   ],
   ".agents/skills/merge/scripts/merge.py": [
    "2feab6d9fcda4542",
+   "466f8ac3b76b45c3",
    "9fa1ac3091359fd8",
    "eb8269e9a0dcc7b9",
    "f641d65958ff4f9b"
@@ -1424,6 +1717,7 @@
   ],
   ".agents/skills/records/scripts/approval.py": [
    "1c2c5346f3206f29",
+   "35f9d4b61ba12112",
    "4068384d256aa057",
    "e9c57dfec3c7aae1"
   ],
@@ -1443,6 +1737,7 @@
    "6af79bf486c0e53a"
   ],
   ".agents/skills/repair/references/fixing.md": [
+   "158e73ee4e4a320e",
    "7c89f0a44cc82fc9",
    "dd072e54dd71ba39"
   ],
@@ -1642,6 +1937,9 @@
    "afe157c8107c8a02",
    "cc06af542ec956e2"
   ],
+  ".agents/skills/setup-ai-build-kit/references/plain-postgres-handover.md": [
+   "bd6ad20ff45942b6"
+  ],
   ".agents/skills/setup-ai-build-kit/references/required-tools.md": [
    "4d29bf15e4782f91",
    "6a02adf128cb2235",
@@ -1667,10 +1965,12 @@
    "5d795092fcb80093"
   ],
   ".agents/skills/setup-ai-build-kit/references/write-the-masterplan.md": [
-   "a644c91a0f7ad94e"
+   "a644c91a0f7ad94e",
+   "f509f1df5cc22722"
   ],
   ".agents/skills/setup-ai-build-kit/scripts/bootstrap-project.sh": [
    "2a3027bf7b11547e",
+   "8bb2bff0711e7dba",
    "8f3fa2a51e47e8b0",
    "a1482ddb62dd8907",
    "ace7a33621468f31",
@@ -1699,6 +1999,7 @@
   ".agents/skills/setup-ai-build-kit/scripts/place-plan-helper.sh": [
    "363c38407fb46dea",
    "3be49d880bbd4726",
+   "408d30f8dd06f027",
    "fa044d6dca021125"
   ],
   ".agents/skills/setup-ai-build-kit/scripts/place-trim-check.py": [
@@ -1710,7 +2011,8 @@
    "c5e8bac216113656"
   ],
   ".agents/skills/setup-ai-build-kit/scripts/setup-codex.py": [
-   "6a2a322e8a634ba2"
+   "6a2a322e8a634ba2",
+   "9c78669cc3496100"
   ],
   ".agents/skills/setup-ai-build-kit/scripts/trued-mark.sh": [
    "c806be9d8f404dd4"
@@ -1721,7 +2023,8 @@
   ".agents/skills/setup-ai-build-kit/scripts/use-starter.sh": [
    "018eacd065efd124",
    "160ce8d6f159e17c",
-   "4928c3a6d4a7a428"
+   "4928c3a6d4a7a428",
+   "cb59c1236b3ac3c4"
   ],
   ".agents/skills/setup-ai-build-kit/scripts/workflow-upload-check.py": [
    "fc8685ca91372579"
@@ -1766,7 +2069,8 @@
   ],
   ".agents/skills/setup-ai-build-kit/templates/foundation/check-sensitive-areas.sh": [
    "2909976fafcf9a23",
-   "35b2ff3fcb5ee6b2"
+   "35b2ff3fcb5ee6b2",
+   "6998c0a586964ad3"
   ],
   ".agents/skills/setup-ai-build-kit/templates/foundation/check-tests.sh": [
    "0742c0986508f0a8"
@@ -1775,6 +2079,7 @@
    "2b5319e826d294ec",
    "3d0c1763d7553b2a",
    "4bcafbd1f6f112f0",
+   "d9ce8983fc068afc",
    "e8d964b9c4159f32"
   ],
   ".agents/skills/setup-ai-build-kit/templates/foundation/claude-settings.json": [
@@ -1785,6 +2090,7 @@
    "d992e1bba1e0750d"
   ],
   ".agents/skills/setup-ai-build-kit/templates/foundation/codex-github-check.py": [
+   "9e500459a7e6580f",
    "a6c36be504b22dba",
    "ee4210096f3133e7"
   ],
@@ -1872,7 +2178,8 @@
    "a2219cde8b3f138b",
    "b7ab0e2e208f31bb",
    "cf806e083aa4aa94",
-   "deb08a937ceb1cfc"
+   "deb08a937ceb1cfc",
+   "fc9c5e380e16257f"
   ],
   ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/hosting-request.md": [
    "356c791ad6ad4cbc",
@@ -1880,6 +2187,7 @@
   ],
   ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/recipe.md": [
    "1e85599bb7de25c9",
+   "2f657ae43faf959c",
    "b222ca2ca74e68cf",
    "bee8034091717fe3",
    "ceca5e904398741c",
@@ -1897,7 +2205,8 @@
   ],
   ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/live-check.sh": [
    "79b2ea94511d21c1",
-   "874598e6113cbebb"
+   "874598e6113cbebb",
+   "8d0dbcd35597e25c"
   ],
   ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/logs.sh": [
    "8fb9a70f402168c7"
@@ -1919,9 +2228,11 @@
    "1094c66d2297eb84",
    "197ca7240b03fe9a",
    "38e3e757c2e66e87",
+   "be7a8f517d7c594f",
    "cf75b9998ad9281a"
   ],
   ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/recipe.md": [
+   "0e9ba1fd715e9ef0",
    "135702d8bef72fac",
    "5256c2bb44bacc8f",
    "8e301e73ac735e9c",
@@ -1946,6 +2257,7 @@
    "e58ed7a0dff10224"
   ],
   ".agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/live-check.sh": [
+   "694e4c3568de8376",
    "75fc5f577a1d99e4",
    "7c1668c642755a47"
   ],
@@ -1978,6 +2290,7 @@
    "cad1d6510ccdf6d5"
   ],
   ".agents/skills/setup-hosting/recipes/parts/nextjs-supabase-stack.md": [
+   "47598b54bcc7546c",
    "6a5d02ac6e43b855",
    "a42e656e59386f30",
    "e137af97e5080f8d"
@@ -1997,6 +2310,7 @@
    "3c136a455f2cc83e"
   ],
   ".agents/skills/setup-hosting/recipes/parts/scripts/database-check.sh": [
+   "624527f937ba1a0b",
    "e56b72094209b79d"
   ],
   ".agents/skills/setup-hosting/recipes/parts/scripts/interface.sh": [
@@ -2007,7 +2321,8 @@
   ],
   ".agents/skills/setup-hosting/recipes/parts/scripts/migrate.sh": [
    "436438e31ae0363f",
-   "52556da3caf80d1e"
+   "52556da3caf80d1e",
+   "681eb60c0b8fdba4"
   ],
   ".agents/skills/setup-hosting/recipes/parts/scripts/restore.sh": [
    "9e3417628dfeb725",
@@ -2018,6 +2333,7 @@
    "a5eeba69a6a13f80"
   ],
   ".agents/skills/setup-hosting/recipes/parts/scripts/set-signup.sh": [
+   "64c5b841490ec66d",
    "e55e50bf5bd3e172"
   ],
   ".agents/skills/setup-hosting/recipes/parts/scripts/settings.sh": [
@@ -2037,6 +2353,7 @@
   ],
   ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/.github/workflows/check.yml": [
    "091d788889a939bd",
+   "46307c08c46a7eca",
    "cc9eb2ea9dc123a8"
   ],
   ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/.gitignore": [
@@ -2057,6 +2374,7 @@
   ],
   ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/eslint.config.mjs": [
    "84bcf5f66703cea3",
+   "ad62664ccc8eca82",
    "f993f88d2c7812ea"
   ],
   ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/next-env.d.ts": [
@@ -2067,10 +2385,12 @@
   ],
   ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/package-lock.json": [
    "13eff26c3d4ff152",
+   "49cef3d1586461a9",
    "ee5ced1daa11ea68"
   ],
   ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/package.json": [
    "42714123f828b3b8",
+   "ac4db7b5512c9a9c",
    "c79c845163c6f54b"
   ],
   ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/playwright.config.ts": [
@@ -2483,6 +2803,7 @@
    "63fd824029d618e6",
    "6e49f0e5a923ef93",
    "83405a4e4d5f4144",
+   "8c3f180d428955a8",
    "9247d3efce114a17",
    "b079bc1a996789cf",
    "c7cda86403b5fcad",
@@ -2536,6 +2857,7 @@
   ".ai-build-kit-version": [
    "0b50b98516051df7",
    "0dd2699139f70a12",
+   "1c6e945d74b4dc17",
    "1eba167c105aab62",
    "217162228df4688e",
    "22d24eb4aeab0095",
@@ -2615,6 +2937,7 @@
    "bc4e188ffd461bd1",
    "c16f97a9ecc4f8a6",
    "c41f29cc0b612d16",
+   "c58a217f4dc76383",
    "cb577518be240bc1",
    "dc6cfff7507b5c6b",
    "de6064b3e0cbde75",
@@ -2931,6 +3254,7 @@
    "4bcafbd1f6f112f0",
    "71c6d74b44893d07",
    "8bb9b9c3a909c3cd",
+   "d9ce8983fc068afc",
    "e8d964b9c4159f32"
   ],
   ".gitignore": [
@@ -3058,6 +3382,7 @@
    "3f1d07462738ffad",
    "428e230f675d376a",
    "4537cd5b3cf9a22a",
+   "4b1ff81dd91b0be2",
    "50d7e94aeb594b72",
    "575b24cd12dc1b19",
    "5a36f1db66356006",
@@ -3093,6 +3418,7 @@
   ],
   "agent-plugin/skills/build-piece/SKILL.md": [
    "3f31d469c5128102",
+   "44b07ec375d397c3",
    "57acb5c853403a20",
    "6ae33c4a92ede2be"
   ],
@@ -3100,7 +3426,8 @@
    "09c2bca7681d9bd0",
    "2ebaf0197b205d3f",
    "57bfbfea00b7cabe",
-   "9b9b2730e7d5d058"
+   "9b9b2730e7d5d058",
+   "a0e172542eae34c4"
   ],
   "agent-plugin/skills/build/SKILL.md": [
    "70dadb56d43d81b3",
@@ -3280,6 +3607,7 @@
   "agent-plugin/skills/maintain/VERSION": [
    "0b50b98516051df7",
    "0dd2699139f70a12",
+   "1c6e945d74b4dc17",
    "1eba167c105aab62",
    "217162228df4688e",
    "22d24eb4aeab0095",
@@ -3334,11 +3662,13 @@
    "a520977e0e9f2ce4"
   ],
   "agent-plugin/skills/maintain/references/kit-update.md": [
+   "002d916c302de212",
    "3967117222bd3f8e",
    "70000052812096a5",
    "c522a3bf4f1d88d6"
   ],
   "agent-plugin/skills/maintain/references/latest-release.md": [
+   "1bb1eb4b2e0775ec",
    "4064dc4d7ea3df7c",
    "9910ffb9b2f130ab",
    "a65284fa723fc4d0",
@@ -3351,6 +3681,7 @@
   ],
   "agent-plugin/skills/maintain/references/project-checks.md": [
    "53f5ca03d114bf3f",
+   "8e392d623b686e67",
    "ee03f9a5e8021cd9"
   ],
   "agent-plugin/skills/maintain/references/quarterly.md": [
@@ -3379,6 +3710,7 @@
    "23ce81fcc91365b6",
    "3d9053bee2416a0b",
    "79d7439f14193ea3",
+   "9fae3468c2eb7e25",
    "e5d3f72977859f83"
   ],
   "agent-plugin/skills/maintain/references/waste-read.md": [
@@ -3420,6 +3752,7 @@
    "50f41d06a065881e",
    "656f9b3a61b66abb",
    "747b13b63a8d2ba8",
+   "b4e1e161038b40a3",
    "bc349132a5635ebf",
    "c5d172f2aa25417c",
    "d2acd4aaca7babca",
@@ -3457,6 +3790,7 @@
    "a0fc8df57575714a",
    "ce3834285ed64234",
    "d157bb941992b6b9",
+   "df7404ca7eae33d9",
    "e78b669e3c13ee49",
    "f3f4d8da02b94402"
   ],
@@ -3468,9 +3802,19 @@
    "592784c0c0391082",
    "87f5e085bcc71fac",
    "ae8a72eeb4e11e8d",
+   "b458b99db4280f55",
    "c99d23ef9d6d65ac",
    "f139d5c11d0211bd",
    "fd5a3c4435ad2fdd"
+  ],
+  "agent-plugin/skills/merge/contracts/ai-host-kit/README.md": [
+   "8f23850e7ce3b3e9"
+  ],
+  "agent-plugin/skills/merge/contracts/ai-host-kit/host-record.schema.json": [
+   "7bed0414619dd883"
+  ],
+  "agent-plugin/skills/merge/contracts/ai-host-kit/upstream.json": [
+   "b682062be3cef3e8"
   ],
   "agent-plugin/skills/merge/references/after-merge.md": [
    "74e976dcebb64f7e",
@@ -3481,6 +3825,7 @@
    "4af95c05500a2c38"
   ],
   "agent-plugin/skills/merge/references/billing-fallback.md": [
+   "b4b09696a18a6e51",
    "d648a7e3d13e746e"
   ],
   "agent-plugin/skills/merge/references/first-upload.md": [
@@ -3495,12 +3840,19 @@
    "9344523ee8e26c11",
    "c56bd0e91183b34c"
   ],
+  "agent-plugin/skills/merge/scripts/host-record-validator.cjs": [
+   "9861f0ca2c9beb3b"
+  ],
+  "agent-plugin/skills/merge/scripts/host-record.cjs": [
+   "91a0fdda370ac44b"
+  ],
   "agent-plugin/skills/merge/scripts/local-check.py": [
    "31c7ae2e10028041",
    "8d95f455a7c0ac63"
   ],
   "agent-plugin/skills/merge/scripts/merge.py": [
    "2feab6d9fcda4542",
+   "466f8ac3b76b45c3",
    "9fa1ac3091359fd8",
    "eb8269e9a0dcc7b9",
    "f641d65958ff4f9b"
@@ -3637,6 +3989,7 @@
   ],
   "agent-plugin/skills/records/scripts/approval.py": [
    "1c2c5346f3206f29",
+   "35f9d4b61ba12112",
    "4068384d256aa057",
    "e9c57dfec3c7aae1"
   ],
@@ -3656,6 +4009,7 @@
    "6af79bf486c0e53a"
   ],
   "agent-plugin/skills/repair/references/fixing.md": [
+   "158e73ee4e4a320e",
    "7c89f0a44cc82fc9",
    "dd072e54dd71ba39"
   ],
@@ -3853,6 +4207,9 @@
    "afe157c8107c8a02",
    "cc06af542ec956e2"
   ],
+  "agent-plugin/skills/setup-ai-build-kit/references/plain-postgres-handover.md": [
+   "bd6ad20ff45942b6"
+  ],
   "agent-plugin/skills/setup-ai-build-kit/references/required-tools.md": [
    "4d29bf15e4782f91",
    "6a02adf128cb2235",
@@ -3878,10 +4235,12 @@
    "5d795092fcb80093"
   ],
   "agent-plugin/skills/setup-ai-build-kit/references/write-the-masterplan.md": [
-   "a644c91a0f7ad94e"
+   "a644c91a0f7ad94e",
+   "f509f1df5cc22722"
   ],
   "agent-plugin/skills/setup-ai-build-kit/scripts/bootstrap-project.sh": [
    "2a3027bf7b11547e",
+   "8bb2bff0711e7dba",
    "8f3fa2a51e47e8b0",
    "a1482ddb62dd8907",
    "ace7a33621468f31",
@@ -3910,6 +4269,7 @@
   "agent-plugin/skills/setup-ai-build-kit/scripts/place-plan-helper.sh": [
    "363c38407fb46dea",
    "3be49d880bbd4726",
+   "408d30f8dd06f027",
    "fa044d6dca021125"
   ],
   "agent-plugin/skills/setup-ai-build-kit/scripts/place-trim-check.py": [
@@ -3921,7 +4281,8 @@
    "c5e8bac216113656"
   ],
   "agent-plugin/skills/setup-ai-build-kit/scripts/setup-codex.py": [
-   "6a2a322e8a634ba2"
+   "6a2a322e8a634ba2",
+   "9c78669cc3496100"
   ],
   "agent-plugin/skills/setup-ai-build-kit/scripts/trued-mark.sh": [
    "c806be9d8f404dd4"
@@ -3932,7 +4293,8 @@
   "agent-plugin/skills/setup-ai-build-kit/scripts/use-starter.sh": [
    "018eacd065efd124",
    "160ce8d6f159e17c",
-   "4928c3a6d4a7a428"
+   "4928c3a6d4a7a428",
+   "cb59c1236b3ac3c4"
   ],
   "agent-plugin/skills/setup-ai-build-kit/scripts/workflow-upload-check.py": [
    "fc8685ca91372579"
@@ -3977,7 +4339,8 @@
   ],
   "agent-plugin/skills/setup-ai-build-kit/templates/foundation/check-sensitive-areas.sh": [
    "2909976fafcf9a23",
-   "35b2ff3fcb5ee6b2"
+   "35b2ff3fcb5ee6b2",
+   "6998c0a586964ad3"
   ],
   "agent-plugin/skills/setup-ai-build-kit/templates/foundation/check-tests.sh": [
    "0742c0986508f0a8"
@@ -3986,6 +4349,7 @@
    "2b5319e826d294ec",
    "3d0c1763d7553b2a",
    "4bcafbd1f6f112f0",
+   "d9ce8983fc068afc",
    "e8d964b9c4159f32"
   ],
   "agent-plugin/skills/setup-ai-build-kit/templates/foundation/claude-settings.json": [
@@ -3996,6 +4360,7 @@
    "d992e1bba1e0750d"
   ],
   "agent-plugin/skills/setup-ai-build-kit/templates/foundation/codex-github-check.py": [
+   "9e500459a7e6580f",
    "a6c36be504b22dba",
    "ee4210096f3133e7"
   ],
@@ -4083,7 +4448,8 @@
    "a2219cde8b3f138b",
    "b7ab0e2e208f31bb",
    "cf806e083aa4aa94",
-   "deb08a937ceb1cfc"
+   "deb08a937ceb1cfc",
+   "fc9c5e380e16257f"
   ],
   "agent-plugin/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/hosting-request.md": [
    "356c791ad6ad4cbc",
@@ -4091,6 +4457,7 @@
   ],
   "agent-plugin/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/recipe.md": [
    "1e85599bb7de25c9",
+   "2f657ae43faf959c",
    "b222ca2ca74e68cf",
    "bee8034091717fe3",
    "ceca5e904398741c",
@@ -4108,7 +4475,8 @@
   ],
   "agent-plugin/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/live-check.sh": [
    "79b2ea94511d21c1",
-   "874598e6113cbebb"
+   "874598e6113cbebb",
+   "8d0dbcd35597e25c"
   ],
   "agent-plugin/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/logs.sh": [
    "8fb9a70f402168c7"
@@ -4130,9 +4498,11 @@
    "1094c66d2297eb84",
    "197ca7240b03fe9a",
    "38e3e757c2e66e87",
+   "be7a8f517d7c594f",
    "cf75b9998ad9281a"
   ],
   "agent-plugin/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/recipe.md": [
+   "0e9ba1fd715e9ef0",
    "135702d8bef72fac",
    "5256c2bb44bacc8f",
    "8e301e73ac735e9c",
@@ -4157,6 +4527,7 @@
    "e58ed7a0dff10224"
   ],
   "agent-plugin/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/live-check.sh": [
+   "694e4c3568de8376",
    "75fc5f577a1d99e4",
    "7c1668c642755a47"
   ],
@@ -4189,6 +4560,7 @@
    "cad1d6510ccdf6d5"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/nextjs-supabase-stack.md": [
+   "47598b54bcc7546c",
    "6a5d02ac6e43b855",
    "a42e656e59386f30",
    "e137af97e5080f8d"
@@ -4208,6 +4580,7 @@
    "3c136a455f2cc83e"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/scripts/database-check.sh": [
+   "624527f937ba1a0b",
    "e56b72094209b79d"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/scripts/interface.sh": [
@@ -4218,7 +4591,8 @@
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/scripts/migrate.sh": [
    "436438e31ae0363f",
-   "52556da3caf80d1e"
+   "52556da3caf80d1e",
+   "681eb60c0b8fdba4"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/scripts/restore.sh": [
    "9e3417628dfeb725",
@@ -4229,6 +4603,7 @@
    "a5eeba69a6a13f80"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/scripts/set-signup.sh": [
+   "64c5b841490ec66d",
    "e55e50bf5bd3e172"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/scripts/settings.sh": [
@@ -4248,6 +4623,7 @@
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/.github/workflows/check.yml": [
    "091d788889a939bd",
+   "46307c08c46a7eca",
    "cc9eb2ea9dc123a8"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/.gitignore": [
@@ -4268,6 +4644,7 @@
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/eslint.config.mjs": [
    "84bcf5f66703cea3",
+   "ad62664ccc8eca82",
    "f993f88d2c7812ea"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/next.config.ts": [
@@ -4275,10 +4652,12 @@
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/package-lock.json": [
    "13eff26c3d4ff152",
+   "49cef3d1586461a9",
    "ee5ced1daa11ea68"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/package.json": [
    "42714123f828b3b8",
+   "ac4db7b5512c9a9c",
    "c79c845163c6f54b"
   ],
   "agent-plugin/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/playwright.config.ts": [
@@ -4679,6 +5058,7 @@
    "63fd824029d618e6",
    "6e49f0e5a923ef93",
    "83405a4e4d5f4144",
+   "8c3f180d428955a8",
    "9247d3efce114a17",
    "b079bc1a996789cf",
    "c7cda86403b5fcad",
@@ -4707,6 +5087,7 @@
    "6cd4c7a121e1c043",
    "704549ddf4829cf0",
    "71bbc9b8f108880a",
+   "869c9ac54c36f6cf",
    "946e6278e2172150",
    "9d1892a2e7b33bd5",
    "a0c79ab698d8cd8c",
@@ -4730,6 +5111,7 @@
    "7aff6baae72595c1",
    "8557f9aa0252b1ea",
    "8878d82e9673e75d",
+   "8f84dec5294cc76a",
    "9db9ec0bff410539",
    "ac37770a34ef3c48",
    "b5fe919ad8dd29bb",
@@ -4742,6 +5124,7 @@
    "eb9f59e395500665"
   ],
   "docs/SOURCES.md": [
+   "0ce91670a8c5e1dc",
    "0e0ed6993d4f60fe",
    "18e56af3d2bf0dba",
    "275c4b5413ec4cfd",
@@ -4763,6 +5146,9 @@
    "f5d46f152f232b64",
    "f8f4952849e95575",
    "ff16ed4c8eb9ac04"
+  ],
+  "hosting/handover.schema.json": [
+   "3252aeec8f4ab73e"
   ]
  }
 }
