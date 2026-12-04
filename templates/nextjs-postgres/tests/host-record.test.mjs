@@ -111,13 +111,17 @@ test('the bundled validator works without project dependencies', () => {
   assert.ok(mergeEffect(result).includes('This will go live'));
   assert.equal(readHostRecord(dir, JSON.stringify({ ...valid, schema_version: '9.0' })).status, 'unknown-version');
 });
-test('both reader modes report absence successfully and retain the fallback', () => {
+test('a missing Host record leaves deployment unverified when merging', () => {
   const dir = copy();
   for (const mode of ['check', 'merge']) {
     const result = spawnSync('node', [readerPath, mode, dir], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /host-record.json: absent/);
-    if (mode === 'merge') assert.match(result.stdout, /existing recipe and masterplan/);
+    if (mode === 'merge') {
+      assert.match(result.stdout, /deployment is unverified/i);
+      assert.match(result.stdout, /ask AI Host Kit for a record/i);
+      assert.doesNotMatch(result.stdout, /this will go live/i);
+    }
   }
   run('render', dir); run('check', dir);
   assert.match(readFileSync(resolve(dir, 'masterplan.md'), 'utf8'), /host-record.json: absent/);
