@@ -48,10 +48,11 @@ claude plugin install ai-build-kit@ai-build-kit --scope local
 
 Start Claude Code in your project folder and type `/ai-build-kit:setup-ai-build-kit`.
 
-For another agent, or a project using several agents, run:
+For another agent, or a project using several agents, use Node.js 22.20 or newer
+and npm, then run:
 
 ```bash
-npx skills add gwpicard/ai-build-kit
+npx skills@1.10.1 add gwpicard/ai-build-kit
 ```
 
 When the installer asks, choose the coding agents you use, install the kit for this project, and install all of the kit's skills, the instructions those agents follow.

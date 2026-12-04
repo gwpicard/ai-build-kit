@@ -169,7 +169,7 @@ grep -qF 'SessionStart' "$FIRST/.claude/settings.json" || \
   fail "released Claude settings do not wire the session hook"
 [ -x "$FIRST/.agents/skills/setup-ai-build-kit/templates/foundation/session-start.sh" ] || \
   fail "released session hook script is not executable"
-grep -qF 'npx skills add gwpicard/ai-build-kit' "$FIRST/README.md" || \
+grep -qF 'npx skills@1.10.1 add gwpicard/ai-build-kit' "$FIRST/README.md" || \
   fail "starter README does not give the shared skills installation command"
 grep -qF 'claude plugin install ai-build-kit@ai-build-kit --scope local' \
   "$FIRST/README.md" || \

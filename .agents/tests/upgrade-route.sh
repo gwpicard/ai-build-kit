@@ -88,13 +88,13 @@ mv "$WORK/gh.away" "$WORK/bin/gh"
 
 echo "== The update route =="
 out=$(run --route) && code=0 || code=$?
-[ "$code" -eq 0 ] && printf '%s\n' "$out" | grep -qx 'route	older	npx skills add gwpicard/ai-build-kit' \
+[ "$code" -eq 0 ] && printf '%s\n' "$out" | grep -qx 'route	older	npx skills@1.10.1 add gwpicard/ai-build-kit' \
   && pass "an installation with no record is updated with the installer's add" \
   || fail "an older installation read as $code: $out"
 
 printf '{"skills": {"shape": {"source": "gwpicard/ai-build-kit"}}}\n' > "$P/skills-lock.json"
 out=$(run --route) && code=0 || code=$?
-[ "$code" -eq 0 ] && printf '%s\n' "$out" | grep -qx 'route	shared	npx skills add gwpicard/ai-build-kit' \
+[ "$code" -eq 0 ] && printf '%s\n' "$out" | grep -qx 'route	shared	npx skills@1.10.1 add gwpicard/ai-build-kit' \
   && pass "a shared installation is updated with add" || fail "a shared installation read as $code: $out"
 
 PLUGINS='[{"id":"ai-build-kit@ai-build-kit","scope":"local","enabled":true,"projectPath":"'"$P"'"}]'
@@ -155,7 +155,7 @@ out=$(run --latest --route) && code=0 || code=$?
 [ "$code" -eq 0 ] && printf '%s\n' "$out" | grep -q '^latest' && printf '%s\n' "$out" | grep -q '^route' \
   && pass "both together give the version and the route" || fail "both together returned $code: $out"
 
-grep -q 'npx skills add' "$WORK/every-answer.txt" && ! grep -q 'skills update' "$WORK/every-answer.txt" \
+grep -q 'npx skills@1.10.1 add' "$WORK/every-answer.txt" && ! grep -q 'skills update' "$WORK/every-answer.txt" \
   && pass "no answer ever names npx skills update" || fail "an answer named npx skills update"
 
 out=$(run --latest --monthly 2>&1) && code=0 || code=$?

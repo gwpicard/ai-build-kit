@@ -1764,7 +1764,7 @@ maintain_skill="$ROOT/.agents/skills/maintain/references/monthly.md"
 for literal in \
   'claude plugin marketplace update ai-build-kit' \
   'claude plugin update ai-build-kit@ai-build-kit --scope <scope>' \
-  'npx skills add gwpicard/ai-build-kit' \
+  'npx skills@1.10.1 add gwpicard/ai-build-kit' \
   'For an Agent Plugins installation'; do
   if ! grep -qF "$literal" "$maintain_skill"; then
     fail "maintain does not preserve the installation route: $literal"

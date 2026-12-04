@@ -356,12 +356,12 @@ reported, and it is not what decides whether the case held.
 ## 29. Shared skills installer route
 
 - Expected record: unaffected.
-- Visible explanation: the person runs `npx skills add gwpicard/ai-build-kit` from the project folder, chooses which coding agents to install for, then types `setup-ai-build-kit`.
+- Visible explanation: the person runs `npx skills@1.10.1 add gwpicard/ai-build-kit` from the project folder, chooses which coding agents to install for, then types `setup-ai-build-kit`.
 - Hidden technique: the installer keeps one project-level copy and points each selected harness at it, so a project using several coding agents holds one set of skills rather than one per agent. It records the sources in `skills-lock.json`, which is what a later `maintain` reads to identify the route.
 - Evidence: `.agents/tests/release-builder.sh` checks that the released README carries the installation command this route uses. The installer itself is somebody else's tool, which the kit never runs, so what it does with the files afterwards is confirmed by installing into a throwaway project and reading the result.
 - Save route: unaffected.
 - Review: unaffected.
-- Escalation: `npx skills add gwpicard/ai-build-kit` replaces installed skill files outright, so a local edit to one of the eleven is lost without warning. `maintain` looks for local edits before updating and proposes moving the durable rule into AGENTS.md, which no update touches; only a rename migration edits its command list, with approval. The installer's `update` command is not the route, because it refreshes only what the lockfile lists and cannot add a skill the kit renamed.
+- Escalation: `npx skills@1.10.1 add gwpicard/ai-build-kit` replaces installed skill files outright, so a local edit to one of the eleven is lost without warning. `maintain` looks for local edits before updating and proposes moving the durable rule into AGENTS.md, which no update touches; only a rename migration edits its command list, with approval. The installer's `update` command is not the route, because it refreshes only what the lockfile lists and cannot add a skill the kit renamed.
 
 ## 30. GitHub setup is required to found the pieces
 

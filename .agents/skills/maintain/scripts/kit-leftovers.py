@@ -23,7 +23,7 @@ separated by tabs. The first field says what it is:
 
     installer  NAME    a skill under a former name that skills-lock.json lists
                        as the kit's; the installer removes it with
-                       `npx skills remove NAME`, never this script
+                       `npx skills@1.10.1 remove NAME`, never this script
     folder     PATH    a skill folder under a former name, not in the
                        lockfile, whose SKILL.md is the kit's own
     adapter    PATH    a command file or skill folder the kit generated,
@@ -765,7 +765,7 @@ def main(argv):
     for finding in skills:
         kind, value = finding[0], finding[1]
         if kind == "installer":
-            print("installer\t%s\tnpx skills remove %s" % (value, value))
+            print("installer\t%s\tnpx skills@1.10.1 remove %s" % (value, value))
         elif kind == "left":
             print("left\t%s\t%s" % (value, finding[2]))
         else:

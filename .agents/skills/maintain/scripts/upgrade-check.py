@@ -26,7 +26,7 @@ installed version cannot be read. It exits 0 for `same` or `ahead`, 1 for
 `newer` or `different`, and 3 when the latest could not be read: never say the project
 is up to date then. `--route` prints a `route` line for each way the kit is
 installed, with its update command, and a `then` line for a second command.
-The shared route's command is `npx skills add`, never `npx skills update`. It
+The shared route's command is `npx skills@1.10.1 add`, never `npx skills update`. It
 exits 4 when more than one route is active, so the person chooses one; with
 `--latest` too, 4 wins and otherwise the version's code stands.
 
@@ -898,7 +898,7 @@ def sentences(out, project):
         names = [f[1] for f in by["installer"]]
         said.append(("installer", "The old skills %s are still installed beside the new ones. The "
                      "installer removes them, with their links and their lockfile entries: "
-                     "`npx skills remove %s`. Shall I run it?" % (joined(names), " ".join(names))))
+                     "`npx skills@1.10.1 remove %s`. Shall I run it?" % (joined(names), " ".join(names))))
     if "missing" in by:
         names = [f[1] for f in by["missing"]]
         said.append(("missing", "The update did not bring %s. Running `%s` again adds %s. "
@@ -1179,7 +1179,7 @@ def decline(project, steps):
 
 
 KIT_REPO = "gwpicard/ai-build-kit"
-SHARED = "npx skills add %s" % KIT_REPO
+SHARED = "npx skills@1.10.1 add %s" % KIT_REPO
 VERSION_FILE = os.path.join(os.path.dirname(HERE), "VERSION")
 
 

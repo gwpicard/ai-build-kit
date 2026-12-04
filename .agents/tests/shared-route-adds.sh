@@ -89,8 +89,8 @@ cp "$P/AGENTS.md" "$work/before-agents"
 listed=$(python3 "$LEFTOVERS" "$P")
 report "each old skill the lockfile lists is named for the installer to remove" \
   "$([ "$(printf '%s\n' "$listed" | grep -c '^installer	')" = 6 ] \
-     && printf '%s\n' "$listed" | grep -qF 'installer	ship	npx skills remove ship' \
-     && printf '%s\n' "$listed" | grep -qF 'installer	section-builder	npx skills remove section-builder' && echo yes || echo no)"
+     && printf '%s\n' "$listed" | grep -qF 'installer	ship	npx skills@1.10.1 remove ship' \
+     && printf '%s\n' "$listed" | grep -qF 'installer	section-builder	npx skills@1.10.1 remove section-builder' && echo yes || echo no)"
 report "the person's own skill, listed from elsewhere, is never named" \
   "$(printf '%s\n' "$listed" | grep -q 'my-notes' && echo no || echo yes)"
 report "the command list is offered as the five" \
@@ -169,7 +169,7 @@ report "a source that only starts like the kit's is not the kit" \
   "$(python3 "$LEFTOVERS" "$work/src" | grep -q '^installer' && echo no || echo yes)"
 printf '{"version": 1, "skills": {"fix": {"source": "https://github.com/GWPicard/ai-build-kit.git"}}}\n' > "$work/src/skills-lock.json"
 report "the kit's address in another form is still the kit" \
-  "$(python3 "$LEFTOVERS" "$work/src" | grep -qx 'installer	fix	npx skills remove fix' && echo yes || echo no)"
+  "$(python3 "$LEFTOVERS" "$work/src" | grep -qx 'installer	fix	npx skills@1.10.1 remove fix' && echo yes || echo no)"
 
 # A list in the person's own words, or one naming a command of their own, is
 # named and left alone.

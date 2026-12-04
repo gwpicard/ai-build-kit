@@ -221,11 +221,11 @@ skills and the kit's agents. The commands use the `ai-build-kit:` prefix, so sta
 `/ai-build-kit:setup-ai-build-kit`.
 
 Use the shared skills installer when the project uses Codex, Cursor, Gemini
-CLI, another coding agent, or more than one agent. From the project folder,
-run:
+CLI, another coding agent, or more than one agent. This route needs Node.js
+22.20 or newer and npm. From the project folder, run:
 
 ```bash
-npx skills add gwpicard/ai-build-kit
+npx skills@1.10.1 add gwpicard/ai-build-kit
 ```
 
 The shared [skills installer](https://github.com/vercel-labs/skills) detects
@@ -275,11 +275,13 @@ is gone after that reload.
 If the marketplace cannot be reached, the installed version remains enabled.
 `maintain` reports that no update happened and tries again later.
 
-The shared installer records project skill sources in `skills-lock.json`. Its
-approved update is the same command that installs the kit:
+The shared installer records project skill sources in `skills-lock.json`. Keep
+that file when updating. The pinned installer reads the older version 1 lock
+format and writes version 2, which AI Host Kit's pinned installer also accepts.
+Its approved update is the same command that installs the kit:
 
 ```bash
-npx skills add gwpicard/ai-build-kit
+npx skills@1.10.1 add gwpicard/ai-build-kit
 ```
 
 This refreshes a skill that is installed and adds one that is missing, which
@@ -290,7 +292,7 @@ any other name without a word, so a project that updated across the rename of
 
 The `add` command keeps a skill the kit has retired, such as `fix`, `queue`,
 `sync` and `ship` after the move to five commands, and the lockfile still lists
-it. `maintain` offers to remove each one with `npx skills remove`, which
+it. `maintain` offers to remove each one with `npx skills@1.10.1 remove`, which
 removes the folder, its links and its lockfile entry. It runs that command only
 with the person's approval.
 

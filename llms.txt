@@ -6,7 +6,7 @@ The five commands guide setup, planning, building and maintenance. The person tr
 
 Install one route per project:
 
-- Shared installer: `npx skills add gwpicard/ai-build-kit`. Choose the coding agents and install all the kit's skills for this project. For Codex on a Mac, start each session from the project folder with `python3 .agents/skills/setup-ai-build-kit/scripts/codex-with-github.py`. Then ask the agent to run `setup-ai-build-kit`.
+- Shared installer (Node.js 22.20 or newer and npm): `npx skills@1.10.1 add gwpicard/ai-build-kit`. Choose the coding agents and install all the kit's skills for this project. For Codex on a Mac, start each session from the project folder with `python3 .agents/skills/setup-ai-build-kit/scripts/codex-with-github.py`. Then ask the agent to run `setup-ai-build-kit`.
 - Claude Code terminal app: `claude plugin marketplace add gwpicard/ai-build-kit`, then `claude plugin install ai-build-kit@ai-build-kit --scope local`. Start Claude Code in the project folder and type `/ai-build-kit:setup-ai-build-kit`.
 
 Commands:

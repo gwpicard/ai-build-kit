@@ -9,7 +9,7 @@
    `claude plugin update ai-build-kit@ai-build-kit --scope <scope>` for Claude.
    For an Agent Plugins installation, use its update command or offer the
    approved Release folder replacement. For shared skills, run
-   `npx skills add gwpicard/ai-build-kit`; never `npx skills update`, which
+   `npx skills@1.10.1 add gwpicard/ai-build-kit`; never `npx skills update`, which
    drops a renamed skill without warning.
 2. Where the check prints a `planfile` line, read `plan.md`. The person's own
    notes are left alone. The kit's old list gets the `planfile` sentence; with
