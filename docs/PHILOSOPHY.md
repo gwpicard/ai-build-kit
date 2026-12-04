@@ -47,7 +47,8 @@ They learn these ideas, at the moment each one first appears:
 2. A repository: where the project and its history live.
 3. Issues: tasks they agree to do, kept with the project on GitHub.
 4. A pull request: a proposed change. They try it, then approve its merge.
-5. Going live: after a merge, the host puts the change in front of users.
+5. Going live: putting a reviewed version in front of users through Host Kit
+   and the chosen host.
 
 The kit is not for someone who wants an app in ten minutes and never wants to
 see GitHub. A hosted builder serves them better.
@@ -79,11 +80,13 @@ kit asks "who owns this, and who takes over?" at the start, while the answer
 can still shape the tool.
 
 The focus is tools with access for people the owner names, such as a team or
-invited clients. The proven stack keeps each tool private by default. A recipe
-check is meant to show that only invited people can get in. Neither recipe's
-access step has had a real run yet. Public-facing features are possible: the
-person asks for that setting, the agent reports its risks once, and the person
-records the choice. A tool that takes money from strangers is a public tool.
+invited clients. The portable PostgreSQL starter defaults to private access
+and invited email sign-in. Host Kit's dated recipe record states which hosted
+access checks ran and what remains unverified. Google Workspace and Microsoft
+Entra routes remain experimental and unverified against real company directories.
+Public-facing features are possible: the person asks for that setting, the
+agent reports its risks once, and the person records the choice. A tool that
+takes money from strangers is a public tool.
 
 ## What ownership means
 
@@ -107,10 +110,11 @@ The kit's design effort goes into the harness: the mechanisms, checks and
 loops that make an agent's work trustworthy to a person who cannot read it.
 Three ideas run through it.
 
-Recipes make it fast. A recipe pairs a build stack with a place to run it, and
-settles in advance how the tool goes live, how it is backed up, and how it
-rolls back to an earlier version. A recipe joins the menu only after a
-recorded real run, and its record says which parts that run covered.
+Templates and recipes make it fast. Build Kit supplies the application
+starter, tests and portable handover. Host Kit pairs that handover with a
+provider recipe for deployment, access and recovery. Host admits a recipe to
+its proven menu after its recorded real run meets the acceptance checks. The
+record states the scope and gaps of that run.
 
 Mechanisms make it reliable. A rule that a machine can check is a hook, a
 setting, or a script. It applies where that hook, setting or script runs.
@@ -145,9 +149,13 @@ names each promise's mechanism, or marks it "none yet".
 4. Checks pass before a merge.
 5. A review matches the code it read. A review the kit cannot verify is
    recorded as unverified, in plain words.
-6. On a proven recipe, `/setup-hosting` requires a confirmed backup and a named
-   rollback step before recording a live address. Later runs also require an
-   earlier build to return to. This cannot stop a host that deploys on merge.
+6. Build reports Host deployment results only when they match the tool and
+   reviewed revision. A held or failed result retains that status. Missing or
+   mismatched evidence leaves deployment unverified. Host Kit owns the required
+   hosted backup, tested restore and usable rollback checks before a live address
+   is offered. Later releases also need an earlier retained build. A provider can
+   deploy on merge, so Build reads that behaviour from the host record before
+   approval.
 7. An accepted risk is recorded as "accepted", never as "done".
 
 An integrity check protects the backbone. It can stop the work, and it stops it
@@ -160,17 +168,19 @@ decide, or does not apply. A check that did not run is never shown as a pass.
 
 ### The kit builds deployable, shared tools
 
-Every project is a tool that can go live and that a team can share. The kit has
-no private-only mode and no throwaway track. A repository with issues switched
-on, an agent session that can read and write those issues, and the tools named
-by the chosen recipe are conditions of starting. A script checks them and
-stops setup when one is missing. Host and database sign-in cannot yet be
-checked, so setup reports those as unchecked. The person creates the accounts.
-The kit never does.
+Every project is a tool that can go live and that a team can share. Each gets
+the same ownership and maintenance protections. A repository with issues
+switched on, an agent session that can read and write those issues, and the
+local tools needed to check the application are conditions of starting.
+A script checks them and stops setup when one is missing. The person owns the
+provider accounts and grants access for hosting work.
 
-Hosting follows the same reasoning. The kit offers it only on a proven recipe,
-because a recipe is what makes the backbone's hosting promises apply. Outside a
-recipe the kit reports plainly that it guarantees nothing, and it still helps.
+Build writes the application's requirements to its handover. Host Kit owns
+provider choice, deployment and operational checks. Build sends preview,
+release, log and health requests, then checks the returned tool and revision.
+A valid record alone cannot establish what is running. Missing or unsupported
+hosting evidence remains visible, and the selected Host recipe's dated record
+owns its verified scope.
 
 ## Limits, told once
 
@@ -211,7 +221,7 @@ rules skips some of them, and nobody can say in advance which. So a rule that
 is not pulling its weight is not harmless. It makes the rules that matter less
 likely to be followed.
 
-Small also means fewer commands. Six commands, each named after a moment a
+Small also means fewer commands. Five commands, each named after a moment a
 person reaches for. A new capability is new behaviour of an existing command.
 A new command is a redesign, and so is a cut.
 
@@ -293,29 +303,20 @@ For the rule on service names, see [Keep it generic](https://github.com/gwpicard
 
 ## Where the kit is heading
 
-These directions are decided and not yet built. Each lands as its own piece of
-work, and moves into the sections above once a check or a real run backs it.
+The portable PostgreSQL starter, handover renderer and separate ownership
+of Build and Host Kit are built. Their measured scope comes from the current
+checks and the selected Host recipe's dated record. Further work includes:
 
-- One build stack that runs on every common host: a TypeScript web app on plain
-  Postgres, with sign-in, permissions, scheduled work and file handling inside
-  the tool and reached through standard interfaces. A hosted database service
-  becomes one choice of database, not the platform.
-- Sign-in through a company's own Microsoft or Google accounts as a standard,
-  tested option, locked to that company's directory and proved by a test that
-  an outside account is refused.
-- A separate host kit that reads a checked handover file from the project and
-  puts the tool on the infrastructure the person chooses, including the major
-  clouds and a rented server. The masterplan's hosting section is generated from
-  that file. AI Host Kit is published as a beta for supervised runs; until it
-  has a proven host, this kit's `/setup-hosting` remains the supported way to
-  put a tool live.
-- A short guided choice of host, based on the person's IT constraints and the
-  work the tool does, in place of one default.
-- A readiness check that confirms everything the person needs is installed,
-  and help that explains each trade-off in a sentence.
-- A named owner and successor for every tool, an update routine that proposes
-  security and dependency updates in plain words, and a step for retiring a
-  tool that exports its data.
+- Measured portability on more hosting providers. Standard application
+  interfaces make a move possible, but each additional Host recipe still
+  needs its own real run. Major cloud coverage remains unverified.
+- Real company-directory trials for Microsoft Entra and Google Workspace.
+  Their code paths remain experimental and unverified. Local provider tests
+  establish code behaviour, while a real trial must check registration,
+  member entry and outside-account refusal.
+- A full lifecycle rehearsal covering a named successor, security and
+  dependency updates, and retirement with a verified data export. Long-term
+  ownership remains a claim to measure, as described above.
 
 ## Keeping it honest
 
