@@ -74,10 +74,8 @@ leaves the pull request open and live tool unchanged. Red, pending or missing
 checks and an unticked `Worth stopping for` box hold the merge, except
 for billing, below.
 
-Read the required checks from the pull request’s commit. `project-check` must
-pass. When its workflow declares `build-check` or the older `recipe-check`,
-that application check must also run and pass. A skipped application check
-leaves the pull request open.
+Require `project-check` and every `build-check` or `recipe-check` declared in
+the pull request’s committed application workflow to run and pass.
 
 One approval covers only named pull requests, or all when clearly asked, such as
 “merge both”. A merge does not authorise a conflict fix involving a question,
