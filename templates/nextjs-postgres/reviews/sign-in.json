@@ -2,11 +2,12 @@
   "review": "second-opinion",
   "outcome": "pass",
   "date": "2026-12-04",
-  "digest": "cb1c0758e4a9e0e065bf3238ae7a0ebc4635545a3d306f436dbfc20779be33f3",
+  "digest": "51d903a3fb9555db9d29777b7e7805e5147fa1464d0cacd52f9467cfa9f0c5f2",
   "evidence": [
     "A separate reviewer recomputed the digest and compared the lock with the previous reviewed version. Four transitive package entries changed: cross-spawn, fast-xml-parser, fast-xml-builder and xml-naming. The reviewer checked the registry integrity pins, direct dependency versions, sign-in module, auth route, database migrations, configuration and role conditions. The sign-in code and its database grants match the previously reviewed version.",
     "A clean npm install succeeded. The production audit returned zero affected packages. The full audit found ten moderate entries through minimatch in development tools and zero high or critical entries. The old review record rejected the changed lock. Type checking, lint and all 40 startup, storage configuration and review guard tests passed.",
     "With Node 22.23.2 and a disposable Postgres 17 database, all 34 sign-in tests, 11 sign-in permission tests and 140 role tests passed. They covered Microsoft and Google test issuers, invitation-only access, invalid claims, sessions and database grants. All four migrations ran, and a second run succeeded. These checks used local test issuers. A live organisation directory registration and SMTP delivery still require a host trial.",
-    "All 44 file integration tests passed against disposable S3 and Azure Blob services using the updated SDK dependency tree. The run removed its temporary containers, images, networks and volumes."
+    "All 44 file integration tests passed against disposable S3 and Azure Blob services using the updated SDK dependency tree. The run removed its temporary containers, images, networks and volumes.",
+    "A separate reviewer recomputed this digest after the TypeScript and ESLint source exclusions changed. The reviewer verified TypeScript 5.9.2 against its locked integrity and compared compiler inputs in a project founded from a complete release. The 118 removed inputs were byte-identical copies inside the two packaged kit directories. All 59 application inputs remained, including the sign-in module and auth route. Additional application sources and Next.js generated types stayed included. The change preserved module resolution, application lint rules, authentication code, dependency versions and database grants."
   ]
 }

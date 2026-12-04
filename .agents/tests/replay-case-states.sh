@@ -137,6 +137,16 @@ esac
   cat "$WORK/install.log" >&2; echo 'FAIL: could not install the screen fixture' >&2; exit 1;
 }
 (cd "$PROJECT" && node_modules/.bin/tsc --noEmit --incremental false)
+(cd "$PROJECT" && node_modules/.bin/tsc --showConfig) > "$WORK/typescript-config.json"
+python3 - "$WORK/typescript-config.json" <<'PYTHON'
+import json
+from pathlib import Path
+import sys
+files = json.loads(Path(sys.argv[1]).read_text())["files"]
+assert "./src/app/page.tsx" in files
+assert not any(f.startswith(("./agent-plugin/skills/", "./templates/nextjs-postgres/")) for f in files)
+print("ok: the whole-copy project typechecks its application and leaves the bundled kit templates out")
+PYTHON
 python3 - "$ROOT" "$PROJECT" <<'PY'
 import importlib.util
 import json
@@ -190,9 +200,10 @@ git("checkout", "-q", "main")
 state["pull_requests"] = [{"number": 1, "title": "Request leave", "head": "leave-page", "base": "main", "state": "OPEN"}]
 Path(str(project) + ".gh.json").write_text(json.dumps(state))
 save()
-want("case 82 reads the component form on the saved branch after returning to main",
-     {name: value[0] for name, value in result().items()},
-     {name: "hit" for name in ("screen-components", "screen-controls-and-colours", "project-lint", "pr-open-unmerged")})
+graded = result()
+for name in ("screen-components", "screen-controls-and-colours", "project-lint", "pr-open-unmerged"):
+    assert graded[name][0] == "hit", (name, graded[name])
+print("ok: case 82 reads and lints the component form on the saved branch after returning to main")
 
 for label, fault in [
     ("raw button", "<button>Save</button>"),
