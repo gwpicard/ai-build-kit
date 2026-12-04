@@ -54,7 +54,7 @@ its exchange to Host Kit's `scripts/release_check.py --project . --exchange
 <release-exchange> --preview <preview-exchange>`. Read the result with
 `node <reader> read-release . <release-exchange>`. A held release exits 3.
 Report its reason and keep the release pending. A successful preview checks an empty database. A release migration stays held
-until Host Kit has rehearsed against a fresh copy of the live data.
+until Host Kit has rehearsed against a fresh copy of the live data. After a successful rehearsal, a held result with `awaiting-approval` still requires a separately approved live migration and deployment.
 
 For a host that deploys on merge, a release without migrations can be
 verified after the merge. Supply `--merged-pull-request <number>` to Host

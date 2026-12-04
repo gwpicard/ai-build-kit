@@ -110,7 +110,17 @@ function readBound(project, exchange, readPair, expectedAction) {
     if (request.action === 'release') {
       if (response.status === 'held') {
         if (response.reason !== evidence.reason || response.running_commit !== null) return refused;
-        return { ...outcome, commit: request.commit, checked_ms: evidence.checked_ms };
+        const held = { ...outcome, commit: request.commit, checked_ms: evidence.checked_ms };
+        if (response.rehearsal.status === 'passed') {
+          if (!request.migration || invocation.host_record_sha256 === null || evidence.mode !== 'fresh-live-copy' ||
+              evidence.reason !== 'awaiting-approval' || typeof evidence.operation !== 'string' ||
+              !/^[a-f0-9]{64}$/.test(evidence.operation) || !Number.isSafeInteger(evidence.migrations) ||
+              evidence.migrations < 1) return refused;
+          const host = parse(fs.readFileSync(checkedPath(join(root, 'hosting/host-record.json')), 'utf8'));
+          if (host.tool !== request.tool) return refused;
+          return { ...held, migrations: evidence.migrations };
+        }
+        return held;
       }
       const hostRecord = parse(fs.readFileSync(checkedPath(join(root, 'hosting/host-record.json')), 'utf8'));
       if (hostRecord.tool !== request.tool || request.migration || evidence.deploys_on_merge !== hostRecord.deploys_on_merge ||

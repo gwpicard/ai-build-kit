@@ -125,9 +125,18 @@ try {
   write(file(release, 'response.json'), { action: 'release', commit: running, status: 'held', migration: true,
     running_commit: null, reason: 'awaiting-approval', evidence: releaseRef, rehearsal: { status: 'passed', evidence: releaseRef } });
   write(file(release, 'evidence.json'), { ...intent, tool: 'team-tool', status: 'held', reason: 'awaiting-approval',
-    commit: running, migration: true, checked_ms: intent.created_ms, rehearsal: 'passed' });
-  assert.equal(cli('read-release', root, release).status, 3);
+    commit: running, migration: true, checked_ms: intent.created_ms, rehearsal: 'passed',
+    mode:'fresh-live-copy',operation:'a'.repeat(64),migrations:2 });
+  const rehearsed = cli('read-release',root,release);
+  assert.equal(rehearsed.status,3);
+  assert.equal(JSON.parse(rehearsed.stdout).migrations,2);
   assert.equal(cli('read-preview', root, release).status, 1);
+  const copyProof=json(file(release,'evidence.json'));
+  for (const change of [{mode:'empty-preview'}, {operation:null}, {migrations:0}]) {
+    write(file(release,'evidence.json'),{...copyProof,...change});
+    assert.equal(JSON.parse(cli('read-release',root,release).stdout).read,'refused');
+  }
+
   write(join(hosting, 'host-record.json'), {tool: 'team-tool', deploys_on_merge: true});
   const merged = cli('prepare-release', root, running, 'false').stdout.trim();
   const receipt = json(file(merged, 'invocation.json')), mergedRef = merged + '/evidence.json';
