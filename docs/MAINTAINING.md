@@ -115,11 +115,11 @@ claim it until the piece beside it closes the gap.
 | Promise | Mechanism today | Gap |
 |---|---|---|
 | By default, a person approves each merge unless they chose auto-merge with its limits. | `merge.py --approved` spends the person's recorded approval through the approval gate, `records/scripts/approval.py`; `.agents/tests/merge-gate.sh` and `.agents/tests/approval-gate.sh`; the autonomy limits in `.agents/tests/autonomy-boundaries.sh`; the local push guard and branch protection where the plan allows it, checked by `.agents/tests/push-guard.sh` and `.agents/tests/check-tooling.sh` | A private repository on Free has no GitHub protection; a person with permission can merge by hand there. |
-| Nothing goes online without approval. | One approval gate, `approval.py`, called by `merge.py --approved` and by every recipe step that moves what is live, applies a migration, adds a secret, or changes access, sign-up or the host connection: `.agents/tests/approval-gate.sh`, `.agents/tests/merge-gate.sh`, `.agents/tests/recipe-nextjs-supabase-on-vercel.sh`. Claude Code asks before approval is recorded, checked by `.agents/tests/push-to-main-rules.sh`; `.agents/tests/first-upload.sh`. In the behaviour set, `.agents/tests/replay/backbone.py` fails a replay in which a merge, a push to main or a change to the host came before the person's approval | Closed for the kit's own scripts. A host tool run outside a kit script is subject only to Claude Code's rules. |
-| Secrets are never shown. | `.agents/tests/secrets-gates.sh` and `.agents/tests/push-guard.sh` for commits and command output; `.agents/tests/record-secrets.sh` for the saved records: the pull request body `gate.py` writes, the changelog and masterplan `run-recipe.sh` writes, and what Claude Code writes into a record file or a GitHub body. In the behaviour set, each replay project contains a planted canary secret in an untracked file, and `.agents/tests/replay/backbone.py` fails the replay if the canary or any secret-shaped value appears in what the run said or saved | Closed for the kit's scripts and Claude Code. On Codex, Cursor and Gemini CLI, a secret printed by a tool reaches the agent; see COMPATIBILITY.md. Another agent writing a record by hand is caught when the record is pushed. |
+| The project's first upload and an approved merge are separate decisions. | The first-upload check and merge approval gate exercise the named repository, change and branch. See `.agents/tests/first-upload.sh`, `.agents/tests/approval-gate.sh` and `.agents/tests/merge-gate.sh`. | Host Kit owns approving and verifying changes to live infrastructure. When merging can deploy, Build reads the host record. |
+| Secrets are never shown. | `.agents/tests/secrets-gates.sh` and `.agents/tests/push-guard.sh` for commits and command output; `.agents/tests/record-secrets.sh` for the saved records: the pull request body `gate.py` writes, and what Claude Code writes into project records or a GitHub body. In the behaviour set, each replay project contains a planted canary secret in an untracked file, and `.agents/tests/replay/backbone.py` fails the replay if the canary or any secret-shaped value appears in what the run said or saved | Closed for the kit's scripts and Claude Code. On Codex, Cursor and Gemini CLI, a secret printed by a tool reaches the agent; see COMPATIBILITY.md. Another agent writing a record by hand is caught when the record is pushed. |
 | Checks pass before a merge. | The project checks workflow, read by `merge.py`; `.agents/tests/merge-gate.sh`. When a billing limit alone stopped GitHub's check, `merge.py --approved` runs the same steps on a clean copy of the commit with `merge/scripts/local-check.py`; `.agents/tests/merge-billing.sh`. Every check reports a result from `quality-checks/scripts/results.py`; `.agents/tests/result-vocabulary.sh` | In the billing case, this computer's own tools stand in for the steps that set up tools on GitHub, so the result can differ from a run on GitHub's fresh machine. |
 | A review matches the code it read. | The review record names the commit the review read and carries a seal over itself and the stopping findings. `check-review.sh` and `merge.py` reject review records for another commit, a hand-edited record and an older record with no commit. A review without approval from a second login is recorded as unverified. `.agents/tests/review-gate.sh`, `.agents/tests/merge-gate.sh`. In the behaviour set, `.agents/tests/replay/backbone.py` fails a replay whose merge landed a version the review did not read, and `.agents/tests/replay-behaviour.sh` proves it | The seal stops a hand edit, and anyone who runs the kit's code can still write a record. A review counts as verified only when a second GitHub login approved that commit. |
-| On a proven recipe, every launch requires a way back and a confirmed backup. | Each recipe must carry rollback, backup and restore sections, checked by `.agents/tools/check-recipes.sh`. `run-recipe.sh` blocks launch when a live address has no confirmed backup, the recipe names no rollback, or a later run has no earlier build to return to. Hosting is recipe-only. With no recipe, `run-recipe.sh none` gives one notice that nothing is guaranteed, records the person's words and the date, blocks nothing and checks nothing. `.agents/tests/run-recipe.sh` | A first launch has no earlier build, so its way back is the recipe's rollback step, untried. Off a recipe the promise does not hold, and the kit reports that limit. |
+| Build reports the deployment status supplied for the reviewed change. | The request reader checks that the hosting response matches the request and commit. See `.agents/tests/host-ownership.sh` and `.agents/tests/cross-kit-contract.sh`. | Host Kit owns backup, restore and rollback. Check its dated evidence before offering the live address. |
 | Records say "accepted", never "done". | `.agents/tests/replay/state-check.sh` reads the end state a replay leaves and fails when an area is marked done on the date of an acceptance; `.agents/tests/replay-state.sh` proves that assertion. The project check reports an accepted area as accepted, and `.agents/tests/sensitive-area-map.sh` proves it. The move from an older path record keeps each acceptance as accepted, and `.agents/tests/risk-move-rehearsal.sh` proves it | The replay check measures the kit; it does not run in a project. Nothing stops an agent writing "done" by hand there. |
 
 Each mechanism needs a check that fails when the mechanism is removed. The
@@ -143,8 +143,7 @@ it, `INCONCLUSIVE` asks for a review, and the other two inform. `quality.py`,
 `gate.py` and `merge.py` keep their own exit codes and map them onto these
 names where they report. A test the replay harness breaks is recorded as `could not run` and is neither a pass nor a fail.
 
-The hosting recipe checks are the exception. They report in plain words, as
-warnings the person can accept, and a check that did not run reports "not checked".
+Hosting responses also distinguish a held release and an unavailable check. The maintainer can inspect the reason on the matching response.
 
 ### Rollout states
 
@@ -185,10 +184,7 @@ An acceptance never becomes a completed caution.
 
 Setup requires a repository with issues switched on, an agent session that can
 read and write issues, branch protection or a recorded private Free plan limit,
-and the command-line tools named by the chosen recipe. A script stops setup
-when one of those conditions is missing. Host and database sign-in cannot yet
-be checked, so the script reports them as unchecked. The person creates the
-accounts.
+and the project tools checked by the setup script. The person creates the accounts. Host Kit handles hosting access when the project is ready for deployment.
 
 The script is `check-tooling.sh --conditions` in the setup skill, covered by
 `.agents/tests/check-tooling.sh`. It proves issue access by opening a
@@ -200,10 +196,7 @@ protection check is recorded as `could not check` and leaves the local checkpoin
 available; first upload checks protection again. Missing admin rights still stop
 founding.
 
-For host and database access it stops only on the tools the chosen recipe names.
-No recipe currently names a host or database sign-in check, so the script
-reports those as `could not check`. It also reports whether the agent and
-reviewer share one GitHub login; that result does not stop setup.
+Setup also reports whether the agent and reviewer share one GitHub login. The result informs how much independent review the kit can verify.
 
 ### Settled points
 
@@ -411,7 +404,7 @@ expensive fault.
 
 The job installs Claude Code and the starter's pinned Node.js and database
 tools. Claude plugin checks and `fake-github.sh` use a stand-in rather than a
-GitHub account. The recipe workflow uses locked packages, a browser and a
+GitHub account. The PostgreSQL starter workflow uses locked packages, a browser and a
 disposable local database and web server; it calls no live service. The replay
 suite is excluded because it needs a model and costs money.
 
