@@ -7,16 +7,22 @@ exposes the HTTP handler, `sessionIdentity(headers)` and
 and access to module internals elsewhere, including re-exports and dynamic
 imports. Tests may exercise the internals.
 
+The supported release route is invited email with `STAFF_PROVIDER=none`.
+Google Workspace and Microsoft Entra routes remain experimental and
+unverified against real company directories. The local provider tests below
+exercise their code paths. A real directory trial is still required.
+
 The root page remains a placeholder. The HTTP routes are ready for a project's
-sign-in screen: POST `/api/auth/sign-in/social` with a `provider` of
-`microsoft` or `google` and a local `callbackURL`, or POST
-`/api/auth/sign-in/magic-link` with an `email`. Both accept JSON from the same
-origin. Follow the social response's `url` in the browser. Sign out with POST
+sign-in screen. For invited email, POST `/api/auth/sign-in/magic-link` with
+an `email`. The experimental company routes use POST
+`/api/auth/sign-in/social` with a `provider` of `microsoft` or `google` and a
+local `callbackURL`. Both accept JSON from the same origin. Follow the social
+response's `url` in the browser. Sign out with POST
 `/api/auth/sign-out`. `/api/identity` shows the verified session's user and role
 after passing them through the database helper. It returns 401 without a
 session. There is no endpoint that accepts a user ID or role from the caller.
 
-## Directory restrictions
+## Experimental directory restrictions
 
 Choose one staff directory per tool. The module uses OpenID Connect (OIDC),
 the standard protocol through which the directory proves who signed in.
@@ -180,7 +186,7 @@ still need a host-side trial; the local stub does not establish those results.
 The integration with files and jobs keeps user roles separate from the jobs
 system role. The session check uses the user-role list, and the review digest
 covers that list so changing it requires another review. Both storage adapters
-are exercised with real company sign-in sessions against the local provider.
+are exercised with sessions issued by the local company-provider stub.
 Queued test handlers obtain the current session identity separately from the
 payload. A role change applies on the next attempt; queue access does not give
 the handler system privileges. The starter's production worker still handles

@@ -22,6 +22,8 @@ Run Build's `/maintain` before replacing a kit copy. Review the installed versio
 
 Earlier releases supplied their own `/setup-hosting`. Have Host Kit check which kit owns that shared command before installing Host skills. Keep the project's current database, sign-in settings and deployment configuration while reviewing the new handover. Older projects can still depend on their original providers. The hosting guide covers the old release and the change to required GitHub checks. [Hosting and existing projects](/ai-build-kit/recipes/)
 
+The new PostgreSQL starter's Google Workspace and Microsoft Entra routes remain experimental and unverified. Existing applications keep their own sign-in evidence.
+
 ## If the project is new to Build Kit
 
 Use `/setup-ai-build-kit` and choose to adopt the existing work. Walk through a normal task with someone who uses it. Record behaviour people rely on, including workarounds. On a shared notes app, test whether the author can edit a note and whether another person can edit it. Add and run these permission and task tests before changing the code they cover.

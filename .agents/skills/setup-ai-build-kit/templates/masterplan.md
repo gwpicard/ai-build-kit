@@ -58,7 +58,7 @@ team already uses. For example:
 flowchart LR
   tool[The tool] --> store[(Its own records)]
   tool -->|publishes confirmed bookings| calendar[Team calendar]
-  signin[Company sign-in] -->|who is allowed in| tool
+  signin[Sign-in] -->|who is allowed in| tool
 ```
 
 Read it back at founding, so the team confirms the tool should reach each of

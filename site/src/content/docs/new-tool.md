@@ -20,6 +20,8 @@ Host Kit    /check-live          See which version is running
 
 Use `/setup-ai-build-kit` to describe the people who will use the tool, the data it holds and what they would do if it were unavailable. For a notes app, decide who can read a note and who can edit it. Use `/shape` to agree on the first piece. With `/implement`, try adding and editing a note and review the proposed change.
 
+The supported private route uses invited email. Google Workspace and Microsoft Entra sign-in remain experimental and unverified against real company directories.
+
 Build writes the application's requirements to `hosting/handover.json`. These include the services it needs, where its data may live and how much work the team can afford to lose. When you reach hosting, install Host Kit in the same project. Its installation guide covers the Claude plugin and shared skills. [Install AI Host Kit](https://github.com/gwpicard/ai-host-kit)
 
 ## Choose a place and try the first deployment

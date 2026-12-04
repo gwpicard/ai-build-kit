@@ -1,14 +1,15 @@
 # Plain Postgres starter
 
-This starter is under development. It lives outside the skill folders and is
-absent from the release allowlist, so it is neither offered at founding nor
-included in a public kit. The existing starter and recipes are unchanged.
+This is Build Kit's portable PostgreSQL starter for new web tools. Founding
+copies it into the project with its hosting handover. Existing applications
+keep their own stack when adopted.
 
 It keeps the existing TypeScript, Next.js 16, Tailwind, shadcn, Vitest,
 Playwright and ESLint base. It needs Node.js 22.23.2, Python 3.9 or later and Docker Compose for the
 local database and check cleanup. The root page is a placeholder. The [sign-in module](SIGN-IN.md) supplies
-company sign-in and email links for invited outsiders. [Jobs and schedules](JOBS.md)
-describes the worker, protected timer route and database and heartbeat health check.
+email links for invited users. Google Workspace and Microsoft Entra routes
+remain experimental and unverified against real company directories.
+[Jobs and schedules](JOBS.md) describes the worker, protected timer route and database and heartbeat health check.
 
 ## Try it locally
 
@@ -277,11 +278,11 @@ they do not prove delivery to an external mailbox or domain configuration.
 file. `npm run handover:check` fails on a hand edit or code mismatch.
 `npm run test:handover` plants these mismatches and checks all three founding
 sign-in choices. The founding script exposes the questions with `--questions`
-and records an answer file with `--answers`. The current founding menu still
-does not offer this template. Company sign-in adds Microsoft or Google staff to invited email users;
-email-only sign-in uses `STAFF_PROVIDER=none`. A company choice requires an
-existing outside-account test reference. AI Host Kit supplies the selected
-`STAFF_PROVIDER`, directory registration and secret files declared in the
+and records an answer file with `--answers`. The supported release route is
+invited email with `STAFF_PROVIDER=none`. Experimental Microsoft Entra or
+Google Workspace choices require an existing outside-account test reference.
+A real company directory trial remains required. AI Host Kit supplies the
+selected `STAFF_PROVIDER`, directory registration and secret files declared in the
 handover. Its callback must use the HTTPS origin in `AUTH_BASE_URL`.
 The example recovery targets are placeholders for the founding conversation.
 

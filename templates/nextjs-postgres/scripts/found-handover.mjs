@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { schemaFor, validateRecord, renderMasterplan, hostRecordFor } from './handover.mjs';
 
 export const questions = [
-  { name: 'sign_in', question: 'How will people sign in?', choices: ['Company Microsoft and invited email users', 'Company Google and invited email users', 'Invited email users only'], values: ['entra', 'google', 'email-link'] },
+  { name: 'sign_in', question: 'How will people sign in?', choices: ['Invited email users only', 'Microsoft Entra and invited email users (experimental, unverified)', 'Google Workspace and invited email users (experimental, unverified)'], values: ['email-link', 'entra', 'google'] },
   { name: 'residency', question: 'Must the data stay in a particular region?', choices: ['United Kingdom', 'European Union', 'No region requirement'], values: ['uk', 'eu', 'any'] },
   { name: 'max_data_loss_hours', question: 'How much recent work could you afford to lose? Give the longest period in hours.' },
   { name: 'max_restore_hours', question: 'How long could you manage without the tool while it is restored? Give the longest period in hours.' },
