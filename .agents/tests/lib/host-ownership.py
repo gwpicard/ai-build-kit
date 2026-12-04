@@ -11,7 +11,7 @@ leftovers=runpy.run_path(str(ROOT/'.agents/skills/maintain/scripts/kit-leftovers
 proof=runpy.run_path(str(ROOT/'.agents/tools/check-host-record-vendor.py'))['complete_proof']
 subprocess.run(['python3',str(check),str(ROOT)],check=True)
 with tempfile.TemporaryDirectory() as work:
-    root=Path(work)
+    root=Path(work).resolve()
     inventory=root/'.agents/tools/kit-inventory.txt'
     inventory.parent.mkdir(parents=True)
     inventory.write_bytes((ROOT/'.agents/tools/kit-inventory.txt').read_bytes())
@@ -32,7 +32,10 @@ with tempfile.TemporaryDirectory() as work:
     adapter.write_bytes(fixture.read_bytes())
     lock.unlink()
     assert ('adapter','.claude/commands/setup-hosting.md') in leftovers['skill_findings'](str(root))
+    listed_adapters = leftovers['skill_findings'](str(root))
     adapter.write_text(adapter.read_text()+'A local edit\n')
+    leftovers['remove'](str(root), listed_adapters)
+    assert adapter.exists()
     assert ('adapter','.claude/commands/setup-hosting.md') not in leftovers['skill_findings'](str(root))
     # A stale Build lock can coexist with a replacement Host skill reached by a link.
     host_skill = root/'other/skills/setup-hosting'
@@ -41,6 +44,50 @@ with tempfile.TemporaryDirectory() as work:
     (root/'.agents/skills/setup-hosting').symlink_to(host_skill, target_is_directory=True)
     lock.write_text(json.dumps({'skills':{'setup-hosting':{'source':'gwpicard/ai-build-kit'}}}))
     assert ('installer','setup-hosting') not in leftovers['skill_findings'](str(root))
+    # Exercise complete-tree recording with a small release fixture. A missing
+    # script is an edit even when every remaining file has its released bytes.
+    alias = root/'.agents/skills/setup-hosting'
+    alias.unlink()
+    alias.mkdir()
+    description = leftovers['known_descriptions']()['setup-hosting'][0]
+    source = f'---\nname: setup-hosting\ndescription: {description}\n---\n'.encode()
+    original = {'SKILL.md': source, 'check': b'released check\n'}
+    for name, data in original.items():
+        (alias/name).write_bytes(data)
+    recorder = runpy.run_path(str(ROOT/'.agents/tools/record-released-copies.py'))
+    signatures = set()
+    recorder['remember_hosting_tree']({'.agents/skills/setup-hosting/' + name: data
+                                      for name, data in original.items()}, signatures)
+    assert len(signatures) == 1
+    registry = root/'released.json'
+    registry.write_text(json.dumps({'hosting_trees': sorted(signatures)}))
+    globals_ = leftovers['hosting_folder_problem'].__globals__
+    globals_['RELEASED'] = str(registry)
+    def offers():
+        return ('installer', 'setup-hosting') in leftovers['skill_findings'](str(root))
+    assert offers()
+    check_file = alias/'check'
+    check_file.unlink()
+    assert not offers()
+    check_file.write_bytes(b'local edit')
+    assert not offers()
+    check_file.write_bytes(original['check'])
+    extra = alias/'my-notes'
+    extra.write_text('personal')
+    assert not offers()
+    extra.unlink()
+    extra.mkdir()
+    assert not offers()
+    extra.rmdir()
+    extra.symlink_to(check_file)
+    assert not offers()
+    extra.unlink()
+    lock.unlink()
+    found = leftovers['skill_findings'](str(root))
+    assert ('folder', '.agents/skills/setup-hosting') in found
+    check_file.unlink()
+    leftovers['remove'](str(root), found)
+    assert (alias/'SKILL.md').read_bytes() == source
     record=root/'proof.md'
     areas=('Provision','Deploy','Company sign-in','Files','Jobs','Backup and restore','Previews','Rollback')
     rows=['Real run: 2026-01-15; versions: fixture=1.0']+[area+': passed - synthetic fixture' for area in areas]
