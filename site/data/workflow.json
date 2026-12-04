@@ -36,7 +36,7 @@
       {
         "script": "checks.yml",
         "path": ".agents/skills/setup-ai-build-kit/templates/foundation/checks.yml",
-        "description": "Without a selected recipe, the initial project check deliberately fails until the agent replaces the placeholder with real project tests."
+        "description": "A project that still has the placeholder check needs real project tests before it can pass."
       }
     ],
     "person_decides": "You answer the founding interview questions and decide whether to use existing work.",

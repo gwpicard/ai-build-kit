@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as work:
     lock.write_text(json.dumps({'skills':{'setup-hosting':{'source':'gwpicard/ai-host-kit'},'shape':{'source':'gwpicard/ai-build-kit'}}}))
     assert ('adapter','.claude/commands/setup-hosting.md') not in leftovers['skill_findings'](str(root))
     # The fixture is a published Build adapter. Its byte hash must match exactly.
-    fixture=ROOT/'.agents/tests/fixtures/legacy-build-setup-hosting.md'
+    fixture=ROOT/'.agents/tests/fixtures/legacy-build-setup-hosting.fixture'
     adapter.write_bytes(fixture.read_bytes())
     lock.unlink()
     assert ('adapter','.claude/commands/setup-hosting.md') in leftovers['skill_findings'](str(root))

@@ -69,9 +69,9 @@ The private socket labels SDK-created resources before they reach the daemon.
 | [Vulture](https://github.com/jendrikseipp/vulture) and [lizard](https://github.com/terryyin/lizard) | Report only what a tool is certain of and use its stated complexity limit. | `.agents/skills/quality-checks/scripts/quality.py`, `.agents/skills/quality-checks/references/trim.md`. |
 | [sentrux](https://github.com/sentrux/sentrux), [ArchUnit](https://www.archunit.org/), and [import-linter](https://github.com/seddonym/import-linter/blob/main/docs/contract_types/protected.md) | Enforce rules that restrict which parts of the code may access other parts. | `.agents/skills/quality-checks/references/boundary-rules.md`. |
 | [Semantic code clone detection study](https://arxiv.org/abs/2606.25272) | Limit the quarterly duplication check to copied code. | `.agents/skills/quality-checks/references/waste-read.md`. |
-| [ESLint ignore files](https://eslint.org/docs/latest/use/configure/ignore) | Exclude installed kit files from project linting, which checks code against style and error rules. | `.agents/skills/maintain/references/project-checks.md`, `.agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/eslint.config.mjs`. |
+| [ESLint ignore files](https://eslint.org/docs/latest/use/configure/ignore) | Exclude installed kit files from project linting, which checks code against style and error rules. | `.agents/skills/maintain/references/project-checks.md`, the historical Supabase starter and the current `templates/nextjs-postgres/eslint.config.mjs`. |
 | [Agentless](https://dl.acm.org/doi/full/10.1145/3715754), [LLM-guided bisection](https://arxiv.org/abs/2511.18854), [Cursor Debug Mode](https://cursor.com/blog/debug-mode), and [SWE-Doctor](https://arxiv.org/abs/2607.00990) | Reproduce a fault, identify the saved change that caused it, and remove temporary diagnostic code. | `.agents/skills/repair/references/reproduce.md`, `.agents/skills/repair/references/fixing.md`. |
-| [OneUptime's structured logging guide](https://oneuptime.com/blog/post/2026-01-25-structured-logging-best-practices/view) | Record each request’s actions in a consistent format, without sensitive content. | The request logging check before launch, `.agents/skills/setup-hosting/scripts/run-recipe.sh`; `.agents/skills/repair/references/reproduce.md` uses those logs. |
+| [OneUptime's structured logging guide](https://oneuptime.com/blog/post/2026-01-25-structured-logging-best-practices/view) | Record each request’s actions in a consistent format, without sensitive content. | The earlier Build hosting recipes used this guide for request logging. The repair instructions use logs to investigate failures in `.agents/skills/repair/references/reproduce.md`. |
 | [ImpossibleBench](https://arxiv.org/abs/2510.20270) and [tests written after code inherit its flaws](https://arxiv.org/abs/2410.21136) | Keep existing tests fixed; explain why a test changes. | `.agents/skills/setup-ai-build-kit/templates/foundation/check-tests.sh`. |
 | [Martin Fowler and Birgitta Boeckeler, Harness Engineering for Coding Agent Users](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html) | Use automated checks for testable rules and written instructions for decisions requiring judgement. | `docs/PHILOSOPHY.md`, `.agents/skills/quality-checks/SKILL.md`. |
 
@@ -104,7 +104,7 @@ The private socket labels SDK-created resources before they reach the daemon.
 
 | Source | Contribution | Where it is in the kit |
 |---|---|---|
-| [coolify-devops](https://github.com/KasperHonore/coolify-devops) | Define a hosting request that the person passes to the server administrator. | `.agents/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/hosting-request.md`. |
+| [coolify-devops](https://github.com/KasperHonore/coolify-devops) | Define a hosting request that the person passes to the server administrator. | The hosting request in the earlier [Build hosting release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6). |
 | [Google's SRE book](https://sre.google/sre-book/table-of-contents/), [DORA delivery metrics](https://dora.dev/guides/dora-metrics/), and [Continuous Delivery](https://continuousdelivery.com/) | Treat recovery as a separate step and check the live copy after a release. | `.agents/skills/live-copy/SKILL.md`, `.agents/skills/merge/scripts/merge.py`. |
 | [BoringStack](https://boringstack.xyz/) and [Boring Stack](https://boringstack.org/) | Use a short menu of proven defaults and treat an empty project as a normal start. | `.agents/skills/setup-hosting/recipes/`, `.agents/skills/setup-ai-build-kit/references/completion-report.md`. |
 | [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar) | Review tools on a fixed cycle and date each review. | [.agents/maintainer-skills/stack-research/SKILL.md](https://github.com/gwpicard/ai-build-kit/blob/main/.agents/maintainer-skills/stack-research/SKILL.md). |
@@ -145,11 +145,9 @@ Copyright © 2023 W3C®. This software or document includes material copied from
 
 References to the earlier hosting recipes in this register preserve their sources and licences. Their files and dated proofs remain in the corresponding public Build releases.
 
-The database check's service exclusions, bootstrap settings and registry choice
+The earlier Supabase database check's service exclusions, bootstrap settings and registry choice
 follow the [pinned CLI's implementation](https://github.com/supabase/cli/tree/v2.117.0/apps/cli/src/commands/start).
-The shared stack evidence in
-`.agents/skills/setup-hosting/recipes/parts/nextjs-supabase-stack.md` links the
-individual sources and records why each service or job is needed.
+The [archived Build release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6) contains the original shared stack evidence in its Supabase recipe.
 
 [GitHub's branch protection guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
 warns that job names must be unique across workflows. The portable starter reports
