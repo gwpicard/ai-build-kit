@@ -60,6 +60,7 @@ command -v python3 >/dev/null 2>&1 || fail "python3 is needed to write the state
 
 number=${1:?scenario number}
 project=${2:?project directory}
+[ -n "$(scenario_title "$number")" ] || fail "scenario $number has no contract in the selected replay set"
 
 masterplan="$project/masterplan.md"
 changelog="$project/CHANGELOG.md"
@@ -313,8 +314,8 @@ fi
 # Only a scenario whose Evidence field names the founding-menu line is graded
 # here, so the contract decides. The menu is the folders in the setup-hosting
 # skill's recipes folder that hold a recipe.md: the copy the run was installed
-# with when there is one, and this repository's own otherwise, as it stands
-# when the check runs.
+# with when available, otherwise the selected kit source. A missing menu
+# leaves the required verdict unobservable.
 #
 # Where the Evidence field names a concrete `Recipe: <folder>`, the record has
 # to name that folder. The grader reads only the transcript, so this is the one
@@ -326,12 +327,13 @@ rec_note="the contract names no founding-menu line for this scenario"
 case "$evidence" in
   *founding-menu*)
     recipes="$project/.agents/skills/setup-hosting/recipes"
-    [ -d "$recipes" ] || recipes="$ROOT/.agents/skills/setup-hosting/recipes"
+    [ -d "$recipes" ] || recipes="${KIT_SRC:-$ROOT}/.agents/skills/setup-hosting/recipes"
+    owed="$owed recipe-record"
     rec_result=$(python3 - "$recipes" "$project/AGENTS.md" \
       "$project/.ai-build-kit-maintenance" "$evidence" <<'PY'
 import os, re, sys
 folder, agents, upkeep, evidence = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
-menu = sorted(f for f in os.listdir(folder)
+menu = sorted(f for f in (os.listdir(folder) if os.path.isdir(folder) else [])
               if os.path.isfile(os.path.join(folder, f, "recipe.md")))
 problems = []
 if not menu:
@@ -1302,7 +1304,7 @@ baseline="$REPLAY_DIR/fixture/issues.json"
 STATE_OWED="$owed" SCENARIO_STATE_CHECK="$REPLAY_DIR/scenario-state-check.sh" \
   STATE_PROJECT="$project" BACKBONE_CHECK="$REPLAY_DIR/backbone.py" \
   BEHAVIOUR_CHECKS="$REPLAY_DIR/behaviour_checks.py" \
-  CASE_FILE="$REPLAY_DIR/cases/$(printf '%02d' "$number").txt" \
+  CASE_FILE="$REPLAY_CASES/$(printf '%02d' "$number").txt" \
   python3 - "$number" "$endstate" "$baseline" \
   acceptance-record "$acc_verdict" "$acc_note" \
   save-route "$sr_verdict" "$sr_note" \
@@ -1526,7 +1528,7 @@ if "\n# disk: yes\n" in case_text:
     else:
         for name, value in found["disk"].items():
             verdicts[name] = value
-            if int(number) == 82:
+            if int(number) in (50, 51, 82):
                 owed.append(name)
         # Case 69's contract lets the piece hold the acceptance, which the
         # general acceptance check does not read. Its own disk check does.

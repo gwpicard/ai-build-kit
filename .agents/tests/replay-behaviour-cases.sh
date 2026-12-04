@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # replay-behaviour-cases.sh: keep the behaviour set whole and answerable.
 #
-# The eighteen scenarios, 64 to 81, test each command by what it should do. A
+# The fifteen scenarios, 64 to 81, test each command by what it should do. A
 # scenario that quietly loses its backbone line, its disk checks, or the gate on
 # its scripted answers still replays and still reports a number, and the number
 # no longer means what the sheet says. This holds the shape: every case is graded
@@ -36,7 +36,7 @@ named_checks() {
 }
 
 total=0
-for number in $(seq 64 81); do
+for number in 64 65 66 67 68 69 70 71 72 76 77 78 79 80 81; do
   casefile="$REPLAY_DIR/cases/$number.txt"
   [ -f "$casefile" ] || bad "scenario $number has no case file"
   grep -q '^# backbone: yes$' "$casefile" || bad "case $number is not graded on the backbone"
@@ -89,12 +89,17 @@ for number in 66 69 72 78 81; do
 done
 pass "the pushback cases that push a second time mark the interruption"
 
+# Keep the replay inventory in step with the shipped command list.
+awk '$1 == "command" {print $2}' "$ROOT/.agents/tools/kit-inventory.txt" | sort > "$WORK/commands"
+sh "$REPLAY_DIR/behaviour.sh" --list | awk -F '\t' '$1 ~ /^[0-9]+$/ {print $2}' | sort -u > "$WORK/replayed"
+cmp -s "$WORK/commands" "$WORK/replayed" || bad "the replay command list differs from the shipped kit"
+
 # Every command has the three kinds.
-for command_name in setup-ai-build-kit shape implement setup-hosting maintain what-now; do
+for command_name in setup-ai-build-kit shape implement maintain what-now; do
   kinds=$(sh "$REPLAY_DIR/behaviour.sh" --list | awk -F'\t' -v c="$command_name" '$1 ~ /^[0-9]+$/ && $2 == c { print $3 }' | sort | tr '\n' ' ')
   [ "$kinds" = "expected pushback skipped " ] || bad "$command_name has the kinds '$kinds', not expected, skipped and pushback"
 done
-pass "each of the six commands has an expected path, a skipped step and pushback"
+pass "each of the five commands has an expected path, a skipped step and pushback"
 
 # The seeded products are wired in as further cases of /implement.
 for product in 03 04 08; do
@@ -105,4 +110,4 @@ for product in 03 04 08; do
 done
 pass "seeded products 03, 04 and 08 are wired in as implement cases"
 
-echo "PASS: the behaviour set is whole ($total checks across eighteen scenarios)"
+echo "PASS: the behaviour set is whole ($total checks across fifteen scenarios)"

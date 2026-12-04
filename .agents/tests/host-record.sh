@@ -13,6 +13,8 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+from unittest.mock import patch
+import subprocess
 
 root = Path(sys.argv[1])
 spec = importlib.util.spec_from_file_location('vendor', root / '.agents/tools/check-host-record-vendor.py')
@@ -23,7 +25,8 @@ with tempfile.TemporaryDirectory() as work:
     shutil.copytree(root / vendor.VENDOR, folder)
     def check():
         with contextlib.redirect_stdout(io.StringIO()):
-            return vendor.check(Path(work))
+            with patch.object(vendor, 'verify_release', return_value=0):
+                return vendor.check(Path(work))
     assert check() == 0
     schema = folder / 'host-record.schema.json'
     original = schema.read_bytes()
@@ -34,6 +37,23 @@ with tempfile.TemporaryDirectory() as work:
     schema.write_bytes(original)
     pin_file = folder / 'upstream.json'
     original_pin = json.loads(pin_file.read_text())
+    # Exercise actual Git tag resolution, including a moved and missing release.
+    upstream = Path(work) / 'source'
+    subprocess.run(['git', 'init', '-q', str(upstream)], check=True)
+    source_schema = upstream / original_pin['path']
+    source_schema.parent.mkdir()
+    source_schema.write_bytes(original)
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(upstream), '-c', 'user.name=Tester',
+                                        '-c', 'user.email=test@example.invalid', *args], text=True).strip()
+    git('add', '.')
+    git('commit', '-qm', 'Schema')
+    git('tag', '-a', original_pin['ref'], '-m', 'Release')
+    local_pin = dict(original_pin, repository=upstream.as_uri(), commit=git('rev-parse', 'HEAD'))
+    assert vendor.verify_release(local_pin, Path(work) / 'matching') == 0
+    assert vendor.verify_release(dict(local_pin, commit='0' * 40), Path(work) / 'moved') == 1
+    assert vendor.verify_release(dict(local_pin, repository=(upstream / 'missing').as_uri()),
+                                 Path(work) / 'unavailable') == 2
     for field, changed in [('sha256', '0' * 64), ('blob', '0' * 40)]:
         pin_file.write_text(json.dumps(dict(original_pin, **{field: changed})))
         assert check() == 1, 'each fingerprint must be checked independently'
@@ -46,12 +66,8 @@ print('ok: schema and pin mutations are detected')
 PY
 WORK=$(mktemp -d)
 trap 'rm -R "$WORK"' EXIT
-node - "$ROOT" "$WORK" <<'JS'
-const { readFileSync, writeFileSync } = require('node:fs');
-const [root, project] = process.argv.slice(2);
-const lock = JSON.parse(readFileSync(`${root}/.agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/package-lock.json`));
-const version = lock.packages['node_modules/ajv'].version;
-writeFileSync(`${project}/package.json`, JSON.stringify({ private: true, dependencies: { ajv: version } }));
-JS
+# Ajv from the published v1.2.6 legacy starter. The old hosting recipe does not ship with this kit.
+printf '%s\n' '{"private":true,"dependencies":{"ajv":"6.15.0"}}' > "$WORK/package.json"
+
 npm install --prefix "$WORK" --cache "${npm_config_cache:-$WORK/npm-cache}" --ignore-scripts --no-audit --no-fund > "$WORK/install.log" 2>&1 || { cat "$WORK/install.log"; exit 1; }
 HOST_RECORD_LEGACY_PROJECT="$WORK" node --test "$ROOT/.agents/tests/host-record.test.cjs"

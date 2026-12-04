@@ -7,10 +7,10 @@
 # Single source of truth: .agents/skills/<name>/SKILL.md, and the list of
 # skills and agents in .agents/tools/kit-inventory.txt
 # Generated (thin) adapters, all pointing back at canonical:
-#   .claude/commands/<name>.md       the six commands as Claude Code slash commands
+#   .claude/commands/<name>.md       the five commands as Claude Code slash commands
 #   .claude/skills/<discipline>/      the background skills, hidden from the menu
-#   .cursor/commands/<name>.md        the six commands as Cursor slash commands
-#   .gemini/commands/<name>.toml      the six commands as Gemini CLI slash commands
+#   .cursor/commands/<name>.md        the five commands as Cursor slash commands
+#   .gemini/commands/<name>.toml      the five commands as Gemini CLI slash commands
 #
 # A skill only the kit's own maintainers use lives under
 # .agents/maintainer-skills/ and gets no adapter at all. A shared skills
@@ -202,7 +202,7 @@ generate_all() {
 
   # The inventory names every skill and its kind. What the folder holds, read
   # by the one setting above, must match it exactly, and the person's view
-  # stays at six commands whatever else grows.
+  # stays at five commands whatever else grows.
   if [ "$found_commands" != "$(inventory command)" ] || \
      [ "$found_disciplines" != "$(inventory background)" ]; then
     echo "error: the skills in .agents/skills/ do not match $INVENTORY" >&2
@@ -212,8 +212,8 @@ generate_all() {
     echo "  background found:   $(printf '%s' "$found_disciplines" | tr '\n' ' ')" >&2
     exit 1
   fi
-  if [ "$commands" -ne 6 ]; then
-    echo "error: expected 6 commands; found $commands" >&2
+  if [ "$commands" -ne 5 ]; then
+    echo "error: expected 5 commands; found $commands" >&2
     exit 1
   fi
 

@@ -686,7 +686,7 @@ put(p/'skills-lock.json',json.dumps({'version':1,'skills':{n:{'source':'gwpicard
 apply(source,p,'helper')
 listed=check(source,p,1)
 said=[l.split('\t',2)[1:] for l in listed.splitlines() if l.startswith('say\t')]
-assert not any(k=='kit' for k,_ in said),listed
+assert len([w for k,w in said if k=='kit' and 'AI Host Kit owns /setup-hosting' in w])==1,listed
 assert not any(re.search(r'/(fix|queue|sync|ship)\b',w) for _,w in said),listed
 words=[w for k,w in said if k=='commands']
 assert len(words)==1 and 'old commands' not in words[0],listed
@@ -698,7 +698,7 @@ agents=(p/'AGENTS.md').read_text()
 assert not any(n in agents for n in folded),agents
 assert count_skills+' installed' in agents and count_background+' run in the background' in agents,agents
 assert 'load `screen-check`' in agents,agents
-print('  ok: a v0.20.3 project hears only that two background skills were renamed')
+print('  ok: a v0.20.3 project hears the hosting handoff and its two background skill renames')
 
 # The three screen lines are one passage. When the person edited one of them,
 # the passage is theirs, so none of its lines is listed or rewritten.

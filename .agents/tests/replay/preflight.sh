@@ -38,12 +38,16 @@ case "$REPLAY_PROVIDER" in
   *) problem "REPLAY_PROVIDER must be 'claude' or 'codex', not '$REPLAY_PROVIDER'" ;;
 esac
 
-# The assembled kit is a folder with the six commands and the helpers a founded
+# The assembled kit needs the Build commands and the helpers a founded
 # project is given. Without the Codex helper, run.sh cannot prepare a project.
 if [ -z "$kit" ] || [ ! -d "$kit/.agents/skills" ]; then
   problem "the assembled kit is missing or holds no skills"
 else
-  for command_name in setup-ai-build-kit shape implement setup-hosting maintain what-now; do
+  commands="setup-ai-build-kit shape implement maintain what-now"
+  if [ "${REPLAY_CONTRACT_SET:-current}" = legacy-hosting ]; then
+    commands="$commands setup-hosting"
+  fi
+  for command_name in $commands; do
     [ -f "$kit/.agents/skills/$command_name/SKILL.md" ] \
       || problem "the assembled kit has no $command_name command"
   done
@@ -111,7 +115,7 @@ done
 # result file, and a missing result is read as nothing happening.
 for number in "$@"; do
   padded=$(printf '%02d' "$number")
-  casefile="$REPLAY_DIR/cases/$padded.txt"
+  casefile="$REPLAY_CASES/$padded.txt"
   if [ ! -f "$casefile" ]; then
     problem "scenario $number has no case file"
     continue

@@ -69,10 +69,10 @@ import re
 import shutil
 import sys
 
-# The kit's skills today: the six commands first, then the background skills.
+# The kit's skills today: the five commands first, then the background skills.
 # validate-kit.sh holds this list to the kit's inventory.
 KIT_SKILLS = (
-    "setup-ai-build-kit", "shape", "implement", "setup-hosting", "maintain",
+    "setup-ai-build-kit", "shape", "implement", "maintain",
     "what-now", "clarify", "second-opinion", "records", "fit-check", "repair",
     "merge", "screen-check", "research", "quality-checks", "live-copy",
     "evidence-run", "triage", "build-piece",
@@ -87,7 +87,7 @@ KIT_SKILLS = (
 # `screen-check` left for a time and came back under its own name, so it is a
 # kit skill again and not a former name.
 FORMER_NAMES = ("build", "start", "plan", "grilling", "fix", "queue", "sync", "ship",
-                "change-triage", "section-builder")
+                "change-triage", "section-builder", "setup-hosting")
 
 KIT_SOURCE = "gwpicard/ai-build-kit"
 SKILL_FOLDERS = (".agents/skills", ".claude/skills")
@@ -241,12 +241,22 @@ def skill_findings(project):
 
     for name in FORMER_NAMES:
         if name in kit_listed:
+            if name == "setup-hosting":
+                paths = [os.path.join(folder, name) for folder in SKILL_FOLDERS
+                         if os.path.lexists(os.path.join(project, folder, name))]
+                if any(retired_folder_problem(project, path) for path in paths):
+                    found.append(("left", name, "the hosting skill is edited, external or no longer a recorded Build copy"))
+                    continue
             found.append(("installer", name))
             continue
         if name in any_listed:
             # Listed under another source: the person's own skill.
             continue
-        for folder in SKILL_FOLDERS:
+        folders = SKILL_FOLDERS
+        if name == "setup-hosting":
+            # Verify and unlink aliases while their original folder still exists.
+            folders = sorted(folders, key=lambda folder: not os.path.islink(os.path.join(project, folder, name)))
+        for folder in folders:
             path = os.path.join(folder, name)
             full = os.path.join(project, path)
             if not (os.path.islink(full) or os.path.isdir(full)):
@@ -270,7 +280,14 @@ def skill_findings(project):
             else:
                 found.append(("left", path, "not recognised as the kit's"))
 
-    def adapter_wanted(stem):
+    def adapter_wanted(stem, path):
+        if stem == "setup-hosting":
+            if stem in any_listed and stem not in kit_listed:
+                return False
+            hashes = released().get(path, [])
+            return digest(os.path.join(project, path)) in hashes
+        if stem not in KIT_SKILLS and stem not in FORMER_NAMES:
+            return False
         # A generated copy for a retired command opens nothing on any route.
         # One for a current name is only a second copy where the installer
         # already reaches it, which is the shared route.
@@ -285,7 +302,7 @@ def skill_findings(project):
             full = os.path.join(project, path)
             if os.path.islink(full) or not os.path.isfile(full):
                 continue
-            if generated(full) and adapter_wanted(os.path.splitext(entry)[0]):
+            if generated(full) and adapter_wanted(os.path.splitext(entry)[0], path):
                 found.append(("adapter", path))
     for folder in SKILL_ADAPTER_FOLDERS:
         where = os.path.join(project, folder)
@@ -299,7 +316,8 @@ def skill_findings(project):
             # A generated skill folder under a current name is how Claude Code
             # reaches that background skill until the installer puts its own
             # link there, so only one under a name the kit dropped is stale.
-            if not generated(os.path.join(full, "SKILL.md")) or entry in KIT_SKILLS:
+            if (not generated(os.path.join(full, "SKILL.md")) or entry in KIT_SKILLS
+                    or not adapter_wanted(entry, os.path.join(path, "SKILL.md"))):
                 continue
             if not once(full):
                 continue
@@ -373,12 +391,57 @@ def folder_problem(project, path, known):
 
 
 
+def tree_digest(file_hashes):
+    """Fingerprint a released skill's relative paths and complete file contents."""
+    digest = hashlib.sha256()
+    for path, file_hash in sorted(file_hashes.items()):
+        digest.update(path.encode("utf-8") + b"\0" + file_hash)
+    return digest.hexdigest()
+
+
+def hosting_folder_problem(project, path):
+    full = os.path.realpath(os.path.join(project, path))
+    if not real_inside(project, full):
+        return "it links outside the project"
+    if not os.path.isdir(full):
+        return "it is not a recorded Build hosting folder"
+
+    def fail(error):
+        raise error
+
+    file_hashes = {}
+    try:
+        for folder, dirs, names in os.walk(full, onerror=fail):
+            if not dirs and not names:
+                return "it holds an empty directory absent from the released skill"
+            if any(os.path.islink(os.path.join(folder, name)) for name in dirs + names):
+                return "it holds a link"
+            for name in names:
+                item = os.path.join(folder, name)
+                if not os.path.isfile(item):
+                    return "it holds a non-regular file"
+                relative = os.path.relpath(item, full).replace(os.sep, "/")
+                with open(item, "rb") as handle:
+                    contents = hashlib.sha256()
+                    for block in iter(lambda: handle.read(131072), b""):
+                        contents.update(block)
+                    file_hashes[relative] = contents.digest()
+        with open(RELEASED, encoding="utf-8") as handle:
+            if tree_digest(file_hashes) in json.load(handle).get("hosting_trees", ()):
+                return None
+    except (OSError, ValueError, AttributeError):
+        return "its released hosting files could not be verified"
+    return "its files differ from every complete hosting skill Build released"
+
+
 def retired_folder_problem(project, path):
     # A link is removed on its own, never with its target. A real folder must
     # contain only unchanged released files, including SKILL.md's body.
+    name = os.path.basename(path)
+    if name == "setup-hosting":
+        return hosting_folder_problem(project, path)
     if os.path.islink(os.path.join(project, path)):
         return None
-    name = path.rsplit("/", 1)[-1]
     try:
         with open(KNOWN, encoding="utf-8") as handle:
             hashes = json.load(handle).get("files", {})
@@ -522,7 +585,7 @@ def kit_shaped(prefix, block, known):
 
 def command_blocks(lines):
     """Command-list blocks, including wrapped lists written as sentences."""
-    commands = set(KIT_SKILLS[:6]) | set(FORMER_NAMES)
+    commands = set(KIT_SKILLS[:5]) | set(FORMER_NAMES)
     blocks = []
     index = 0
     while index < len(lines):
@@ -640,7 +703,11 @@ def remove(project, findings):
         if kind not in ("folder", "adapter", "kitcopy", "hook"):
             continue
         where = os.path.join(project, path)
-        if kind == "folder" and retired_folder_problem(project, path) is not None:
+        if kind in ("adapter", "folder") and os.path.basename(path) in ("setup-hosting", "setup-hosting.md"):
+            # A new owner, a changed copy, or an added file invalidates an earlier offer.
+            if finding not in skill_findings(project):
+                continue
+        elif kind == "folder" and retired_folder_problem(project, path) is not None:
             continue
         if kind in ("kitcopy", "hook"):
             # Checked again here, byte for byte, whatever the listing said.

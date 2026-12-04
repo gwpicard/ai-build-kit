@@ -70,7 +70,7 @@ test('a merge reads both records from the proposed commit and ignores local iden
   record({ ...valid, deploys_on_merge: true }); const mismatch = commit();
   handover(valid.tool);
   assert.match(effect(mismatch), /tool: does not match/);
-  assert.match(effect(mismatch), /existing recipe/);
+  assert.match(effect(mismatch), /Deployment is unverified/);
   assert.ok(!effect(mismatch).includes('This will go live'));
   record({ ...valid, deploys_on_merge: true, fit: 'done' }); const invalid = commit();
   assert.ok(!effect(invalid).includes('This will go live'));

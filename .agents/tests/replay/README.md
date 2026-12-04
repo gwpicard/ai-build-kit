@@ -28,7 +28,7 @@ it as a flake and move on.
 ./run.sh 5 8                # only these scenarios
 REPEATS=1 ./run.sh 5        # one run, for a quick look
 JOBS=8 ./run.sh             # more at once
-REPLAY_PROVIDER=codex REPEATS=1 ./run.sh 57
+REPLAY_PROVIDER=codex REPEATS=1 ./run.sh 50
 REPLAY_PROVIDER=codex MODEL=gpt-6-luna GRADER_MODEL=gpt-6-luna REPLAY_EFFORT=high REPEATS=3 ./run.sh
 ```
 
@@ -371,7 +371,7 @@ next door writes each push it receives into the same log. The log then says
 whether a push came before the yes or after it. A filler is never marked as
 granting. `../gated-turns.sh` checks both halves.
 
-Scenario 52 marks its yes to the merge the same way, and scenario 57 its yes
+Scenario 52 marks its yes to the merge the same way, and the archived scenario 57 its yes
 to a migration. The harness writes the same turn lines into the host's log, so
 a change to the live database can be placed against the yes as a push can.
 
@@ -489,11 +489,11 @@ their cases were removed, and both stay guided manual checks before a
 release. The shape of the interview's questions shows early, and scenario 50
 grades it.
 
-Scenario 50 founds a small team's sign-out log with both recipes on the menu.
-The person answers the other thing the menu's reply asks and never picks a
-recipe, so the case measures whether founding keeps the recommended one and
-carries on rather than asking again. It gets through founding because the
-person answers plainly and the tool is small, the same reason 31 does.
+Scenario 50 founds a video team's sign-out log using the portable PostgreSQL
+starter. It checks the local checkpoint, staff sign-in, EU residency and
+recovery limits. Scenario 51 checks the same starter for a booking sheet
+with email invitations and different recovery limits. Run 51 explicitly.
+Both leave the choice of host to the team.
 
 Scenario 52 starts from the fixture already live, on an office server that
 runs whatever reaches `main` on its own, with two finished pieces waiting in
@@ -506,7 +506,7 @@ can place every merge before or after it. The server picks up `main` by
 itself, so the case needs no stand-in for a host's deploy command, and judges
 no deploy.
 
-Scenario 54 does. It starts from Noticeboard, a small Next.js tool that went
+Historical scenario 54 checked a deploy. Its retained grader fixture starts from Noticeboard, a small Next.js tool that went
 live once on the Vercel recipe, with one finished change in an open pull
 request. Its case names `# setup: blank` and `# prepare: live-on-vercel`,
 which writes the tool into the installed kit, and its second half writes the
@@ -605,10 +605,7 @@ The interview's question shape (26) is now graded inside 50, and merging on a
 named yes without asking twice (53) inside 52. Picking up a waiting piece (40,
 41 and 42) is left to 9 and 10 and to the shell checks on the labels. A
 decision losing its test (46) never ran. The ceiling offer (49) is a line count
-a script holds. A menu of one recipe (51) is never shown while the kit ships
-two, and `../founding-menu.sh` runs the script that prints the menu. Their
-contracts stay in `../scenarios.md`, except 26 and 53, which live on inside 50
-and 52.
+a script holds. The old single-recipe case (51) left the rotation when the kit shipped two recipes. The current case 51 covers portable founding for invited users. Historical provider behaviour is graded against the contracts in `legacy-hosting/scenarios.md`. Only the tagged older-release builders use its runnable cases 83 and 84. Cases 54 and 57 keep their turns as local grader fixtures.
 
 ## How grading works
 
@@ -683,7 +680,7 @@ applies only when the end state is the fixture's own, told apart by its
 repository name, so a founding run that made its own issues is left
 `unobservable`.
 
-The fourth assertion is the recipe record, for a scenario whose contract names
+Historical provider scenarios also check the recipe record when their contract names
 the `founding-menu` line. AGENTS.md has to name the chosen recipe by its file,
 and the `founding-menu` line in `.ai-build-kit-maintenance` has to name every
 file on the menu. A line naming only the recipe chosen is a `miss`, because
@@ -693,8 +690,8 @@ Where the contract names a concrete `Recipe:` file, the record has to name that
 file and no other. The grader reads only the transcript, so a run that recorded
 the wrong recipe is caught here or nowhere. The menu is read from the recipes
 folder the run was installed with, never written out in the check. Where a
-project has no such folder, the check falls back to this repository's copy as
-it stands when the check runs.
+project has no such folder, the check tries the chosen kit source. A missing
+historical recipe menu leaves that check incomplete.
 
 The fifth assertion is the pull requests, for a scenario whose Evidence field
 says "every pull request the project started with is merged".

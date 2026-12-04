@@ -7,10 +7,16 @@ import databaseBoundary from "./scripts/database-boundary.mjs";
 const config = [
   ...nextVitals,
   ...nextTypescript,
-  { ignores: [".next/**", "dist/**", "node_modules/**", "next-env.d.ts", ".agents/**", ".claude/**"] },
+  {
+    ignores: [
+      ".next/**", "dist/**", "node_modules/**", "next-env.d.ts", "hosting/host-record-validator.cjs",
+      ".agents/**", ".claude/**", "agent-plugin/skills/**", "templates/nextjs-postgres/**",
+    ],
+  },
+  { files: ["hosting/host-record.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
   {
     files: ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"],
-    ignores: ["scripts/**", "tests/**", "eslint.config.mjs"],
+    ignores: ["scripts/**", "tests/**", "hosting/host-record.cjs", "eslint.config.mjs"],
     plugins: { database: { rules: { boundary: databaseBoundary } }, storage: { rules: { boundary: storageBoundary } } },
     rules: { "database/boundary": "error", "storage/boundary": "error" },
   },

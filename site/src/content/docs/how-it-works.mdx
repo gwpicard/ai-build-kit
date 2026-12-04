@@ -61,13 +61,12 @@ See the [merge instructions](https://github.com/gwpicard/ai-build-kit/blob/stabl
 **What you decide:** Your approval covers only the pull requests it names and each recorded approval is used once.
 
 
-### Set up or check the live copy
+### Hand the tool to AI Host Kit
 
-**What happens:** The agent sets up hosting or checks the live copy.
-
-See the [hosting instructions](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/setup-hosting/SKILL.md).
-
-**What you decide:** Decide whether to launch after the agent explains the change. [Hosting recipes](/ai-build-kit/recipes/) define launch, backup and rollback steps; outside one, the kit gives no guarantees ([design reasons](/ai-build-kit/design/#host-only-on-recipes-that-have-been-tried)).
+Build records what the application requires in `hosting/handover.json`.
+AI Host Kit owns the live service and returns its checks. The host record
+says whether merging changes the live tool.
+See the [handover guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/HOSTING.md) and [hosting walkthrough](/ai-build-kit/new-tool/).
 
 ### Maintain the project
 

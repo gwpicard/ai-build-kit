@@ -53,9 +53,6 @@ the step that settles it:
                                path or the four-path control fields,
                                moved to the risk record by risk_move.py,
                                as references/risk-move.md says        fitcheck
-    recipe     FILE:LINE  NAME AGENTS.md naming its recipe by file,
-                               as NAME.md, before recipes were
-                               folders                                recipe
     ready      NUMBERS         open pieces shaped before the kit had
                                a `ready` label, so nothing builds
                                them                                   ready
@@ -98,8 +95,7 @@ labels the shaped pieces `ready` on GitHub, `remove`
 runs `kit-leftovers.py --remove`, `commands` runs `kit-leftovers.py
 --rewrite-commands`, `pointers` runs `old-skill-pointers.py --apply`,
 `settings` runs `settings-rules.py --apply`, `template` rewrites the one
-sentence, `recipe` names the recipe by its folder in AGENTS.md and in the
-check-up record's menu lines, and `access=private`, `access=open-address`
+sentence, and `access=private`, `access=open-address`
 or `access=public` writes the masterplan's `Access:` line the person
 chose, and `fitcheck` runs `risk_move.py --apply`: the risk record, the open
 pieces' risk areas and a changelog entry. It changes nothing live. `--apply helper` and `--apply ready` also print a `say` line with
@@ -166,7 +162,7 @@ def template_blocks(name, lines):
                 found.append((index, old, new))
     return sorted(found)
 
-RETIRED = re.compile(r"(?<![\w/.-])/(fix|queue|sync|ship)(?![\w/-])")
+RETIRED = re.compile(r"(?<![\w/.-])/(fix|queue|sync|ship|setup-hosting)(?![\w/-])")
 MENTION_FILES = ("AGENTS.md", "masterplan.md")
 
 STEP_OF = {
@@ -174,7 +170,7 @@ STEP_OF = {
     "adapter": "remove", "kitcopy": "remove", "hook": "remove",
     "commands": "commands", "pointer": "pointers", "helper": "helper",
     "settings": "settings", "template": "template", "fitcheck": "fitcheck",
-    "ready": "ready", "recipe": "recipe", "recipe-format": "recipe-format", "access": "access",
+    "ready": "ready", "access": "access",
     "gate": "gates",
 }
 
@@ -182,7 +178,6 @@ STEP_OF = {
 # older-project gate offer. The names are grouped by the separate approval each
 # gate needs. Settings and branch protection have their own paths.
 GATE_FILES = {
-    "recipe-check": (),
     "secret-scan": (
         ("setup-ai-build-kit/templates/foundation/scan-secrets.sh", ".agents/hooks/scan-secrets.sh"),
         ("setup-ai-build-kit/templates/foundation/scan-secrets.py", ".agents/hooks/scan-secrets.py"),
@@ -205,7 +200,6 @@ GATE_FILES = {
                    ".agents/hooks/git/pre-push"),),
 }
 GATE_WORDS = {
-    "recipe-check": "the recipe’s pull request checks",
     "secret-scan": "the whole-history secret scanner",
     "hooks": "the secret read and redaction hooks",
     "required-check": "the required project check in GitHub Actions",
@@ -222,16 +216,9 @@ WORKFLOW_GATES = (
     "Check changes against the pull request base",
 )
 DECLINABLE = ("installer", "missing", "remove", "commands", "pointers", "settings", "template",
-              "fitcheck", "recipe", "recipe-format", "access", *GATE_FILES)
+              "fitcheck", "access", *GATE_FILES)
 APPLIABLE = ("helper", "ready", "remove", "commands", "pointers", "settings", "template",
-             "recipe", "fitcheck", *GATE_FILES)
-
-# A project founded before recipes became folders names its recipe by its file,
-# as in `Recipe: <name>.md`. The kit reads that as the folder of the same
-# name, so nothing waits on it, but the record says the folder now. The line
-# may sit in a list item, in bold or in code quotes.
-RECIPE_LINE = re.compile(r"^(\s*(?:[-*]\s+)?`?(?:\*\*)?Recipe:(?:\*\*)?\s*`?)([A-Za-z0-9_-]+)\.md(`?\s*)$")
-RECIPES = os.path.join(INSTALLED, "setup-hosting", "recipes")
+             "fitcheck", *GATE_FILES)
 
 # The label /implement builds from, as founding creates it. A project founded
 # before the kit split /build into /shape and /implement never had it, so none
@@ -292,41 +279,10 @@ def helper_finding(project):
     return []
 
 
-RECIPE_SELECTION = re.compile(
-    r"^\s*(?:[-*]\s+)?`?(?:\*\*)?Recipe:(?:\*\*)?\s*`?([A-Za-z0-9_-]+)(?:\.md)?`?\s*$")
-RECIPE_WORKFLOW = ".github/workflows/check.yml"
-
-
-def workflow_recipe(project):
-    if linked_path(project, "AGENTS.md"):
-        return None
-    names = {m.group(1) for line in read_text(os.path.join(project, "AGENTS.md")).splitlines()
-             if (m := RECIPE_SELECTION.match(line))}
-    if len(names) == 1:
-        recipe = os.path.join(RECIPES, names.pop())
-        if os.path.isfile(os.path.join(recipe, "recipe.md")):
-            return recipe
-    return None
-
-
-def recipe_check_upgrade(project, recipe, mode):
-    return subprocess.run(["sh", os.path.join(SETUP, "scripts", "use-starter.sh"),
-                           mode, recipe, project], capture_output=True, text=True)
-
-
 def gate_findings(project):
     """Find old or missing copies of the gates added after founding."""
     found = []
     for gate, files in GATE_FILES.items():
-        if gate == "recipe-check":
-            recipe = workflow_recipe(project)
-            if recipe and not os.path.isfile(os.path.join(project, RECIPE_WORKFLOW)):
-                attempt = recipe_check_upgrade(project, recipe, "--plan-missing-check")
-                if attempt.returncode:
-                    found.append(("left", RECIPE_WORKFLOW, " ".join(attempt.stderr.splitlines())))
-                else:
-                    found.append(("gate", gate, "recipe workflow missing"))
-            continue
         if gate == "required-check":
             path = os.path.join(project, ".github/workflows/checks.yml")
             if linked_path(project, ".github/workflows/checks.yml"):
@@ -401,15 +357,6 @@ def apply_gates(project, gate):
     if gate not in GATE_FILES:
         print("upgrade-check.py: unknown gate %s" % gate, file=sys.stderr)
         return 2
-    if gate == "recipe-check":
-        recipe = workflow_recipe(project)
-        if not recipe or os.path.lexists(os.path.join(project, RECIPE_WORKFLOW)):
-            print("left\t%s\tcheck already exists or no single installed recipe selected" % RECIPE_WORKFLOW)
-            return 0
-        attempt = recipe_check_upgrade(project, recipe, "--add-missing-check")
-        sys.stdout.write(attempt.stdout)
-        sys.stderr.write(attempt.stderr)
-        return attempt.returncode
     if gate == "required-check":
         return apply_workflow_gate(project)
     for source, relative in GATE_FILES[gate]:
@@ -443,10 +390,6 @@ def apply_workflow_gate(project):
         print("left\t%s\tit is a link or not a file, so it was left alone" % relative)
         return 0
     if not os.path.exists(target):
-        if workflow_recipe(project) and (linked_path(project, RECIPE_WORKFLOW)
-                                         or not os.path.isfile(os.path.join(project, RECIPE_WORKFLOW))):
-            print("left\t%s\tadd the recipe workflow before installing the required project check" % relative)
-            return 0
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(template, encoding="utf-8", newline="") as handle:
             template_text = handle.read()
@@ -540,90 +483,6 @@ def template_findings(project):
         for index, old, new in template_blocks(name, lines):
             found.append(("template", "%s:%d" % (name, index + 1), " ".join(new)))
     return found
-
-
-def recipe_findings(project):
-    """The AGENTS.md line naming the recipe by its old file name, where the
-    installed kit holds that recipe as a folder."""
-    if linked_path(project, "AGENTS.md"):
-        return []
-    try:
-        with open(os.path.join(project, "AGENTS.md"), encoding="utf-8", newline="") as handle:
-            lines = handle.read().splitlines()
-    except (OSError, UnicodeDecodeError):
-        return []
-    for number, line in enumerate(lines, 1):
-        found = RECIPE_LINE.match(line)
-        if found and os.path.isfile(os.path.join(RECIPES, found.group(2), "recipe.md")):
-            return [("recipe", "AGENTS.md:%d" % number, found.group(2))]
-    return []
-
-
-def recipe_format_findings(project):
-    """An installed recipe is still recorded with the old Build stack field."""
-    path = os.path.join(project, "AGENTS.md")
-    try:
-        lines = open(path, encoding="utf-8").read().splitlines()
-    except (OSError, UnicodeDecodeError):
-        return []
-    if not any(re.match(r"^\s*(?:[-*]\s+)?`?(?:\*\*)?Build stack:", line) for line in lines):
-        return []
-    declined = set()
-    try:
-        for line in open(os.path.join(project, MAINTENANCE), encoding="utf-8").read().splitlines():
-            if line.startswith("recipe-move-declined|"):
-                fields = line.split("|")
-                if len(fields) > 2:
-                    declined.update(re.split(r"[,\s]+", fields[2]))
-    except (OSError, UnicodeDecodeError):
-        pass
-    out = []
-    for number, line in enumerate(lines, 1):
-        found = RECIPE_SELECTION.match(line)
-        if found and found.group(1) not in declined and os.path.isfile(os.path.join(RECIPES, found.group(1), "recipe.md")):
-            out.append(("recipe-format", "AGENTS.md:%d" % number, found.group(1)))
-    return out
-
-
-def apply_recipe(project):
-    """Name the recipe by its folder in AGENTS.md, and in the check-up
-    record's menu lines, which are the kit's own bookkeeping."""
-    changed = False
-    for finding in recipe_findings(project):
-        path = os.path.join(project, "AGENTS.md")
-        with open(path, encoding="utf-8", newline="") as handle:
-            lines = handle.readlines()
-        index = int(finding[1].split(":")[1]) - 1
-        line = lines[index]
-        ending = line[len(line.rstrip("\r\n")):]
-        lines[index] = RECIPE_LINE.sub(lambda m: m.group(1) + m.group(2) + m.group(3),
-                                       line.rstrip("\r\n")) + ending
-        with open(path, "w", encoding="utf-8", newline="") as handle:
-            handle.writelines(lines)
-        print("recipe\t%s\t%s" % (finding[1], finding[2]))
-        changed = True
-    path = os.path.join(project, MAINTENANCE)
-    if not linked_path(project, MAINTENANCE) and os.path.isfile(path):
-        with open(path, encoding="utf-8", newline="") as handle:
-            lines = handle.readlines()
-        out = []
-        for line in lines:
-            if line.startswith(("founding-menu|", "recipe-move-declined|")):
-                body = line.rstrip("\r\n")
-                ending = line[len(body):]
-                fields = body.split("|")
-                fields[2:] = [",".join(n.strip()[:-3] if n.strip().endswith(".md") else n.strip()
-                                       for n in re.split(r"[,\s]+", f) if n.strip())
-                              for f in fields[2:]]
-                line = "|".join(fields) + ending
-            out.append(line)
-        if out != lines:
-            with open(path, "w", encoding="utf-8", newline="") as handle:
-                handle.writelines(out)
-    if changed:
-        print("say\trecipe\tAGENTS.md now names the recipe by its folder, and nothing else in "
-              "the file changed.")
-    return 0
 
 
 ACCESS_LINE = re.compile(r"^Access:\s*\S", re.M)
@@ -825,8 +684,6 @@ def findings(project):
     templates = template_findings(project)
     found.extend(templates)
     found.extend(fitcheck_findings(project))
-    found.extend(recipe_findings(project))
-    found.extend(recipe_format_findings(project))
     found.extend(access_findings(project))
     found.extend(gate_findings(project))
     found = ready_findings(project) + found
@@ -857,7 +714,7 @@ def informational(finding):
         return True
     if kind == "commands" and finding[-1].startswith("left as written:"):
         return finding[-1].startswith("left as written: it is a link") or not re.search(
-            r"`/?(?:fix|queue|sync|ship)`|(?<![\w/.-])/(?:fix|queue|sync|ship)(?![\w/-])", finding[2])
+            r"`/?(?:fix|queue|sync|ship|setup-hosting)`|(?<![\w/.-])/(?:fix|queue|sync|ship|setup-hosting)(?![\w/-])", finding[2])
     if kind == "pointer" and finding[-1].startswith("left as written:"):
         return True
     return False
@@ -941,10 +798,9 @@ def said_once(out, project, monthly):
 
 # --- the words the person hears ----------------------------------------------
 
-RETIRED_NAMES = ("fix", "queue", "sync", "ship")
+LEGACY_COMMANDS = ("fix", "queue", "sync", "ship")
 # The background skills renamed after the six commands: `change-triage` is now
-# `triage` and `section-builder` is now `build-piece`. A project founded on
-# v0.20.3 has only these to hear about.
+# `triage` and `section-builder` is now `build-piece`.
 FOLDED = ("change-triage", "section-builder")
 
 
@@ -953,9 +809,6 @@ def names_skill(text, name):
                      text) is not None
 
 
-def names_retired(text):
-    """True when a line of the command list names one of the four retired commands."""
-    return any(names_skill(text, name) for name in RETIRED_NAMES)
 # The commands renamed before the six, each with the skills that replaced it
 # and the sentence the person hears once.
 RENAMED = (
@@ -970,9 +823,8 @@ RENAMED = (
      "/shape is the command that turns an idea into a ready piece. It does everything /plan "
      "did. A saved note or shortcut that types /plan still needs changing by hand."),
 )
-SIX = ("The kit now has six commands. /fix and /queue are part of /shape and /implement, "
-       "/sync is part of /maintain, and /ship is now /setup-hosting. Nothing you built has "
-       "changed. A saved note or shortcut that types an old command still needs changing by hand.")
+SPLIT = ("AI Build Kit now has five commands. AI Host Kit owns /setup-hosting. "
+         "Before updating an existing host, retain its project files and review the hosting handover.")
 
 
 def joined(items):
@@ -1017,13 +869,13 @@ def sentences(out, project):
     for finding in out:
         by.setdefault(finding[0], []).append(finding)
     said = []
-    retired = any(
-        (f[0] in ("installer", "folder") and f[1].rsplit("/", 1)[-1] in RETIRED_NAMES)
-        or (f[0] == "missing" and f[1] == "setup-hosting")
-        or (f[0] == "adapter" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] in RETIRED_NAMES)
-        or (f[0] == "template" and f[2] == NEW_SENTENCE)
-        or (f[0] == "commands" and not informational(f) and names_retired(f[2]))
-        for f in out)
+    def retired(names):
+        return any(
+            (f[0] in ("installer", "folder") and f[1].rsplit("/", 1)[-1] in names)
+            or (f[0] == "adapter" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] in names)
+            or (f[0] == "commands" and not informational(f) and any(names_skill(f[2], n) for n in names))
+            for f in out)
+    legacy = retired(LEGACY_COMMANDS) or any(f[0]=="template" and f[2]==NEW_SENTENCE for f in out)
     for old, new, words in RENAMED:
         if any((f[0] in ("installer", "folder") and f[1].rsplit("/", 1)[-1] == old)
                or (f[0] == "adapter" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] == old)
@@ -1031,8 +883,11 @@ def sentences(out, project):
                or (f[0] == "ready" and old == "build")
                for f in out):
             said.append(("renamed", words))
-    if retired:
-        said.append(("kit", SIX))
+    if legacy or retired(("setup-hosting",)):
+        words = SPLIT
+        if legacy:
+            words += " /fix and /queue use /shape or /implement, and /sync uses /maintain."
+        said.append(("kit", words))
     if "ready" in by:
         n = len(by["ready"][0][1].split(","))
         said.append(("ready", "%d %s shaped before the kit had a ready label, so /implement "
@@ -1062,15 +917,17 @@ def sentences(out, project):
                if f[-1].startswith("left as written:") and not informational(f)]
     if rewrite:
         folded = [n for n in FOLDED if any(names_skill(f[2], n) for f in rewrite)]
-        if any(names_retired(f[2]) for f in rewrite):
+        if any(any(names_skill(f[2],n) for n in LEGACY_COMMANDS) for f in rewrite):
             what = "still names old commands"
         elif folded:
             what = ("still names the background %s %s, which the kit has since renamed"
                     % (plural(len(folded), "skill", "skills"), joined(folded)))
         else:
-            what = "still counts the skills of an older release"
+            what = ("includes the hosting command that moved to AI Host Kit"
+                    if any(names_skill(f[2],"setup-hosting") for f in rewrite)
+                    else "still counts the skills of an older release")
         said.append(("commands", "The command list in AGENTS.md %s. I can bring it up to this "
-                     "release's six commands and its background skills, and change "
+                     "release's five commands and its background skills, and change "
                      "nothing else in the file. Shall I?" % what))
     if by_hand:
         said.append(("commands", "The command list in AGENTS.md still names old commands, and it "
@@ -1125,11 +982,6 @@ def sentences(out, project):
         said.append(("settings", " ".join(parts)))
     for finding in by.get("gate", []):
         gate = finding[1]
-        if gate == "recipe-check":
-            said.append((gate, "I can add the recipe’s database, row-access and browser checks to pull requests. "
-                         "Existing tests stay in place. A pull request can turn red if the new checks fail. "
-                         "Shall I add the workflow and its missing check scripts?"))
-            continue
         said.append((gate, "Your project is missing or has an older copy of %s. I can "
                      "refresh %s after your approval; this only changes those project files. "
                      "Shall I?" % (GATE_WORDS[gate], GATE_WORDS[gate])))
@@ -1147,15 +999,6 @@ def sentences(out, project):
                      "the new record are shown side by side. Every risk area, acceptance date and "
                      "word of yours is kept, and I name risk areas on your open pieces. Nothing "
                      "changes until you say yes. Shall I move it?"))
-    if "recipe" in by:
-        name = by["recipe"][0][2]
-        said.append(("recipe", "AGENTS.md names its recipe the old way, as the file %s.md. "
-                     "Recipes are folders now, so that line would read Recipe: %s. The kit "
-                     "reads either, so nothing waits on it. I can change that one line and "
-                     "nothing else. Shall I?" % (name, name)))
-    if "recipe-format" in by:
-        name = by["recipe-format"][0][2]
-        said.append(("recipe-format", "Your project uses the older %s recipe format. I can offer a move to the current shared stack format, with a piece that names the changed checks and records. Shall I?" % name))
     if "access" in by:
         said.append(("access", ACCESS_WORDS))
     if "mention" in by:
@@ -1192,8 +1035,6 @@ STEP_WORDS = {
     "remove": "the older kit files in place", "commands": "the command list as it is",
     "pointers": "the old pointers as they are", "template": "the kit's old lines as they are",
     "fitcheck": "the fit-check section as it is",
-    "recipe": "the recipe line as it is",
-    "recipe-check": "the project’s existing checks in place",
     "access": "the access setting unrecorded",
 }
 
@@ -1303,8 +1144,6 @@ def apply(project, step):
         return apply_gates(project, step)
     if step == "template":
         return apply_template(project)
-    if step == "recipe":
-        return apply_recipe(project)
     if step == "fitcheck":
         return subprocess.run(python(RISK_MOVE, "--apply", project)).returncode
     if step.startswith("access="):
@@ -1320,11 +1159,7 @@ def decline(project, steps):
     still = {step_of(f) for f in found if not informational(f)}
     if "settings" in steps and "settings" in still:
         subprocess.run(python(SETTINGS, "--decline", project), check=False)
-    if "recipe-format" in steps and "recipe-format" in still:
-        name = next((f[2] for f in found if f[0] == "recipe-format"), None)
-        if name:
-            record_recipe_decline(project, name)
-    keep = sorted(((declined_steps(project) | set(steps)) & still) - {"settings", "recipe-format"})
+    keep = sorted(((declined_steps(project) | set(steps)) & still) - {"settings"})
     path = os.path.join(project, MAINTENANCE)
     try:
         with open(path, encoding="utf-8", newline="") as handle:
@@ -1342,25 +1177,6 @@ def decline(project, steps):
             handle.writelines(kept)
     return 0
 
-
-def record_recipe_decline(project, name):
-    path = os.path.join(project, MAINTENANCE)
-    try:
-        with open(path, encoding="utf-8", newline="") as handle:
-            lines = handle.readlines()
-    except OSError:
-        lines = []
-    recipes = sorted(folder for folder in os.listdir(RECIPES)
-                     if os.path.isfile(os.path.join(RECIPES, folder, "recipe.md")))
-    line = "recipe-move-declined|%s|%s|%s\n" % (
-        datetime.date.today().isoformat(), name, ",".join(recipes))
-    kept = [entry for entry in lines if not entry.startswith("recipe-move-declined|")]
-    kept.append(line)
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.writelines(kept)
-
-
-# --- the version and the route ------------------------------------------------
 
 KIT_REPO = "gwpicard/ai-build-kit"
 SHARED = "npx skills add %s" % KIT_REPO

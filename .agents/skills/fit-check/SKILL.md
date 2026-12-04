@@ -8,7 +8,7 @@ user-invocable: false
 
 Fill the risk record and name each risk area with its caution. Run at founding,
 when a request changes users, data, money, autonomy, promises or reliance,
-before first `/setup-hosting`, quarterly `/maintain`, and before a handover.
+before handing requirements to AI Host Kit, quarterly `/maintain`, and before a handover.
 
 ## The three questions
 
@@ -32,7 +32,7 @@ Record `Access: private` for invited users, `open address, invitation only
 (decided YYYY-MM-DD)` if anyone can reach the address but only invited people
 can sign in, or `public (decided YYYY-MM-DD)` if anyone can make an account.
 Never refuse an open setting. A live change requires approval naming its effect,
-then follows the recipe's access change and check and goes in the changelog.
+goes into the handover for AI Host Kit to review.
 
 ## Risk areas
 

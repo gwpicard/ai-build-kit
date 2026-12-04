@@ -1,13 +1,13 @@
 # AI Host Kit host record schema
 
 AI Host Kit owns this schema. The copy here is unchanged, and `upstream.json`
-records its public repository, branch, full commit, path, Git blob and SHA-256.
+records its public repository, release tag, full commit, path, Git blob and SHA-256.
 The reader supports exactly version `1.0`.
 
 Run `python3 .agents/tools/check-host-record-vendor.py` from the source checkout.
 The suite runs this check. It compares the exact bytes, including whitespace,
-with both fingerprints in the pin. It does not contact upstream or establish
-branch reachability. When updating the copy, confirm the full commit and blob
+with both fingerprints in the pin. It fetches the public tag and verifies its commit and schema blob.
+If Git cannot confirm the release, the check reports that it could not run. When updating the copy, confirm the full commit and blob
 in the upstream repository and save the unchanged schema and pin together.
 
 The reader reports field paths and fixed explanations without printing record

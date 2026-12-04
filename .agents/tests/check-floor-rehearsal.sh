@@ -95,27 +95,28 @@ bootstrap_review_reader "$PROJECT"
 cp "$REVIEW_CHECK" "$PROJECT/.agents/hooks/check-review.sh"
 
 
-# The edit founding makes: the placeholder step goes, and install, type check,
-# lint and test go in its place, each as its own named step.
-awk -v tc="$type_check" -v li="$lint" '
-  /- name: (Locate the recipe project check|Install and test)/ { skipping = 1 }
-  skipping { next }
-  { print }
-  END {
-    print "      - name: Install"
-    print "        run: python3 -m pip install mypy ruff"
-    print "      - name: Type check"
-    print "        run: |"
-    print "          " tc
-    print "      - name: Lint"
-    print "        run: " li
-    print "      - name: Test"
-    print "        run: python3 -m unittest"
-  }
-' "$TEMPLATE" > "$PROJECT/.github/workflows/checks.yml"
-
-grep -q 'placeholder' "$PROJECT/.github/workflows/checks.yml" &&
-  fail "the placeholder step survived the edit"
+# The kit owns project-check. The founded project owns its language-specific build-check.
+write_workflows() {
+  cp "$TEMPLATE" "$PROJECT/.github/workflows/checks.yml"
+  cat > "$PROJECT/.github/workflows/check.yml" <<YAML
+name: Build
+on: [push, pull_request]
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install
+        run: $1
+      - name: Type check
+        run: |
+          $type_check
+      - name: Lint
+        run: $lint
+      - name: Test
+        run: $2
+YAML
+}
+write_workflows 'python3 -m pip install mypy ruff' 'python3 -m unittest'
 
 cat > "$PROJECT/pricing.py" <<'PY'
 def total(price: int, count: int) -> int:
@@ -171,14 +172,16 @@ chmod +x "$WORK/bin/gh"
 run_check() {
   event_name=${1:-pull_request}
   # Keep each command in a file, so a multiline YAML block stays one step.
-  ruby -ryaml - "$PROJECT/.github/workflows/checks.yml" "$WORK" <<'RUBY' > "$WORK/steps"
-workflow, work = ARGV
-YAML.load_file(workflow).fetch("jobs").fetch("project-check").fetch("steps").each_with_index do |step, index|
-  next unless step.key?("run")
-  next if step["id"] == "recipe"
-  command = File.join(work, "step-#{index}.sh")
-  File.write(command, step.fetch("run"))
-  puts [step.fetch("name"), step.fetch("if", ""), command].join("\034")
+  ruby -ryaml - "$PROJECT/.github/workflows" "$WORK" <<'RUBY' > "$WORK/steps"
+workflows, work = ARGV
+{'checks.yml' => 'project-check', 'check.yml' => 'build-check'}.each do |file, job|
+  steps = YAML.load_file(File.join(workflows, file)).fetch('jobs').fetch(job).fetch('steps')
+  steps.each_with_index do |step, index|
+    next unless step.key?('run')
+    command = File.join(work, "#{job}-step-#{index}.sh")
+    File.write(command, step.fetch('run'))
+    puts [step.fetch('name'), step.fetch('if', ''), command].join("\034")
+  end
 end
 RUBY
   separator=$(printf '\034')
@@ -343,7 +346,7 @@ status=0; place --apply || status=$?
 cmp -s "$TEST_CHECK" "$PROJECT/.agents/hooks/check-tests.sh" || fail "the hook was not added"
 grep -q 'fetch-depth: 0' "$PROJECT/.github/workflows/checks.yml" || fail "the workflow still does not fetch full history"
 grep -q 'sh .agents/hooks/check-tests.sh' "$PROJECT/.github/workflows/checks.yml" || fail "the test-check step was not added"
-grep -q 'Detect the selected recipe' "$PROJECT/.github/workflows/checks.yml" || fail "the recipe check was lost"
+grep -q 'build-check:' "$PROJECT/.github/workflows/checks.yml" || fail "the required build-check guard was lost"
 grep -q 'sh .agents/hooks/check-review.sh' "$PROJECT/.github/workflows/checks.yml" || fail "the review check was lost"
 status=0; place || status=$?
 [ "$status" = 0 ] && [ ! -s "$WORK/place-output" ] || fail "a second look still found something missing (exit $status)"
@@ -453,24 +456,7 @@ cp "$TEST_CHECK" "$PROJECT/.agents/hooks/check-tests.sh"
 bootstrap_review_reader "$PROJECT"
 cp "$REVIEW_CHECK" "$PROJECT/.agents/hooks/check-review.sh"
 
-awk -v tc="$type_check" -v li="$lint" '
-  /- name: (Locate the recipe project check|Install and test)/ { skipping = 1 }
-  skipping { next }
-  { print }
-  END {
-    print "      - name: Install"
-    print "        run: npm install"
-    print "      - name: Type check"
-    print "        run: |"
-    print "          " tc
-    print "      - name: Lint"
-    print "        run: " li
-    print "      - name: Test"
-    print "        run: npx tsx --test src/pricing.test.ts"
-  }
-' "$TEMPLATE" > "$PROJECT/.github/workflows/checks.yml"
-grep -q 'placeholder' "$PROJECT/.github/workflows/checks.yml" &&
-  fail "the placeholder step survived the edit"
+write_workflows 'npm install' 'npx tsx --test src/pricing.test.ts'
 
 cat > "$PROJECT/package.json" <<'JSON'
 {
@@ -527,62 +513,10 @@ test("total", () => {
 });
 TS
 
-# Rehearse the recipe's schema-derived type output before the JavaScript tools
-# are installed, so this check still runs in an offline environment.
-RECIPE="$ROOT/.agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel/recipe.md"
-db_check=$(sed -n 's/^Database types check: `\(.*\)`$/\1/p' "$RECIPE")
-[ -n "$db_check" ] || fail "the database types check command could not be read"
-DB="$WORK/database"
-DB_BIN="$WORK/database-bin"
-mkdir -p "$DB/supabase/migrations" "$DB/types" "$DB_BIN"
-cat > "$DB_BIN/supabase" <<'PY'
-#!/usr/bin/env python3
-import os, pathlib, re, sys
-if sys.argv[1:] == ["status"]:
-    raise SystemExit(1 if os.environ.get("SUPABASE_DOWN") else 0)
-if sys.argv[1:] != ["gen", "types", "typescript", "--local"]:
-    raise SystemExit(2)
-if os.environ.get("SUPABASE_GEN_FAIL"):
-    raise SystemExit(1)
-tables = sorted({name for file in pathlib.Path("supabase/migrations").glob("*.sql")
-                 for name in re.findall(r"create\s+table\s+(?:public\.)?(\w+)", file.read_text(), re.I)})
-print("export type LocalDatabase = " + " | ".join(repr(name) for name in tables) + ";")
-PY
-chmod +x "$DB_BIN/supabase"
-printf '%s\n' 'create table public.items (id integer primary key);' > "$DB/supabase/migrations/001_items.sql"
-(cd "$DB" && PATH="$DB_BIN:$PATH" supabase gen types typescript --local > types/database.ts)
-git -C "$DB" init -q -b main
-git -C "$DB" -c user.name=Rehearsal -c user.email=rehearsal@example.invalid add .
-git -C "$DB" -c user.name=Rehearsal -c user.email=rehearsal@example.invalid commit -qm Start
-(cd "$DB" && PATH="$DB_BIN:$PATH" sh -c "$db_check") ||
-  fail "matching generated database types did not pass"
-echo "  ok: generated database types pass when they match the schema"
-printf '%s\n' 'create table public.rota (id integer primary key);' >> "$DB/supabase/migrations/001_items.sql"
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" sh -c "$db_check") > "$WORK/database-drift.out" 2>&1 || status=$?
-[ "$status" -eq 1 ] || fail "database type drift returned $status"
-echo "  ok: generated database types fail when a migration changes the schema"
-mv "$DB/types/database.ts" "$DB/types/database.saved"
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" sh -c "$db_check") > "$WORK/database-missing.out" 2>&1 || status=$?
-[ "$status" -eq 2 ] && grep -q 'could not run' "$WORK/database-missing.out" || fail "missing database types did not report could not run"
-mv "$DB/types/database.saved" "$DB/types/database.ts"
-git -C "$DB" rm --cached -q types/database.ts
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" sh -c "$db_check") > "$WORK/database-untracked.out" 2>&1 || status=$?
-[ "$status" -eq 2 ] && grep -q 'could not run' "$WORK/database-untracked.out" || fail "untracked database types did not report could not run"
-echo "  ok: missing or untracked database types report could not run without overwriting the file"
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" SUPABASE_DOWN=1 sh -c "$db_check") > "$WORK/database-stopped.out" 2>&1 || status=$?
-[ "$status" -eq 2 ] && grep -q 'could not run' "$WORK/database-stopped.out" || fail "a stopped local database did not report could not run"
-cp "$DB/types/database.ts" "$WORK/database-before-failed-generation"
-status=0
-(cd "$DB" && PATH="$DB_BIN:$PATH" SUPABASE_GEN_FAIL=1 sh -c "$db_check") > "$WORK/database-generation-failed.out" 2>&1 || status=$?
-[ "$status" -eq 2 ] && cmp -s "$WORK/database-before-failed-generation" "$DB/types/database.ts" ||
-  fail "failed database type generation changed the tracked types file"
-echo "  ok: a stopped database or failed generation reports could not run and keeps the types file intact"
+# The portable project's own build check owns its PostgreSQL and migration checks.
+grep -q '^  build-check:' "$ROOT/templates/nextjs-postgres/.github/workflows/check.yml" ||
+  fail "the portable starter does not expose a build-check job"
 
-echo "  installing the project's own check tools"
 if ! (cd "$PROJECT" && npm install --no-audit --no-fund --silent); then
   echo "  could not run: TypeScript check tools could not be installed"
   echo "check-floor-rehearsal.sh: Python and check-shape cases passed; TypeScript runtime cases could not run"

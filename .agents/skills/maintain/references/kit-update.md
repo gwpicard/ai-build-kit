@@ -40,19 +40,13 @@ Give its `say` lines in one reply, in order, and keep to these rules:
   Each gate is offered separately, and a decline leaves its files as they are.
 - A `fitcheck` line loads `risk-move.md` beside this file. Show the move before
   asking.
-- A `recipe-format` line offers a move from `Build stack:` to the current
-  recipe fields. With approval, open a piece describing the move. On a no, run
-  `--decline recipe-format`; it records the decline without changing project
-  instructions.
-- An `access` line asks which setting the project wants. A public answer first
-  hears what public means, as the fit check says. Record the answer with
-  `--apply access=private`, `access=open-address` or `access=public`,
-  then run the recipe's `live-check.sh --only access` and say its line. Off
-  a recipe, say that the access check cannot run, since no recipe names one.
-  Making the live tool match is a live-service change for /setup-hosting.
+- For a change to access, update the requested requirement with approval and
+  refer the live service to AI Host Kit.
 - On a no, run the check with `--decline <step>`.
 
 Rerun after each step and at the end. Record one dated
 changelog line saying what was done and what was declined.
 
-For the required GitHub check after adding a recipe workflow, project checks that read kit files and the Codex session-start hook offer, follow [project-checks.md](project-checks.md).
+For project checks that read kit files and the Codex session-start hook offer, follow [project-checks.md](project-checks.md).
+
+AI Build Kit now has five commands. AI Host Kit owns `/setup-hosting`. Keep the old project’s application, Recipe line, credentials and running services while reviewing its handover. Remove an older Build copy of the retired command only when the update identifies it as an unchanged Build file.

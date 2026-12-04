@@ -172,7 +172,7 @@ out=$(run prepare) && code=0 || code=$?
   || fail "the empty required-check fallback failed: $(get protection) / $out / $(cat "$STANDIN_GH_LOG")"
 # A recipe has a separate check, with a unique name, and both must hold.
 mkdir -p "$WORK/p/.github/workflows"
-cp "$ROOT/.agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/.github/workflows/check.yml" "$WORK/p/.github/workflows/check.yml"
+cp "$ROOT/templates/nextjs-postgres/.github/workflows/check.yml" "$WORK/p/.github/workflows/check.yml"
 for route in create append empty; do
   python3 - "$STANDIN_GH_STATE" "$route" <<'PYTHON'
 import json, sys
@@ -203,7 +203,7 @@ python3 - "$STANDIN_GH_STATE" <<'PYTHON'
 import json, sys
 p = sys.argv[1]
 s = json.load(open(p))
-s["protection"]["required_status_checks"]["contexts"].remove("recipe-check")
+s["protection"]["required_status_checks"]["contexts"].remove("build-check")
 json.dump(s, open(p, "w"))
 PYTHON
 : > "$STANDIN_GH_LOG"
@@ -211,6 +211,10 @@ out=$(cd "$WORK/p" && PATH="$WORK/bin:$PATH" python3 "$ROOT/.agents/skills/merge
 [ "$code" -eq 4 ] && ! grep -Eq 'api -X (PUT|POST|PATCH)' "$STANDIN_GH_LOG" \
   && pass "a missing recipe check is reported without changing GitHub" \
   || fail "a missing recipe check passed or made a change: $out"
+printf 'jobs:\n  recipe-check:\n' > "$WORK/p/.github/workflows/check.yml"
+out=$(run prepare) || fail "legacy workflow setup failed: $out"
+get protection | python3 -c 'import json, sys; assert "recipe-check" in json.load(sys.stdin)["required_status_checks"]["contexts"]' \
+  && pass "existing projects retain the historical recipe check" || fail "legacy branch protection lost its required check"
 printf 'jobs:\n  other-check:\n' > "$WORK/p/.github/workflows/check.yml"
 out=$(cd "$WORK/p" && PATH="$WORK/bin:$PATH" python3 "$ROOT/.agents/skills/merge/scripts/protect-branch.py" --check someone/kit-log main) && code=0 || code=$?
 [ "$code" -eq 0 ] && pass "an unrelated workflow adds no recipe requirement" \

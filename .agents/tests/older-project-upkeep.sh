@@ -185,13 +185,14 @@ six=$(python3 "$SCRIPT" "$WORK/six")
 python3 "$SCRIPT" --apply "$WORK/six" >/dev/null
 report "a named pointer to the ship handover template follows it to maintain" \
   "$(grep -qF "A pointer such as the \`maintain\` skill's \`templates/handover.md\`" "$WORK/six/AGENTS.md" && echo yes || echo no)"
-report "a named pointer to another ship file goes to setup-hosting" \
-  "$(grep -qF "Recipes follow the \`setup-hosting\` skill's \`templates/recipe.md\`." "$WORK/six/AGENTS.md" && echo yes || echo no)"
+report "a retired hosting pointer stays unchanged and identifies the new owner" \
+  "$(grep -qF "Recipes follow the \`ship\` skill's \`templates/recipe.md\`." "$WORK/six/AGENTS.md" && echo yes || echo no)"
 report "the handover template by its old folder goes to maintain too" \
   "$(grep -qF "Hand over with the \`maintain\` skill's \`templates/handover.md\` when you leave." "$WORK/six/AGENTS.md" && echo yes || echo no)"
 report "a current named pointer, one in a code block, and one to a missing file are left as they were" \
   "$(sed -n '4,8p' "$WORK/six/AGENTS.md" | cmp -s - "$WORK/six/tail-before" \
-     && [ "$(printf '%s\n' "$six" | grep -c 'left as written: ')" = 2 ] && echo yes || echo no)"
+     && printf '%s\n' "$six" | grep -q 'AI Host Kit owns hosting setup' \
+     && [ "$(printf '%s\n' "$six" | grep -c 'left as written: ')" = 3 ] && echo yes || echo no)"
 report "a second run on that project finds nothing more to rewrite" \
   "$([ -z "$(python3 "$SCRIPT" "$WORK/six" | grep -v 'left as written: ')" ] && echo yes || echo no)"
 
@@ -212,11 +213,11 @@ head -6 "$WORK/awkward/AGENTS.md" > "$WORK/awkward/untouched"
 listed_awkward=$(python3 "$SCRIPT" "$WORK/awkward")
 python3 "$SCRIPT" --apply "$WORK/awkward" >/dev/null
 report "a pointer inside a command, a link, a longer path, or to a missing file is listed with its reason" \
-  "$([ "$(printf '%s\n' "$listed_awkward" | grep -c 'left as written: ')" = 6 ] && echo yes || echo no)"
+  "$([ "$(printf '%s\n' "$listed_awkward" | grep -c 'left as written: ')" = 7 ] && echo yes || echo no)"
 report "and each of those lines is left exactly as it was" \
   "$(head -6 "$WORK/awkward/AGENTS.md" | cmp -s - "$WORK/awkward/untouched" && echo yes || echo no)"
-report "two standalone pointers on one line are both rewritten" \
-  "$(grep -qF "Two: the \`setup-hosting\` skill's \`templates/recipe.md\` and the \`records\` skill's \`references/pieces.md\`." "$WORK/awkward/AGENTS.md" && echo yes || echo no)"
+report "a mixed line retains its historical hosting pointer and updates its Build pointer" \
+  "$(grep -qF "Two: \`.agents/skills/ship/templates/recipe.md\` and the \`records\` skill's \`references/pieces.md\`." "$WORK/awkward/AGENTS.md" && echo yes || echo no)"
 report "after the rewrite, nothing is left to rewrite" \
   "$([ -z "$(python3 "$SCRIPT" "$WORK/awkward" | grep -v 'left as written: ')" ] && echo yes || echo no)"
 
@@ -232,7 +233,7 @@ cat .agents/skills/setup-ai-build-kit/references/pieces.md
 ```
     cat .agents/skills/maintain/templates/handover.md
 Double `` .agents/skills/setup-ai-build-kit/references/pieces.md `` here.
-Folder .agents/skills/setup-hosting/recipes here.
+Folder .agents/skills/maintain/references here.
 Read the `.agents/skills/setup-ai-build-kit/references/fit-check.md` file.
 EOF
 head -6 "$WORK/blocks/AGENTS.md" > "$WORK/blocks/untouched"
@@ -351,60 +352,25 @@ moved=$(python3 "$CHECK" --monthly "$P") || true
 report "once it has moved, nothing is said" \
   "$(printf '%s\n' "$moved" | grep -q 'planfile' && echo no || echo yes)"
 
-# --- a recipe named by its old file ---------------------------------------------
-
-# A project founded before recipes became folders names its recipe as a file,
-# with .md. The kit reads that as the folder of the same name, so nothing waits
-# on it, but the record should say the folder. The line changes only on a yes,
-# which is the apply, and nothing else in AGENTS.md moves. The check-up
-# record's menu lines are the kit's own bookkeeping, and follow along.
+# Upkeep preserves the old recipe, its menu and recorded decisions for a
+# separate hosting adoption. Even an explicit old updater invocation must stop.
 P="$work/old-recipe"
 mkdir -p "$P"
 cp "$TEMPLATES/masterplan.md" "$P/masterplan.md"
 printf '# AGENTS.md\r\n\r\n## Stack\r\n\r\n- `Recipe: nextjs-supabase-on-vercel.md`\r\nRun: `npm run dev`\r\n' > "$P/AGENTS.md"
 printf 'founded|2026-01-02\nfounding-menu|2026-01-02|nextjs-supabase-on-coolify.md nextjs-supabase-on-vercel.md\nrecipe-move-declined|2026-02-02|nextjs-supabase-on-vercel.md|nextjs-supabase-on-vercel.md\n' > "$P/.ai-build-kit-maintenance"
 cp "$P/AGENTS.md" "$work/agents-before"
-found=$(python3 "$CHECK" "$P") || true
-report "an AGENTS.md naming its recipe as a file is found, with what the line would say" \
-  "$(printf '%s\n' "$found" | grep -qx 'recipe	AGENTS.md:5	nextjs-supabase-on-vercel' \
-     && printf '%s\n' "$found" | grep '^say	recipe	' | grep -q 'Recipe: nextjs-supabase-on-vercel\. ' && echo yes || echo no)"
-report "finding it changes nothing" "$(cmp -s "$P/AGENTS.md" "$work/agents-before" && echo yes || echo no)"
-python3 "$CHECK" --apply recipe "$P" >/dev/null
-report "on a yes the line names the folder, and the rest of AGENTS.md is byte for byte the same" \
-  "$(printf '# AGENTS.md\r\n\r\n## Stack\r\n\r\n- `Recipe: nextjs-supabase-on-vercel`\r\nRun: `npm run dev`\r\n' | cmp -s - "$P/AGENTS.md" && echo yes || echo no)"
-report "the check-up record's menu lines name folders too, and its other lines are kept" \
-  "$(grep -qx 'founding-menu|2026-01-02|nextjs-supabase-on-coolify,nextjs-supabase-on-vercel' "$P/.ai-build-kit-maintenance" \
-     && grep -qx 'recipe-move-declined|2026-02-02|nextjs-supabase-on-vercel|nextjs-supabase-on-vercel' "$P/.ai-build-kit-maintenance" \
-     && grep -qx 'founded|2026-01-02' "$P/.ai-build-kit-maintenance" && echo yes || echo no)"
-again=$(python3 "$CHECK" "$P") || true
-report "once it names the folder, nothing is found" \
-  "$(printf '%s\n' "$again" | grep -q '^recipe	' && echo no || echo yes)"
-printf '%s\n' '# AGENTS.md' '' 'Recipe: a-recipe-the-kit-never-had.md' > "$P/AGENTS.md"
-gone=$(python3 "$CHECK" "$P") || true
-report "a recipe file the kit has no folder for is left to the monthly offer, not rewritten" \
-  "$(printf '%s\n' "$gone" | grep -q '^recipe	' && echo no || echo yes)"
-
-# A recipe still named in AGENTS.md can use the old Build stack format even
-# though its current recipe folder is installed. Offer a move once, and a no
-# records the decline without changing the project instructions.
-P="$work/old-recipe-format"
-mkdir -p "$P"
-cp "$TEMPLATES/masterplan.md" "$P/masterplan.md"
-printf '# AGENTS.md\n\n## Stack\n\n- Recipe: nextjs-supabase-on-vercel\n- Build stack: Next.js with TypeScript\n' > "$P/AGENTS.md"
-cp "$P/AGENTS.md" "$work/format-before"
-format=$(python3 "$CHECK" "$P") || true
-report "a project on the old stack format is offered the widened recipe move" \
-  "$(printf '%s\n' "$format" | grep -qx 'recipe-format	AGENTS.md:5	nextjs-supabase-on-vercel' \
-     && printf '%s\n' "$format" | grep '^say	recipe-format	' | grep -q 'current shared stack format' && echo yes || echo no)"
-report "offering the recipe move changes no project file" \
-  "$(cmp -s "$P/AGENTS.md" "$work/format-before" && [ ! -f "$P/.ai-build-kit-maintenance" ] && echo yes || echo no)"
-python3 "$CHECK" --decline recipe-format "$P" >/dev/null
-report "a no records the recipe move decline without editing AGENTS.md" \
-  "$(grep -q '^recipe-move-declined|[0-9-]*|nextjs-supabase-on-vercel|' "$P/.ai-build-kit-maintenance" \
-     && cmp -s "$P/AGENTS.md" "$work/format-before" && echo yes || echo no)"
-format=$(python3 "$CHECK" --monthly "$P") || true
-report "a declined recipe move is not offered again on a monthly visit" \
-  "$(printf '%s\n' "$format" | grep -q '^recipe-format	' && echo no || echo yes)"
+cp "$P/.ai-build-kit-maintenance" "$work/history-before"
+found=$(python3 "$CHECK" --monthly "$P") || [ "$?" = 1 ]
+report "monthly upkeep does not offer a retired recipe conversion" \
+  "$(if printf '%s\n' "$found" | grep -Eq '^recipe(-format)?[[:space:]]'; then echo no; else echo yes; fi)"
+for old in '--apply recipe' '--decline recipe-format'; do
+  code=0
+  python3 "$CHECK" $old "$P" >/dev/null 2>&1 || code=$?
+  report "retired request $old is refused" "$([ "$code" = 2 ] && echo yes || echo no)"
+done
+report "older hosting data preserves instructions, line endings and previous choices" \
+  "$(cmp -s "$P/AGENTS.md" "$work/agents-before" && cmp -s "$P/.ai-build-kit-maintenance" "$work/history-before" && echo yes || echo no)"
 
 # --- gates added after a project was founded ---------------------------------
 
@@ -434,8 +400,7 @@ names = ("Check tests were not changed silently", "Check sensitive-area map",
 for name in names:
     template = re.sub(r"(?m)^      - name: " + re.escape(name) + r"\b[\s\S]*?(?=^      - (?:name:|uses:|run:)|\Z)",
                       "", template, count=1)
-template = template.replace("      - name: Install and test placeholder\n",
-                            "      - name: Project-specific check\n        run: echo keep\n\n      - name: Install and test placeholder\n")
+template += "\n      - name: Project-specific check\n        run: echo keep\n"
 open(sys.argv[2], "w", encoding="utf-8").write(template)
 PY
 cp -R "$P/.agents" "$work/gates-before-agents"
@@ -481,59 +446,6 @@ report "the required check adds only gate steps and keeps the project's own work
      && grep -q 'Scan Git history for secrets' "$P/.github/workflows/checks.yml" \
      && grep -q 'Project-specific check' "$P/.github/workflows/checks.yml" \
      && grep -q 'run: echo keep' "$P/.github/workflows/checks.yml" && echo yes || echo no)"
-
-# An established project keeps its own tests when it adds the recipe workflow.
-P="$work/early-recipe"
-recipe="$ROOT/.agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel"
-starter="$recipe/../parts/starters/nextjs-supabase"
-mkdir -p "$P/types" "$P/supabase" "$P/scripts"
-cp "$TEMPLATES/masterplan.md" "$P/masterplan.md"
-printf 'Recipe: %s\n' "$(basename "$recipe")" > "$P/AGENTS.md"
-cp "$starter/package.json" "$starter/package-lock.json" "$P"
-cp "$starter/types/database.ts" "$P/types"
-cp "$starter/supabase/config.toml" "$P/supabase"
-python3 "$CHECK" --apply required-check "$P" > "$work/held"
-report "the foundation workflow waits for the missing recipe workflow" \
-  "$(test ! -e "$P/.github/workflows/checks.yml" && grep -q 'add the recipe workflow' "$work/held" && echo yes || echo no)"
-python3 "$CHECK" "$P" > "$work/offered" || test "$?" -eq 1
-report "the normal visit explains how the new checks can affect pull requests" \
-  "$(grep -q '^say[[:space:]]recipe-check.*pull request can turn red' "$work/offered" && echo yes || echo no)"
-python3 "$CHECK" --decline recipe-check "$P"
-python3 "$CHECK" "$P" > "$work/declined" || test "$?" -eq 1
-report "declining keeps the workflow absent and suppresses repeat offers" \
-  "$(test ! -e "$P/.github/workflows/check.yml" && test ! -e "$P/scripts/rls.sh" && \
-     grep -q '^declined[[:space:]]recipe-check' "$work/declined" && echo yes || echo no)"
-printf 'custom row checks\n' > "$P/scripts/rls.sh"
-if python3 "$CHECK" --apply recipe-check "$P" > "$work/conflict" 2>&1; then exit 1; fi
-report "a customised helper holds the whole update before it adds other files" \
-  "$(test ! -e "$P/.github/workflows/check.yml" && test ! -e "$P/scripts/check-lib.sh" && \
-     grep -qx 'custom row checks' "$P/scripts/rls.sh" && echo yes || echo no)"
-mv "$P/scripts/rls.sh" "$work/custom-check"
-mv "$P/package.json" "$P/package.original"
-printf '{"scripts":{"build":"next build"}}\n' > "$P/package.json"
-if python3 "$CHECK" --apply recipe-check "$P" > "$work/no-script" 2>&1; then exit 1; fi
-report "an older package missing a required test script is told what to add" \
-  "$(grep -q 'needs this package script' "$work/no-script" && test ! -e "$P/.github/workflows/check.yml" && echo yes || echo no)"
-mv "$P/package.original" "$P/package.json"
-mkdir -p "$P/.github/workflows"
-cp "$work/gates-before-checks" "$P/.github/workflows/checks.yml"
-python3 "$CHECK" --apply recipe-check "$P"
-report "acceptance installs the actual starter workflow and every local dependency while preserving custom tests" \
-  "$(cmp -s "$P/.github/workflows/checks.yml" "$work/gates-before-checks" && \
-     cmp -s "$P/.github/workflows/check.yml" "$starter/.github/workflows/check.yml" && \
-     test -f "$P/scripts/rls.sh" && test -f "$P/scripts/check-lib.sh" && test -f "$P/scripts/database-check.sh" && \
-     test -f "$P/scripts/docker-resources.py" && test -f "$P/scripts/docker_proxy.py" && echo yes || echo no)"
-python3 "$CHECK" "$P" > "$work/after" || test "$?" -eq 1
-report "a return visit leaves the installed recipe workflow in place" \
-  "$(grep -q '^gate[[:space:]]recipe-check' "$work/after" && echo no || echo yes)"
-
-mv "$P/.github/workflows/checks.yml" "$work/saved-custom-workflow"
-printf '%s\n' '- **Recipe:** `nextjs-supabase-on-vercel.md`' > "$P/AGENTS.md"
-python3 "$CHECK" --apply required-check "$P"
-sed -n '/if grep .*AGENTS.md; then/,/^          fi$/p' "$P/.github/workflows/checks.yml" > "$work/detect.sh"
-(cd "$P" && GITHUB_OUTPUT="$work/selected" sh "$work/detect.sh")
-report "a project with the older recipe notation runs its installed workflow in CI" \
-  "$(grep -qx 'selected=true' "$work/selected" && echo yes || echo no)"
 
 echo
 echo "older-project-upkeep.sh: all $passed checks passed"

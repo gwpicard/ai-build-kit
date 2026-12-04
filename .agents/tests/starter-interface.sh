@@ -9,18 +9,20 @@ trap 'rm -R "$WORK"' EXIT INT TERM
 PROJECT="$WORK/project"
 mkdir "$PROJECT"
 fail() { echo "FAIL: $1" >&2; exit 1; }
-sh "$ROOT/.agents/skills/setup-ai-build-kit/scripts/use-starter.sh" recipes/nextjs-supabase-on-vercel "$PROJECT" >/dev/null
+sh "$ROOT/.agents/skills/setup-ai-build-kit/scripts/use-starter.sh" "$PROJECT" >/dev/null
 cd "$PROJECT"
-npm ci --no-fund > "$WORK/install.log" 2>&1 || { cat "$WORK/install.log"; fail "could not install the copied starter"; }
+case "${1:-}" in ""|--prepare-only) ;; *) fail "usage: starter-interface.sh [--prepare-only]" ;; esac
+cp "$ROOT/.agents/tests/lib/field-accessibility.spec.ts" e2e/accessibility.spec.ts
 
-# The interface check waits for sign-in, without requiring a database.
+# Render the fixture without contacting an identity provider or opening a database.
 cat > playwright.interface.config.ts <<'CONFIG'
 import config from "./playwright.config";
 const interfaceConfig = {
   ...config,
   webServer: {
     ...config.webServer,
-    url: `${config.use?.baseURL}/login`,
+    command: `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${process.env.PORT}`,
+    url: `${config.use?.baseURL}/field-rehearsal`,
   },
 };
 export default interfaceConfig;
@@ -81,11 +83,26 @@ test("Field works with react-hook-form and zod", async ({ page }) => {
   await expect(page.getByText("Enter an email address.")).toHaveCount(0);
 });
 TS
-npm run check > "$WORK/check.log" 2>&1 || { cat "$WORK/check.log"; fail "the clean copied starter failed scripts/check.sh"; }
-echo "ok: the clean copied starter passes scripts/check.sh"
+if [ "${1:-}" = --prepare-only ]; then
+  node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const pkg = JSON.parse(fs.readFileSync('package.json'));
+for (const name of ['@axe-core/playwright','@playwright/test','react-hook-form','@hookform/resolvers','zod']) {
+  assert.ok(pkg.dependencies[name] || pkg.devDependencies[name], name);
+}
+for (const name of ['field','input','button']) assert.ok(fs.existsSync(`src/components/ui/${name}.tsx`));
+assert.ok(fs.existsSync('hosting/handover.json'));
+assert.ok(fs.existsSync('e2e/accessibility.spec.ts'));
+JS
+  echo "ok: the founded portable starter contains the Field rehearsal, accessibility assertions and dependencies"
+  exit 0
+fi
+npm ci --no-fund > "$WORK/install.log" 2>&1 || { cat "$WORK/install.log"; fail "could not install the copied starter"; }
+npm run typecheck && npm run lint && npm run build || fail "the copied starter and its fixture did not pass typecheck, lint and build"
 npx playwright install chromium > "$WORK/browser.log" 2>&1 || { cat "$WORK/browser.log"; fail "could not install Chromium"; }
 node "$ROOT/.agents/tests/lib/browser-ports.mjs"
-sh "$ROOT/.agents/skills/setup-hosting/recipes/parts/scripts/interface.sh" --config playwright.interface.config.ts > "$WORK/interface.log" 2>&1 || { cat "$WORK/interface.log"; fail "the clean sign-in interface check failed"; }
+npm run test:e2e -- e2e/accessibility.spec.ts --config playwright.interface.config.ts > "$WORK/interface.log" 2>&1 || { cat "$WORK/interface.log"; fail "the clean field interface check failed"; }
 echo "ok: the clean copied starter passes lint and the axe test"
 npm run test:e2e -- e2e/field-rehearsal.spec.ts --config playwright.interface.config.ts > "$WORK/field.log" 2>&1 || { cat "$WORK/field.log"; fail "Field did not work with react-hook-form and zod"; }
 echo "ok: Field shows zod errors and submits a valid value through react-hook-form"
@@ -135,33 +152,33 @@ try {
 }
 JS
 
-cp src/app/login/page.tsx "$WORK/login.before"
+cp src/app/field-rehearsal/page.tsx "$WORK/field.before"
 python3 - <<'PY'
 from pathlib import Path
-p = Path('src/app/login/page.tsx')
+p = Path('src/app/field-rehearsal/page.tsx')
 s = p.read_text()
-assert '<Label htmlFor="email">' in s
-p.write_text(s.replace('<Label htmlFor="email">', '<Label className="sr-only" htmlFor="email">'))
+assert '<FieldLabel htmlFor="field-email">' in s
+p.write_text(s.replace('<FieldLabel htmlFor="field-email">', '<FieldLabel className="sr-only" htmlFor="field-email">'))
 PY
 npm run build > "$WORK/hidden-build.log" 2>&1 || { cat "$WORK/hidden-build.log"; fail "the hidden-label fixture did not build"; }
 if npm run test:e2e -- e2e/accessibility.spec.ts --config playwright.interface.config.ts > "$WORK/hidden.log" 2>&1; then
   fail "the axe test accepted the planted hidden label"
 fi
 grep -qF 'The email field needs a visible label' "$WORK/hidden.log" || { cat "$WORK/hidden.log"; fail "the hidden label failed for another reason"; }
-echo "ok: planted hidden sign-in label; e2e/accessibility.spec.ts caught it with the visible-label assertion beside axe"
+echo "ok: planted hidden field label; e2e/accessibility.spec.ts caught it with the visible-label assertion beside axe"
 
 # Prove the axe assertion itself fails too, independently of label visibility.
-cp "$WORK/login.before" src/app/login/page.tsx
+cp "$WORK/field.before" src/app/field-rehearsal/page.tsx
 python3 - <<'PY'
 from pathlib import Path
-p = Path('src/app/login/page.tsx')
+p = Path('src/app/field-rehearsal/page.tsx')
 s = p.read_text()
-assert '<Label htmlFor="email">Email address</Label>' in s
-p.write_text(s.replace('<Label htmlFor="email">Email address</Label>', ''))
+assert '<FieldLabel htmlFor="field-email">Email address</FieldLabel>' in s
+p.write_text(s.replace('<FieldLabel htmlFor="field-email">Email address</FieldLabel>', ''))
 PY
 npm run build > "$WORK/unlabelled-build.log" 2>&1 || { cat "$WORK/unlabelled-build.log"; fail "the unlabelled-field fixture did not build"; }
 if npm run test:e2e -- e2e/accessibility.spec.ts --config playwright.interface.config.ts > "$WORK/unlabelled.log" 2>&1; then
   fail "axe accepted a field without a label"
 fi
 grep -qF 'Form elements must have labels' "$WORK/unlabelled.log" || { cat "$WORK/unlabelled.log"; fail "the unlabelled field failed for another reason"; }
-echo "ok: planted sign-in field without a label; axe caught its label violation"
+echo "ok: planted field without a label; axe caught its label violation"

@@ -1,10 +1,10 @@
 # The check floor
 
 Every founded project gets its language's own mechanical checks on the first
-day: a type check and a linter, wherever the language has them. Recipe projects
-keep install, type, lint and test commands in `jobs.recipe-check` in the
-starter's `.github/workflows/check.yml`. Other projects use `jobs.project-check`
-in `.github/workflows/checks.yml`. Leave separate kit validation jobs alone.
+day: a type check and a linter, wherever the language has them. The portable starter
+keeps install, type, lint and test commands in `jobs.build-check` in
+`.github/workflows/check.yml`. Foundation checks run in `jobs.project-check`.
+Keep the earlier job until its replacement passes and protection changes.
 Green means existing checks passed; red means do not merge and tell
 `/implement`.
 

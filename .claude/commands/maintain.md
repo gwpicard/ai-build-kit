@@ -1,5 +1,5 @@
 ---
-description: Keep project records accurate and the live copy healthy.
+description: Keep project records accurate.
 ---
 <!-- GENERATED from .agents/skills/maintain/. Do not edit here; regenerate with .agents/tools/build-adapters.sh -->
 

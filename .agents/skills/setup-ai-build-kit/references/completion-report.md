@@ -16,9 +16,8 @@ Translate internal facts:
   owner/name and whether it is public or private. Use the script's `removed`,
   `kept` and `settings` results to report which labels changed and whether
   automatic removal of merged branches was enabled.
-- A named recipe: name its product and whether launch checks can test its
-  steps. Say which accounts the person owns and where the tool runs. `Recipe:
-  none` means the kit cannot check recipe launch steps.
+- A portable starter: say where its hosting handover is saved and which
+  requirements still need the owner’s answer.
 - A `review identity: shared` line: say later reviews are recorded as
   unverified, because the agent and the reviewer use one GitHub login.
 - An adopted tool: include the safety-net script's results and named coverage

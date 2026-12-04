@@ -43,6 +43,10 @@ jobs:
               exit 1
               ;;
           esac
+      - name: Confirm the pinned Host release has its real-run proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .agents/tools/check-host-record-vendor.py --published-release
       - name: Validate the source
         run: .agents/tools/validate-kit.sh
       - name: Confirm main carries this version

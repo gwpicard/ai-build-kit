@@ -24,8 +24,8 @@ export default defineConfig({
       { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://gwpicard.github.io/ai-build-kit/og.jpg' } },
     ],
     sidebar: [
-      { label: 'Get started', items: ['index', 'install'] },
-      { label: 'Design and workflow', items: ['design', { slug: 'how-it-works', label: 'Workflow' }, 'working-together', 'records', 'recipes', 'live-data', 'maintaining-your-tool', 'what-it-checks', 'how-it-differs'] },
+      { label: 'Get started', items: ['index', 'install', 'new-tool', 'existing-tool'] },
+      { label: 'Design and workflow', items: ['design', { slug: 'how-it-works', label: 'Workflow' }, 'working-together', 'records', { slug: 'recipes', label: 'Hosting and existing projects' }, 'live-data', 'maintaining-your-tool', 'what-it-checks', 'how-it-differs'] },
       { label: 'Reference', items: ['agents', 'sources', 'releases'] },
     ],
     social: [{

@@ -1,0 +1,118 @@
+"""Rehearse release proof admission, command retirement and a crossed hosting boundary."""
+import json
+from pathlib import Path
+import runpy
+import subprocess
+import tempfile
+
+ROOT=Path(__file__).resolve().parents[3]
+check=ROOT/'.agents/tools/check-host-ownership.py'
+leftovers=runpy.run_path(str(ROOT/'.agents/skills/maintain/scripts/kit-leftovers.py'))
+proof=runpy.run_path(str(ROOT/'.agents/tools/check-host-record-vendor.py'))['complete_proof']
+subprocess.run(['python3',str(check),str(ROOT)],check=True)
+with tempfile.TemporaryDirectory() as work:
+    root=Path(work).resolve()
+    inventory=root/'.agents/tools/kit-inventory.txt'
+    inventory.parent.mkdir(parents=True)
+    inventory.write_bytes((ROOT/'.agents/tools/kit-inventory.txt').read_bytes())
+    skill=root/'.agents/skills/build-piece/SKILL.md'
+    skill.parent.mkdir(parents=True)
+    for line,expected in [('Review the Host Kit response.',0),('Deploy the app to production.',1),('Run a Coolify migration.',1)]:
+        skill.write_text(line)
+        outcome=subprocess.run(['python3',str(check),str(root)],capture_output=True)
+        assert outcome.returncode==expected
+    adapter=root/'.claude/commands/setup-hosting.md'
+    adapter.parent.mkdir(parents=True)
+    adapter.write_text('<!-- GENERATED from .agents/skills/setup-hosting/. Do not edit; run .agents/tools/build-adapters.sh -->\nCurrent Host Kit copy\n')
+    lock=root/'skills-lock.json'
+    lock.write_text(json.dumps({'skills':{'setup-hosting':{'source':'gwpicard/ai-host-kit'},'shape':{'source':'gwpicard/ai-build-kit'}}}))
+    assert ('adapter','.claude/commands/setup-hosting.md') not in leftovers['skill_findings'](str(root))
+    # The fixture is a published Build adapter. Its byte hash must match exactly.
+    fixture=ROOT/'.agents/tests/fixtures/legacy-build-setup-hosting.fixture'
+    adapter.write_bytes(fixture.read_bytes())
+    lock.unlink()
+    assert ('adapter','.claude/commands/setup-hosting.md') in leftovers['skill_findings'](str(root))
+    listed_adapters = leftovers['skill_findings'](str(root))
+    adapter.write_text(adapter.read_text()+'A local edit\n')
+    leftovers['remove'](str(root), listed_adapters)
+    assert adapter.exists()
+    assert ('adapter','.claude/commands/setup-hosting.md') not in leftovers['skill_findings'](str(root))
+    # A stale Build lock can coexist with a replacement Host skill reached by a link.
+    host_skill = root/'other/skills/setup-hosting'
+    host_skill.mkdir(parents=True)
+    (host_skill/'SKILL.md').write_text('---\nname: setup-hosting\ndescription: A different hosting kit\n---\n')
+    (root/'.agents/skills/setup-hosting').symlink_to(host_skill, target_is_directory=True)
+    lock.write_text(json.dumps({'skills':{'setup-hosting':{'source':'gwpicard/ai-build-kit'}}}))
+    assert ('installer','setup-hosting') not in leftovers['skill_findings'](str(root))
+    # Exercise complete-tree recording with a small release fixture. A missing
+    # script is an edit even when every remaining file has its released bytes.
+    alias = root/'.agents/skills/setup-hosting'
+    alias.unlink()
+    alias.mkdir()
+    description = leftovers['known_descriptions']()['setup-hosting'][0]
+    source = f'---\nname: setup-hosting\ndescription: {description}\n---\n'.encode()
+    original = {'SKILL.md': source, 'check': b'released check\n'}
+    for name, data in original.items():
+        (alias/name).write_bytes(data)
+    recorder = runpy.run_path(str(ROOT/'.agents/tools/record-released-copies.py'))
+    signatures = set()
+    recorder['remember_hosting_tree']({'.agents/skills/setup-hosting/' + name: data
+                                      for name, data in original.items()}, signatures)
+    assert len(signatures) == 1
+    registry = root/'released.json'
+    registry.write_text(json.dumps({'hosting_trees': sorted(signatures)}))
+    globals_ = leftovers['hosting_folder_problem'].__globals__
+    globals_['RELEASED'] = str(registry)
+    def offers():
+        return ('installer', 'setup-hosting') in leftovers['skill_findings'](str(root))
+    assert offers()
+    check_file = alias/'check'
+    check_file.unlink()
+    assert not offers()
+    check_file.write_bytes(b'local edit')
+    assert not offers()
+    check_file.write_bytes(original['check'])
+    extra = alias/'my-notes'
+    extra.write_text('personal')
+    assert not offers()
+    extra.unlink()
+    extra.mkdir()
+    assert not offers()
+    extra.rmdir()
+    extra.symlink_to(check_file)
+    assert not offers()
+    extra.unlink()
+    lock.unlink()
+    found = leftovers['skill_findings'](str(root))
+    assert ('folder', '.agents/skills/setup-hosting') in found
+    check_file.unlink()
+    leftovers['remove'](str(root), found)
+    assert (alias/'SKILL.md').read_bytes() == source
+    record=root/'proof.md'
+    areas=('Provision','Deploy','Company sign-in','Files','Jobs','Backup and restore','Previews','Rollback')
+    rows=['Real run: 2026-01-15; versions: fixture=1.0']+[area+': passed - synthetic fixture' for area in areas]
+    assert not proof(record)
+    record.write_text('\n'.join(rows)+'\n')
+    assert proof(record)
+    for i,area in enumerate(areas,1):
+        record.write_text('\n'.join(rows[:i]+rows[i+1:]))
+        assert not proof(record)
+    scope='Sign-in scope: invited-email; experimental: google-workspace, microsoft-entra'
+    access='Access checks: invited-viewer=passed, signed-out=refused, outsider=refused'
+    invited='\n'.join(rows).replace('Company sign-in:', 'Sign-in and access:')+'\n'+scope+'\n'+access+'\n'
+    record.write_text(invited)
+    assert proof(record)
+    rejected=[invited.replace(scope,''), invited+scope+'\n', invited.replace('experimental:', 'supported:'),
+              invited.replace('invited-email;', 'google-workspace;'), invited.replace(access,''), invited+access+'\n',
+              invited+'Company sign-in: passed - viewer evidence is not corporate evidence\n',
+              invited.replace('Sign-in and access:', 'Company sign-in:')]
+    for value in ('invited-viewer=passed', 'signed-out=refused', 'outsider=refused'):
+        rejected.append(invited.replace(value,value.split('=')[0]+'=unknown'))
+    for area in ('Provision','Deploy','Sign-in and access','Files','Jobs','Backup and restore','Previews','Rollback'):
+        line=next(line for line in invited.splitlines() if line.startswith(area+':'))
+        rejected.extend((invited.replace(line,''),invited.replace(line,line.replace('passed','failed')),
+                         invited.replace(line,line+'\n'+line),invited.replace(line,area+': passed - No real run yet')))
+    for text in rejected:
+        record.write_text(text)
+        assert not proof(record), text
+    print('Five commands, foreign and edited adapter retention, both planted hosting faults and scoped proof refusals passed.')

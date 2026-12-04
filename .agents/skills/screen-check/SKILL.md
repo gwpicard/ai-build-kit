@@ -7,7 +7,7 @@ user-invocable: false
 # Screen rules
 
 Apply while building and reviewing screens. Skip founding, shaping, and
-`/setup-hosting`. A repair uses these rules only for screen faults.
+a Host Kit preview. A repair uses these rules only for screen faults.
 
 ## When it applies
 

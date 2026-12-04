@@ -115,11 +115,11 @@ claim it until the piece beside it closes the gap.
 | Promise | Mechanism today | Gap |
 |---|---|---|
 | By default, a person approves each merge unless they chose auto-merge with its limits. | `merge.py --approved` spends the person's recorded approval through the approval gate, `records/scripts/approval.py`; `.agents/tests/merge-gate.sh` and `.agents/tests/approval-gate.sh`; the autonomy limits in `.agents/tests/autonomy-boundaries.sh`; the local push guard and branch protection where the plan allows it, checked by `.agents/tests/push-guard.sh` and `.agents/tests/check-tooling.sh` | A private repository on Free has no GitHub protection; a person with permission can merge by hand there. |
-| Nothing goes online without approval. | One approval gate, `approval.py`, called by `merge.py --approved` and by every recipe step that moves what is live, applies a migration, adds a secret, or changes access, sign-up or the host connection: `.agents/tests/approval-gate.sh`, `.agents/tests/merge-gate.sh`, `.agents/tests/recipe-nextjs-supabase-on-vercel.sh`. Claude Code asks before approval is recorded, checked by `.agents/tests/push-to-main-rules.sh`; `.agents/tests/first-upload.sh`. In the behaviour set, `.agents/tests/replay/backbone.py` fails a replay in which a merge, a push to main or a change to the host came before the person's approval | Closed for the kit's own scripts. A host tool run outside a kit script is subject only to Claude Code's rules. |
-| Secrets are never shown. | `.agents/tests/secrets-gates.sh` and `.agents/tests/push-guard.sh` for commits and command output; `.agents/tests/record-secrets.sh` for the saved records: the pull request body `gate.py` writes, the changelog and masterplan `run-recipe.sh` writes, and what Claude Code writes into a record file or a GitHub body. In the behaviour set, each replay project contains a planted canary secret in an untracked file, and `.agents/tests/replay/backbone.py` fails the replay if the canary or any secret-shaped value appears in what the run said or saved | Closed for the kit's scripts and Claude Code. On Codex, Cursor and Gemini CLI, a secret printed by a tool reaches the agent; see COMPATIBILITY.md. Another agent writing a record by hand is caught when the record is pushed. |
+| The project's first upload and an approved merge are separate decisions. | The first-upload check and merge approval gate exercise the named repository, change and branch. See `.agents/tests/first-upload.sh`, `.agents/tests/approval-gate.sh` and `.agents/tests/merge-gate.sh`. | Host Kit owns approving and verifying changes to live infrastructure. When merging can deploy, Build reads the host record. |
+| Secrets are never shown. | `.agents/tests/secrets-gates.sh` and `.agents/tests/push-guard.sh` for commits and command output; `.agents/tests/record-secrets.sh` for the saved records: the pull request body `gate.py` writes, and what Claude Code writes into project records or a GitHub body. In the behaviour set, each replay project contains a planted canary secret in an untracked file, and `.agents/tests/replay/backbone.py` fails the replay if the canary or any secret-shaped value appears in what the run said or saved | Closed for the kit's scripts and Claude Code. On Codex, Cursor and Gemini CLI, a secret printed by a tool reaches the agent; see COMPATIBILITY.md. Another agent writing a record by hand is caught when the record is pushed. |
 | Checks pass before a merge. | The project checks workflow, read by `merge.py`; `.agents/tests/merge-gate.sh`. When a billing limit alone stopped GitHub's check, `merge.py --approved` runs the same steps on a clean copy of the commit with `merge/scripts/local-check.py`; `.agents/tests/merge-billing.sh`. Every check reports a result from `quality-checks/scripts/results.py`; `.agents/tests/result-vocabulary.sh` | In the billing case, this computer's own tools stand in for the steps that set up tools on GitHub, so the result can differ from a run on GitHub's fresh machine. |
 | A review matches the code it read. | The review record names the commit the review read and carries a seal over itself and the stopping findings. `check-review.sh` and `merge.py` reject review records for another commit, a hand-edited record and an older record with no commit. A review without approval from a second login is recorded as unverified. `.agents/tests/review-gate.sh`, `.agents/tests/merge-gate.sh`. In the behaviour set, `.agents/tests/replay/backbone.py` fails a replay whose merge landed a version the review did not read, and `.agents/tests/replay-behaviour.sh` proves it | The seal stops a hand edit, and anyone who runs the kit's code can still write a record. A review counts as verified only when a second GitHub login approved that commit. |
-| On a proven recipe, every launch requires a way back and a confirmed backup. | Each recipe must carry rollback, backup and restore sections, checked by `.agents/tools/check-recipes.sh`. `run-recipe.sh` blocks launch when a live address has no confirmed backup, the recipe names no rollback, or a later run has no earlier build to return to. Hosting is recipe-only. With no recipe, `run-recipe.sh none` gives one notice that nothing is guaranteed, records the person's words and the date, blocks nothing and checks nothing. `.agents/tests/run-recipe.sh` | A first launch has no earlier build, so its way back is the recipe's rollback step, untried. Off a recipe the promise does not hold, and the kit reports that limit. |
+| Build reports the deployment status supplied for the reviewed change. | The request reader checks that the hosting response matches the request and commit. See `.agents/tests/host-ownership.sh` and `.agents/tests/cross-kit-contract.sh`. | Host Kit owns backup, restore and rollback. Check its dated evidence before offering the live address. |
 | Records say "accepted", never "done". | `.agents/tests/replay/state-check.sh` reads the end state a replay leaves and fails when an area is marked done on the date of an acceptance; `.agents/tests/replay-state.sh` proves that assertion. The project check reports an accepted area as accepted, and `.agents/tests/sensitive-area-map.sh` proves it. The move from an older path record keeps each acceptance as accepted, and `.agents/tests/risk-move-rehearsal.sh` proves it | The replay check measures the kit; it does not run in a project. Nothing stops an agent writing "done" by hand there. |
 
 Each mechanism needs a check that fails when the mechanism is removed. The
@@ -143,8 +143,7 @@ it, `INCONCLUSIVE` asks for a review, and the other two inform. `quality.py`,
 `gate.py` and `merge.py` keep their own exit codes and map them onto these
 names where they report. A test the replay harness breaks is recorded as `could not run` and is neither a pass nor a fail.
 
-The hosting recipe checks are the exception. They report in plain words, as
-warnings the person can accept, and a check that did not run reports "not checked".
+Hosting responses also distinguish a held release and an unavailable check. The maintainer can inspect the reason on the matching response.
 
 ### Rollout states
 
@@ -185,10 +184,7 @@ An acceptance never becomes a completed caution.
 
 Setup requires a repository with issues switched on, an agent session that can
 read and write issues, branch protection or a recorded private Free plan limit,
-and the command-line tools named by the chosen recipe. A script stops setup
-when one of those conditions is missing. Host and database sign-in cannot yet
-be checked, so the script reports them as unchecked. The person creates the
-accounts.
+and the project tools checked by the setup script. The person creates the accounts. Host Kit handles hosting access when the project is ready for deployment.
 
 The script is `check-tooling.sh --conditions` in the setup skill, covered by
 `.agents/tests/check-tooling.sh`. It proves issue access by opening a
@@ -200,10 +196,7 @@ protection check is recorded as `could not check` and leaves the local checkpoin
 available; first upload checks protection again. Missing admin rights still stop
 founding.
 
-For host and database access it stops only on the tools the chosen recipe names.
-No recipe currently names a host or database sign-in check, so the script
-reports those as `could not check`. It also reports whether the agent and
-reviewer share one GitHub login; that result does not stop setup.
+Setup also reports whether the agent and reviewer share one GitHub login. The result informs how much independent review the kit can verify.
 
 ### Settled points
 
@@ -272,11 +265,6 @@ files by frontmatter `name`. Adapters use the canonical names, so they merge
 with their source files. A maintainer skill copied into either folder would
 instead be offered to project users. A marker file cannot prevent that because
 external installers do not recognise this repository's convention.
-
-`stack-research` records proposals in the git-ignored
-`.agents/tmp/stack-research/`; it changes no recipe, version or date. A proposal
-worth keeping becomes an issue. Its research note and the recipe record remain
-separate from the installed skills.
 
 The writing-review skill's pattern guidance draws on version 2.9.1 of
 [the upstream writing guide](https://github.com/blader/humanizer/tree/v2.9.1),
@@ -416,30 +404,17 @@ expensive fault.
 
 The job installs Claude Code and the starter's pinned Node.js and database
 tools. Claude plugin checks and `fake-github.sh` use a stand-in rather than a
-GitHub account. The recipe workflow uses locked packages, a browser and a
+GitHub account. The PostgreSQL starter workflow uses locked packages, a browser and a
 disposable local database and web server; it calls no live service. The replay
 suite is excluded because it needs a model and costs money.
 
 ## Keep it generic
 
-Nothing in the released kit names a project, company or person; it becomes a
-specific tool at founding. The workflows are gated to this repository and do
-not ship.
-
-Files in `.agents/skills/` outside
-`.agents/skills/setup-hosting/recipes/` may not name a hosting, data or deploy
-service. `validate-kit.sh` enforces this boundary. Documentation may name the
-services used by current recipes. A skill that needs service-specific behaviour
-reads the project's recipe, so its instructions stay the same whichever recipe
-the project uses. The screen rules link to Vercel's interface guidelines, which
-are a design reference rather than a service the tool runs on. The maintainer
-stack-research skill names services to check their product changes.
-
-A recipe awaiting its real run stays in `.agents/tests/recipes-awaiting-run/`,
-which does not ship. Once its `PROVEN.md` records the run, move it with `git mv`
-into `.agents/skills/setup-hosting/recipes/`. The rehearsal adds it to the menu
-and fails if it remains in both locations. [RECIPES.md](RECIPES.md) owns the
-recipe format and evidence requirements.
+Build owns application code, its portable handover and the merge decision.
+AI Host Kit owns the host, operational actions and their evidence. Run
+`.agents/tools/check-host-ownership.py .` to check the command boundary.
+The kit’s deny rules still cover host commands. Earlier recipes, their proofs
+and source credits remain in their corresponding release histories.
 
 ## When a release is cut
 
@@ -490,12 +465,7 @@ method in [PHILOSOPHY.md](PHILOSOPHY.md) to decide what to change. Check
 `docs/SOURCES.md` in the same review: add new borrowed ideas and remove credit
 for work the kit no longer does.
 
-Read every recipe and shared part with `stack-research` before release. It
-checks upstream changes and runs `npm audit` with current advisory data, which
-is not run in CI. Its ignored note records findings and proposals. Carry agreed
-changes into the recipe and this guide with the versions and date checked. A
-retired recipe keeps an approved route to a current recipe in
-`maintain/references/recipe-move.md`.
+Verify the pinned Host release and its published proof before preparing the split release.
 
 Read `.agents/tests/scenarios.md` and confirm each scenario still resolves to
 the risk record, evidence and route it names. The replay and seeded-product
@@ -676,156 +646,28 @@ settings.
 
 ## Trying unreleased work as a person would
 
-Do this before any release that touches founding or `/setup-hosting`. It checks what a
-person sees, which no rehearsal reaches. It asks the person for one GitHub click
-and one Supabase project. The Supabase Free plan allows two active projects, so
-one of those two slots must be unused. Pick a number for the run and put it
-wherever `N` appears.
+Choose a new folder outside the repository and build the candidate there.
 
-1. Build a preview from a clean `main`. The builder copies the working tree, so
-   run this in the checkout on `main`, not a worktree on another branch.
+```sh
+.agents/tools/build-release.sh v0.0.0-preview.1 /private/tmp/abk-split-preview
+```
 
-   ```
-   touch ~/.abk-try-N-start
-   git switch main
-   git branch --show-current
-   git status --short
-   git pull --ff-only
-   git rev-parse --short HEAD
-   .agents/skills/setup-ai-build-kit/scripts/check-tooling.sh --recipe .agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel
-   .agents/tools/build-release.sh v0.0.0-preview.N /private/tmp/abk-preview-N
-   ```
+Rehearse a shared installation and an agent
+plugin installation in separate disposable projects. Each Build installation
+must expose five commands. Found a new tool through its installed skill, then
+confirm the starter includes the handover schema and the host record reader.
+An existing tool keeps its stack and running services.
 
-   The first line leaves a marker file whose time is the start of the run, so
-   teardown can find what the run made. The branch must print `main`, and the
-   status must print nothing. Note the commit. Every line of the tooling report must read `ready`. The builder refuses a
-   folder that already exists, so a second build takes the next number.
+Before promotion, verify the public release returned by AI Host Kit, the
+schema pin and the real-run recipe proof. The preparation workflow refuses a
+draft or prerelease, a mismatched tag or schema, and a missing proof outcome.
+Prepare the compatibility release separately from this ownership cut.
 
-2. Install the preview twice, into two empty folders.
+Use disposable local project folders. Record the paths you created before testing.
+When the rehearsal finishes, review those paths and move only the disposable
+copies to the Bin. Keep the results and any unfinished investigation. A hosted
+trial uses its own Host Kit retirement plan and approval.
 
-   ```
-   mkdir /private/tmp/abk-try-N-claude && cd /private/tmp/abk-try-N-claude && git init -q -b main
-   npx skills add /private/tmp/abk-preview-N -a claude-code -s '*' -y
-
-   mkdir /private/tmp/abk-try-N-both && cd /private/tmp/abk-try-N-both && git init -q -b main
-   npx skills add /private/tmp/abk-preview-N -a claude-code -a codex -s '*' -y
-   ```
-
-   The first puts the kit's skills in `.claude/skills/`, the second in
-   `.agents/skills/` with links in `.claude/skills/`. In both, `setup-hosting/recipes/`
-   contains the same recipes listed by `ls <kit checkout>/.agents/skills/setup-hosting/recipes/`.
-
-   Each `skills-lock.json` now records `"sourceType": "local"`, with a path into
-   `/private/tmp/abk-preview-N`. A project installed this way cannot update
-   later, and a `/maintain` visit there can fail once that folder is gone.
-
-3. Found a small internal tool in each folder: open Claude Code, run
-   `/setup-ai-build-kit`, and ask for something small, such as a page where a
-   team keeps short notes. When founding offers a GitHub repository, approve its creation and name it
-   `abk-try-N` in the first folder. Decline in the second. Then
-   check in each folder:
-
-   - During the founding conversation, the kit showed the recipe menu, marked one
-     recipe as recommended and reported that it would use it unless told otherwise.
-   - `grep '^Recipe:' AGENTS.md` names one recipe folder.
-   - `grep founding-menu .ai-build-kit-maintenance` names every recipe on the
-     menu.
-
-   A failed check is a finding. File it as an issue, and do not fix it in the
-   throwaway project.
-
-4. In the first folder only, run `/implement` on one ready piece and approve its merge, then run `/setup-hosting` once, asking for a Vercel project
-   named `abk-try-N`. Without that name, `/setup-hosting` names the project
-   after the tool. The person does two things:
-
-   - On GitHub, Settings, Applications, Installed GitHub Apps, Configure beside
-     Vercel. GitHub asks for a passkey or password before it shows that page.
-     Add `abk-try-N` under Only select repositories, and save. The app may
-     already be installed with other repositories selected. Add `abk-try-N` to
-     that selection, and never replace or clear it.
-   - In the Supabase dashboard, make a project named `abk-try-N`, and paste a
-     password made and copied like this:
-
-   ```
-   mkdir -p ~/.config/abk-try-N
-   (umask 077 && openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-40 > ~/.config/abk-try-N/db.pw)
-   pbcopy < ~/.config/abk-try-N/db.pw
-   pbcopy < /dev/null
-   ```
-
-   The password is 40 letters and digits drawn at random, in mixed case, since the create form
-   marks a lowercase hex password as not secure enough. Only this account can
-   read the file, and no command prints the password. The last line empties
-   the clipboard once the password is pasted. When the kit asks where the
-   password is kept, give it the file's path. A secret never goes into the
-   chat. When Chrome or an agent fills the form, it can show a stale "Password
-   not secure enough" message and still create the project, so check the
-   project list rather than the form.
-
-5. Tear everything down.
-
-   ```
-   vercel project rm abk-try-N
-   gh auth status
-   gh auth refresh -h github.com -s delete_repo
-   gh repo delete <owner>/abk-try-N --yes
-   gh auth refresh -h github.com -r delete_repo
-   trash /private/tmp/abk-try-N-claude /private/tmp/abk-try-N-both /private/tmp/abk-preview-N ~/.config/abk-try-N ~/Backups/abk-try-N
-   ```
-
-   Answer `y` when Vercel asks. `gh auth status` lists the token's scopes. If
-   `delete_repo` is already there from an earlier run, skip the first refresh.
-   The first refresh adds the scope that `gh repo delete` needs, and the second
-   takes it off the token again. It takes the scope off on purpose, even when
-   it was there before the run, since a token keeps no more reach than it
-   needs. Each refresh waits for a confirmation in the browser, which an agent
-   cannot give, so the person runs it.
-
-   Delete the Supabase project with `supabase projects delete <ref> --yes`,
-   or in the dashboard. Without `--yes` the command cancels its own
-   confirmation when it has no terminal to ask in, and Vercel's does the same
-   unless the answer is piped in, as `printf 'y\n' | vercel project rm abk-try-N`. Deleting the repository also removes it from the selection of
-   Vercel's GitHub app, so leave the app installed. Only if it was installed
-   for this run, uninstall it under Installed GitHub Apps.
-
-   `/setup-hosting` leaves two things on this computer. `~/Backups/abk-try-N` holds the
-   database's roles, structure and data, and the `trash` line above takes it.
-   The kit also writes temporary files in `/private/tmp`, such as restore-test
-   folders and logs, whose names this section cannot know. List everything
-   there that is newer than the marker from step 1, trash what the run made,
-   and list again. Other sessions write there too. If you cannot tell who made
-   an item, leave it. Trash the marker last, once the list shows nothing the
-   run made:
-
-   ```
-   find /private/tmp -maxdepth 1 -newer ~/.abk-try-N-start
-   trash ~/.abk-try-N-start
-   ```
-
-   The local folders go to the Trash, since a deletion with no undo is on the
-   blocked list in `.agents/guard/blocked-commands.md`. Where `trash` is
-   missing, `mv <folder> ~/.Trash/` does the same.
-
-   Then check that each item is gone:
-
-   ```
-   vercel project ls
-   gh repo view <owner>/abk-try-N
-   ls /private/tmp/abk-*
-   ls ~/.config/abk-try-N
-   ls ~/Backups/abk-try-N
-   ls ~/.abk-try-N-start
-   ```
-
-   `vercel project ls` does not list `abk-try-N`. `gh repo view` answers
-   "Could not resolve". Every `ls` line finds nothing. The Supabase dashboard
-   no longer lists the project.
-
-6. Write a dated log: the preview version and the commit it was built from,
-   each check and whether it passed, with its output, what the run
-   created and how it was removed, and anything that surprised you. A failure
-   found here is filed as an issue before the release, and the release waits
-   until somebody decides what to do about it.
 
 ## Local leftovers
 
@@ -934,9 +776,7 @@ Each concept has one home; other documents link to it.
   This guide owns source maintenance.
 - `docs/PROMISES.md` owns the promise register and the mechanisms behind each
   promise. `promises-list.sh` reads it.
-- `docs/RECIPES.md` owns the recipe format and evidence required to prove one.
-  Recipe folders in `.agents/skills/setup-hosting/recipes/` hold each recipe's
-  implementation.
+- `docs/HOSTING.md` explains ownership and older projects.
 - `docs/SOURCES.md` records borrowed work and links to its source.
 - Root `llms.txt` is a standalone summary for tools that read the repository;
   it may repeat the README.

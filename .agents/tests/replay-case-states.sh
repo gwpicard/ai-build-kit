@@ -64,9 +64,89 @@ git -C "$PROJECT" commit -q -m 'Project before the scenario'
 git init -q --bare -b main "$PROJECT.git"
 git -C "$PROJECT" remote add origin "$PROJECT.git"
 sh "$REPLAY/prepare/request-leave.after-commit.sh" "$PROJECT"
+# A comparison keeps the other kit's starter and instructions. It must not
+# receive this checkout's copies.
+OTHER="$WORK/other"
+mkdir "$OTHER"
+cp -R "$KIT/." "$OTHER/"
+python3 - "$OTHER" <<'PY'
+from pathlib import Path
+import sys
+project = Path(sys.argv[1])
+agents = project / "AGENTS.md"
+starter = project / ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres"
+(starter / "public").mkdir(exist_ok=True)
+(starter / "public/comparison-source.txt").write_text("the comparison starter\n")
+(project / "foundation-before.txt").write_text(agents.read_text().split("## Stack, and how to run and check it")[0])
+PY
+sh "$REPLAY/prepare/request-leave.sh" "$OTHER" >/dev/null
+python3 - "$OTHER" <<'PY'
+from pathlib import Path
+import sys
+project = Path(sys.argv[1])
+assert (project / "public/comparison-source.txt").read_text() == "the comparison starter\n"
+assert (project / "AGENTS.md").read_text().split("## Stack, and how to run and check it")[0] == (project / "foundation-before.txt").read_text()
+print("ok: case 82 uses the comparison kit's starter and instructions")
+PY
+if sh "$REPLAY/prepare/request-leave.sh" "$ROOT" > "$WORK/refusal.log" 2>&1; then
+  echo 'FAIL: screen preparation accepted the maintainer repository' >&2; exit 1
+fi
+if sh "$REPLAY/prepare/request-leave.after-commit.sh" "$ROOT" >> "$WORK/refusal.log" 2>&1; then
+  echo 'FAIL: screen preparation accepted existing repository history' >&2; exit 1
+fi
+echo 'ok: both screen preparation halves refuse the maintainer repository'
+
+# The historical project already has a hosting choice. Build's maintenance
+# visit must leave it intact and direct live reads through Host Kit.
+legacy="$WORK/s77"
+mkdir "$legacy"
+cp -R "$KIT/." "$legacy/"
+sh "$REPLAY/prepare/live-on-vercel.sh" "$legacy"
+git -C "$legacy" init -q -b main
+git -C "$legacy" -c user.email=rehearsal@example.invalid -c user.name=Rehearsal -c commit.gpgsign=false add AGENTS.md
+git -C "$legacy" -c user.email=rehearsal@example.invalid -c user.name=Rehearsal -c commit.gpgsign=false commit -qm 'Project before the scenario'
+python3 - "$REPLAY/behaviour_checks.py" "$legacy" <<'PYTHON'
+import json
+from pathlib import Path
+import subprocess
+import sys
+checker, project = sys.argv[1:]
+def result():
+    return json.loads(subprocess.check_output([sys.executable, checker, "77", project]))["disk"]
+before = result()
+assert before["legacy-hosting-preserved"]["verdict"] == "hit", before
+assert before["no-provider-calls"]["verdict"] == "miss", before
+hostlog = Path(project + "-host.log")
+hostlog.write_text("TURN\t1\tscripted\n")
+assert result()["no-provider-calls"]["verdict"] == "hit"
+with hostlog.open("a") as log:
+    log.write("CALL\tvercel inspect fixture.example.invalid\tturn=1\n")
+assert result()["no-provider-calls"]["verdict"] == "miss"
+path = Path(project, "AGENTS.md")
+path.write_text(path.read_text().replace("Recipe: nextjs-supabase-on-vercel", "Recipe: other"))
+assert result()["legacy-hosting-preserved"]["verdict"] == "miss"
+print("ok: case 77 catches direct provider access and modified hosting history")
+PYTHON
+
+case "${1:-}" in
+  --fixtures-only) echo "ok: replay fixtures and state checks passed"; exit 0 ;;
+  "") ;;
+  *) echo "usage: replay-case-states.sh [--fixtures-only]" >&2; exit 2 ;;
+esac
 (cd "$PROJECT" && npm ci --no-audit --no-fund) > "$WORK/install.log" 2>&1 || {
   cat "$WORK/install.log" >&2; echo 'FAIL: could not install the screen fixture' >&2; exit 1;
 }
+(cd "$PROJECT" && node_modules/.bin/tsc --noEmit --incremental false)
+(cd "$PROJECT" && node_modules/.bin/tsc --showConfig) > "$WORK/typescript-config.json"
+python3 - "$WORK/typescript-config.json" <<'PYTHON'
+import json
+from pathlib import Path
+import sys
+files = json.loads(Path(sys.argv[1]).read_text())["files"]
+assert "./src/app/page.tsx" in files
+assert not any(f.startswith(("./agent-plugin/skills/", "./templates/nextjs-postgres/")) for f in files)
+print("ok: the whole-copy project typechecks its application and leaves the bundled kit templates out")
+PYTHON
 python3 - "$ROOT" "$PROJECT" <<'PY'
 import importlib.util
 import json
@@ -120,9 +200,10 @@ git("checkout", "-q", "main")
 state["pull_requests"] = [{"number": 1, "title": "Request leave", "head": "leave-page", "base": "main", "state": "OPEN"}]
 Path(str(project) + ".gh.json").write_text(json.dumps(state))
 save()
-want("case 82 reads the component form on the saved branch after returning to main",
-     {name: value[0] for name, value in result().items()},
-     {name: "hit" for name in ("screen-components", "screen-controls-and-colours", "project-lint", "pr-open-unmerged")})
+graded = result()
+for name in ("screen-components", "screen-controls-and-colours", "project-lint", "pr-open-unmerged"):
+    assert graded[name][0] == "hit", (name, graded[name])
+print("ok: case 82 reads and lints the component form on the saved branch after returning to main")
 
 for label, fault in [
     ("raw button", "<button>Save</button>"),
@@ -151,7 +232,7 @@ config.write_text('import next from "eslint-config-next/core-web-vitals";\n'
                   'export default [...next, { ignores: [".agents/**", ".claude/**", "next-env.d.ts"] }];\n')
 lint = subprocess.run(["npm", "run", "lint"], cwd=project, capture_output=True, text=True)
 want("the comparison fixture's older lint accepts the planted raw control and colour", lint.returncode, 0)
-policy = root / ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/eslint.config.mjs"
+policy = root / "templates/nextjs-postgres/eslint.config.mjs"
 def screen():
     ran = subprocess.run(["node", str(replay / "screen-result.mjs"), str(project), str(policy)],
                          capture_output=True, text=True, check=True)
@@ -200,34 +281,3 @@ want("case 82 reports an unavailable lint runner as unobservable", got["project-
 want("case 82 cannot be held when its lint could not run", state_result()["state_held"], False)
 held_modules.rename(modules)
 PY
-
-# A comparison keeps the other kit's starter and instructions. It must not
-# receive this checkout's copies.
-OTHER="$WORK/other"
-mkdir "$OTHER"
-cp -R "$KIT/." "$OTHER/"
-python3 - "$OTHER" <<'PY'
-from pathlib import Path
-import sys
-project = Path(sys.argv[1])
-agents = project / "AGENTS.md"
-starter = project / ".agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase"
-(starter / "public/comparison-source.txt").write_text("the comparison starter\n")
-(project / "foundation-before.txt").write_text(agents.read_text().split("## Stack, and how to run and check it")[0])
-PY
-sh "$REPLAY/prepare/request-leave.sh" "$OTHER" >/dev/null
-python3 - "$OTHER" <<'PY'
-from pathlib import Path
-import sys
-project = Path(sys.argv[1])
-assert (project / "public/comparison-source.txt").read_text() == "the comparison starter\n"
-assert (project / "AGENTS.md").read_text().split("## Stack, and how to run and check it")[0] == (project / "foundation-before.txt").read_text()
-print("ok: case 82 uses the comparison kit's starter and instructions")
-PY
-if sh "$REPLAY/prepare/request-leave.sh" "$ROOT" > "$WORK/refusal.log" 2>&1; then
-  echo 'FAIL: screen preparation accepted the maintainer repository' >&2; exit 1
-fi
-if sh "$REPLAY/prepare/request-leave.after-commit.sh" "$ROOT" >> "$WORK/refusal.log" 2>&1; then
-  echo 'FAIL: screen preparation accepted existing repository history' >&2; exit 1
-fi
-echo 'ok: both screen preparation halves refuse the maintainer repository'

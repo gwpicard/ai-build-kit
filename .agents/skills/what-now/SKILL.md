@@ -31,8 +31,7 @@ them than are ready, recommend planning.
 
 Name pieces, never issue numbers: at most three, or give the total and
 nearest. State dependencies in sentences. `/implement` shows ready pieces.
-Before launch, suggest `/implement`, `/shape` or `/setup-hosting`; once live,
-`/shape` or `/maintain`.
+Hosting setup belongs to AI Host Kit.
 
 If the update check exits 1, `/maintain` finishes the update. If the mark
 check fails, `/maintain` checks the masterplan. Close with a short recap of where the tool has got to,

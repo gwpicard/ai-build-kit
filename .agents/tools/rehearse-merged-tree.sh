@@ -90,19 +90,10 @@ if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
 fi
 
 # Compare in the source repository: the clean copy has no upstream history.
-recipe_root=.agents/skills/setup-hosting/recipes
-recipe_workflow="$recipe_root/parts/starters/nextjs-supabase/.github/workflows/check.yml"
-FULL_RECIPE=1
 FULL_STARTER=1
 if git -C "$ROOT" rev-parse --verify origin/main >/dev/null 2>&1; then
   if git -C "$ROOT" diff --quiet origin/main -- templates/nextjs-postgres/; then
     FULL_STARTER=0
-  fi
-  if git -C "$ROOT" diff --quiet origin/main -- "$recipe_root/parts/starters/nextjs-supabase" \
-      "$recipe_root/parts/nextjs-supabase-stack.md" "$recipe_root/nextjs-supabase-on-vercel" \
-      .agents/tests/recipe-ci-rehearsal.sh .agents/tests/lib/recipe-workflow.rb \
-      .agents/tools/local-recipe-cli.py .agents/tools/rehearse-merged-tree.sh; then
-    FULL_RECIPE=0
   fi
 else
   echo "note: origin/main is unavailable; the full Postgres starter job is required."
@@ -227,55 +218,6 @@ if [ "$FULL_STARTER" -eq 1 ]; then
   fi
 else
   echo "Skipped the full Postgres starter job: templates/nextjs-postgres/ matches origin/main."
-fi
-
-# Run the legacy recipe's own workflow when its source or rehearsal changes.
-if [ "$FULL_RECIPE" -eq 1 ]; then
-  name="supabase-starter/recipe-check"
-  printf '\n########## %s ##########\n' "$name"
-  if ! docker info >/dev/null 2>&1; then
-    echo "  could not run: $name: Docker is unavailable or is not running"
-    failed="$failed $name"
-  elif (
-    set -e
-    cd "$TREE"
-    recipe_bin=$(mktemp -d) || exit 2
-    trap 'rm -R "$recipe_bin"' EXIT
-    pins=$(ruby -ryaml -e '
-      steps = YAML.load_file(ARGV[0]).fetch("jobs").fetch("recipe-check").fetch("steps")
-      ["actions/setup-node@", "supabase/setup-cli@"].zip(["node-version", "version"]).each do |prefix, field|
-        matches = steps.select { |s| s.fetch("uses", "").start_with?(prefix) }
-        abort "could not run: expected one pinned #{prefix} step" unless matches.size == 1
-        value = matches.first.fetch("with").fetch(field).to_s
-        abort "could not run: invalid #{prefix} version" unless value.match?(/\A[0-9]+\.[0-9]+\.[0-9]+\z/)
-        puts value
-      end' "$recipe_workflow") || exit 2
-    recipe_node=$(printf '%s\n' "$pins" | head -1)
-    recipe_cli=$(printf '%s\n' "$pins" | tail -1)
-    recipe_path=$(node_path "$recipe_node") || exit 2
-    python3 .agents/tools/local-recipe-cli.py "$recipe_cli" "$recipe_bin" || exit 2
-    # The disposable CLI must not read the maintainer's login or write to
-    # their Supabase configuration. Docker still uses the scoped test socket.
-    mv "$recipe_bin/supabase" "$recipe_bin/supabase-cli" || exit 2
-    mkdir "$recipe_bin/home" || exit 2
-    cat > "$recipe_bin/supabase" <<'CLI'
-#!/bin/sh
-set -eu
-here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-unset SUPABASE_ACCESS_TOKEN
-export HOME="$here/home" DO_NOT_TRACK=1
-exec "$here/supabase-cli" "$@"
-CLI
-    chmod 700 "$recipe_bin/supabase" || exit 2
-    ABK_RECIPE_PINNED_TOOLS=1 PATH="$recipe_bin:$recipe_path" sh .agents/tests/recipe-ci-rehearsal.sh --local-merged-tree
-  ); then
-    printf '  passed: %s\n' "$name"
-  else
-    printf '  FAILED: %s\n' "$name"
-    failed="$failed $name"
-  fi
-else
-  echo "Skipped the full Supabase starter job: recipe and rehearsal inputs match origin/main."
 fi
 
 # The site job builds the site and checks the built pages. Without a build,

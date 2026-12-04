@@ -54,9 +54,6 @@ for required in \
   .agents/skills/setup-ai-build-kit/scripts/place-plan-helper.sh \
   .agents/skills/setup-ai-build-kit/templates/maintenance-record \
   .agents/skills/screen-check/SKILL.md \
-  .agents/skills/setup-hosting/scripts/run-recipe.sh \
-  .agents/skills/setup-hosting/recipes/parts/scripts/check-lib.sh \
-  .agents/skills/setup-hosting/templates/recipe.md \
   .agents/skills/maintain/VERSION \
   .claude-plugin/plugin.json \
   .claude-plugin/marketplace.json \
@@ -135,7 +132,7 @@ done
 grep -qF '"version": "0.1.0"' "$FIRST/.claude-plugin/plugin.json" || \
   fail "Claude plugin version does not match the release"
 grep -qF '"./.claude/commands/setup-ai-build-kit.md"' "$FIRST/.claude-plugin/plugin.json" || \
-  fail "Claude plugin does not load the six manual commands"
+  fail "Claude plugin does not load the five manual commands"
 grep -qF '"./.claude/skills/second-opinion"' "$FIRST/.claude-plugin/plugin.json" || \
   fail "Claude plugin does not load the internal disciplines"
 if grep -qF 'disable-model-invocation' "$FIRST/.claude/commands/setup-ai-build-kit.md"; then

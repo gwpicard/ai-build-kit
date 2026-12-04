@@ -44,7 +44,7 @@ large or ambiguous corrections. Step 6 may also change the project check.
    the risk record has no `Accepted:` line for it, say so, and never
    write one after the fact.
 6. Align AGENTS.md's install and test commands with
-   `jobs.recipe-check` for recipe projects, `jobs.project-check` otherwise.
+   `jobs.build-check` for the portable starter, `jobs.project-check` otherwise.
    `quality-checks/references/check-floor.md` names the workflow.
    Run the installed
    `setup-ai-build-kit/scripts/place-trim-check.py`. Exit 0: say nothing.
