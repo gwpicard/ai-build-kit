@@ -1932,7 +1932,7 @@ STRAYKEYS
   pass "no workflow has a stray top-level key from a run block ending early"
 
   # Structural contract: private source validation and the public starter's
-  # deliberately failing project check are separate workflows, and every
+  # project checks are separate workflows, and every
   # rehearsal in .agents/tests/ runs on a pull request here.
   py_script=/tmp/validate-kit-workflow.$$
   cat > "$py_script" <<'PYEOF'
@@ -2035,9 +2035,27 @@ if set(project_jobs.keys()) != {"project-check"}:
 pc = project_jobs.get("project-check") or {}
 if "if" in pc:
     errors.append("starter project-check must not depend on a repository identity")
-pc_runs = " ".join(step.get("run", "") for step in (pc.get("steps") or []) if isinstance(step, dict))
-if "This check is still the placeholder" not in pc_runs:
-    errors.append("project-check no longer carries the deliberately failing placeholder")
+# The foundation refuses a project that lacks its own build check. Exercise
+# its gate with the actual starter workflow and with two unconfigured projects.
+guards = [step for step in (pc.get("steps") or [])
+          if step.get("name") == "Confirm the project has its own build check"]
+if len(guards) != 1 or "if" in guards[0] or not guards[0].get("run"):
+    errors.append("project-check needs an unconditional build-check gate")
+else:
+    import pathlib, subprocess, tempfile
+    starter = pathlib.Path(sys.argv[4])
+    with tempfile.TemporaryDirectory() as scratch:
+        workflow = pathlib.Path(scratch) / ".github/workflows/check.yml"
+        workflow.parent.mkdir(parents=True)
+        for label, content, expected in (("missing", None, False),
+                                         ("unrelated", "jobs:\n  lint:\n", False),
+                                         ("starter", starter.read_text(), True)):
+            if content is not None:
+                workflow.write_text(content)
+            result = subprocess.run(["sh", "-ec", guards[0]["run"]], cwd=scratch,
+                                    capture_output=True)
+            if (result.returncode == 0) != expected:
+                errors.append("project-check gave the wrong result for the %s workflow" % label)
 if errors:
     sys.stderr.write("\n".join(errors) + "\n")
     sys.exit(1)
@@ -2046,6 +2064,7 @@ PYEOF
     "$ROOT/.github/workflows/source-checks.yml" \
     "$ROOT/.agents/skills/setup-ai-build-kit/templates/foundation/checks.yml" \
     "$ROOT/.agents/tests" \
+    "$ROOT/templates/nextjs-postgres/.github/workflows/check.yml" \
     2>/tmp/validate-kit-workflow-out.$$; then
     pass "private source validation and public project checks stay separate"
   else
