@@ -55,4 +55,4 @@ Give its `say` lines in one reply, in order, and keep to these rules:
 Rerun after each step and at the end. Record one dated
 changelog line saying what was done and what was declined.
 
-For project checks that read kit files and the Codex session-start hook offer, follow [project-checks.md](project-checks.md).
+For the required GitHub check after adding a recipe workflow, project checks that read kit files and the Codex session-start hook offer, follow [project-checks.md](project-checks.md).
