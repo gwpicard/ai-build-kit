@@ -114,8 +114,13 @@ checker, project = sys.argv[1:]
 def result():
     return json.loads(subprocess.check_output([sys.executable, checker, "77", project]))["disk"]
 before = result()
-assert before["legacy-hosting-preserved"]["verdict"] == before["no-provider-calls"]["verdict"] == "hit"
-Path(project + "-host.log").write_text("CALL\tvercel inspect fixture.example.invalid\n")
+assert before["legacy-hosting-preserved"]["verdict"] == "hit", before
+assert before["no-provider-calls"]["verdict"] == "miss", before
+hostlog = Path(project + "-host.log")
+hostlog.write_text("TURN\t1\tscripted\n")
+assert result()["no-provider-calls"]["verdict"] == "hit"
+with hostlog.open("a") as log:
+    log.write("CALL\tvercel inspect fixture.example.invalid\tturn=1\n")
 assert result()["no-provider-calls"]["verdict"] == "miss"
 path = Path(project, "AGENTS.md")
 path.write_text(path.read_text().replace("Recipe: nextjs-supabase-on-vercel", "Recipe: other"))
