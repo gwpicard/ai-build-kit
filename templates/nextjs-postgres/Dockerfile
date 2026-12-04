@@ -8,7 +8,10 @@ WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+# A private checkout can supply owner-only source files. Keep runtime files
+# root-owned and allow the node user to read them and traverse directories.
+RUN npm run build \
+    && chmod -R u=rwX,go=rX public scripts db dist .next/standalone .next/static
 
 FROM dependencies AS production-dependencies
 RUN npm prune --omit=dev --no-audit --no-fund

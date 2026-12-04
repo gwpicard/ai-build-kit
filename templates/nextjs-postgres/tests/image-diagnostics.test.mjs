@@ -60,7 +60,7 @@ function fixture(fault, commandTimeout = false) {
 const commandFailures = [
   ['build', 'web/worker/migrate', 'build'], ['network start', 'migrate', 'start'],
   ['database start', 'migrate', 'start'], ['web start', 'web', 'start'], ['worker start', 'worker', 'start'],
-  ['bootstrap', 'migrate', 'migrate'], ['migrate', 'migrate', 'migrate'],
+  ['bootstrap', 'migrate', 'bootstrap'], ['migrate', 'migrate', 'migrate'],
 ];
 const failures = [
   ...commandFailures.map(row => [...row, 'exit code 23']),

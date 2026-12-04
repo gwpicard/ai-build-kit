@@ -72,7 +72,7 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
     await until(() => { docker(['exec', db, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'tool_test']); return true; });
     const port = docker(['port', db, '5432/tcp']).split(':').at(-1);
     const url = (role, host) => `postgresql://${role}:${password}@${host}/tool_test`;
-    at('migrate', 'migrate');
+    at('migrate', 'bootstrap');
     run(process.execPath, ['scripts/bootstrap.mjs'], { NODE_ENV: 'test',
       ADMIN_DATABASE_URL: url('postgres', `127.0.0.1:${port}`),
       AUTH_DATABASE_URL: url('tool_auth', `127.0.0.1:${port}`),
