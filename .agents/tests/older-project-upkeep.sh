@@ -482,5 +482,58 @@ report "the required check adds only gate steps and keeps the project's own work
      && grep -q 'Project-specific check' "$P/.github/workflows/checks.yml" \
      && grep -q 'run: echo keep' "$P/.github/workflows/checks.yml" && echo yes || echo no)"
 
+# An established project keeps its own tests when it adds the recipe workflow.
+P="$work/early-recipe"
+recipe="$ROOT/.agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel"
+starter="$recipe/../parts/starters/nextjs-supabase"
+mkdir -p "$P/types" "$P/supabase" "$P/scripts"
+cp "$TEMPLATES/masterplan.md" "$P/masterplan.md"
+printf 'Recipe: %s\n' "$(basename "$recipe")" > "$P/AGENTS.md"
+cp "$starter/package.json" "$starter/package-lock.json" "$P"
+cp "$starter/types/database.ts" "$P/types"
+cp "$starter/supabase/config.toml" "$P/supabase"
+python3 "$CHECK" --apply required-check "$P" > "$work/held"
+report "the foundation workflow waits for the missing recipe workflow" \
+  "$(test ! -e "$P/.github/workflows/checks.yml" && grep -q 'add the recipe workflow' "$work/held" && echo yes || echo no)"
+python3 "$CHECK" "$P" > "$work/offered" || test "$?" -eq 1
+report "the normal visit explains how the new checks can affect pull requests" \
+  "$(grep -q '^say[[:space:]]recipe-check.*pull request can turn red' "$work/offered" && echo yes || echo no)"
+python3 "$CHECK" --decline recipe-check "$P"
+python3 "$CHECK" "$P" > "$work/declined" || test "$?" -eq 1
+report "declining keeps the workflow absent and suppresses repeat offers" \
+  "$(test ! -e "$P/.github/workflows/check.yml" && test ! -e "$P/scripts/rls.sh" && \
+     grep -q '^declined[[:space:]]recipe-check' "$work/declined" && echo yes || echo no)"
+printf 'custom row checks\n' > "$P/scripts/rls.sh"
+if python3 "$CHECK" --apply recipe-check "$P" > "$work/conflict" 2>&1; then exit 1; fi
+report "a customised helper holds the whole update before it adds other files" \
+  "$(test ! -e "$P/.github/workflows/check.yml" && test ! -e "$P/scripts/check-lib.sh" && \
+     grep -qx 'custom row checks' "$P/scripts/rls.sh" && echo yes || echo no)"
+mv "$P/scripts/rls.sh" "$work/custom-check"
+mv "$P/package.json" "$P/package.original"
+printf '{"scripts":{"build":"next build"}}\n' > "$P/package.json"
+if python3 "$CHECK" --apply recipe-check "$P" > "$work/no-script" 2>&1; then exit 1; fi
+report "an older package missing a required test script is told what to add" \
+  "$(grep -q 'needs this package script' "$work/no-script" && test ! -e "$P/.github/workflows/check.yml" && echo yes || echo no)"
+mv "$P/package.original" "$P/package.json"
+mkdir -p "$P/.github/workflows"
+cp "$work/gates-before-checks" "$P/.github/workflows/checks.yml"
+python3 "$CHECK" --apply recipe-check "$P"
+report "acceptance installs the actual starter workflow and every local dependency while preserving custom tests" \
+  "$(cmp -s "$P/.github/workflows/checks.yml" "$work/gates-before-checks" && \
+     cmp -s "$P/.github/workflows/check.yml" "$starter/.github/workflows/check.yml" && \
+     test -f "$P/scripts/rls.sh" && test -f "$P/scripts/check-lib.sh" && test -f "$P/scripts/database-check.sh" && \
+     test -f "$P/scripts/docker-resources.py" && test -f "$P/scripts/docker_proxy.py" && echo yes || echo no)"
+python3 "$CHECK" "$P" > "$work/after" || test "$?" -eq 1
+report "a return visit leaves the installed recipe workflow in place" \
+  "$(grep -q '^gate[[:space:]]recipe-check' "$work/after" && echo no || echo yes)"
+
+mv "$P/.github/workflows/checks.yml" "$work/saved-custom-workflow"
+printf '%s\n' '- **Recipe:** `nextjs-supabase-on-vercel.md`' > "$P/AGENTS.md"
+python3 "$CHECK" --apply required-check "$P"
+sed -n '/if grep .*AGENTS.md; then/,/^          fi$/p' "$P/.github/workflows/checks.yml" > "$work/detect.sh"
+(cd "$P" && GITHUB_OUTPUT="$work/selected" sh "$work/detect.sh")
+report "a project with the older recipe notation runs its installed workflow in CI" \
+  "$(grep -qx 'selected=true' "$work/selected" && echo yes || echo no)"
+
 echo
 echo "older-project-upkeep.sh: all $passed checks passed"
