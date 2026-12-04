@@ -1,6 +1,23 @@
 # Dependency audit
 
-On 18 November 2026, `npm audit --package-lock-only --json` with an isolated
+## 4 December 2026
+
+The production audit of the Postgres starter reported zero affected packages
+after `fast-xml-parser` moved from 5.12.0 to 5.12.1. The Azure storage SDK uses
+this parser through `@azure/core-xml`. `npm ci` installed the new lock. All 44
+file tests passed against the local S3 and Azure Blob services.
+[Parser advisory](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc)
+
+The development tools now use `cross-spawn` 7.1.2. The full audit reported ten
+moderate entries, all through `minimatch` in the linting and component tools.
+It reported zero high or critical entries. The direct dependency versions in
+`package.json` stayed the same.
+[Windows batch advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+and [Windows argument advisory](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)
+
+## 18 November 2026
+
+`npm audit --package-lock-only --json` with an isolated
 npm cache reported 23 affected package entries: seven moderate and 16 high,
 with none low or critical. The original manifest and lockfile reported 25:
 nine moderate and 16 high with the same cache. npm counts affected dependants
@@ -12,7 +29,7 @@ and 18 high). That run also listed `@vitest/mocker` and `better-auth` through
 their Vite and Vitest dependency paths. Both are recorded below rather than
 omitted from the assessment.
 
-## Patched packages and runtime reach
+### Patched packages and runtime reach
 
 The lockfile refresh updates `hono` from 4.13.13 to 4.13.19 and
 `@hono/node-server` from 2.1.5 to 2.1.9, within their existing major versions
@@ -33,7 +50,7 @@ as `devOptional` in the lockfile. A production-only audit can therefore still
 report Picomatch through that path. This record does not claim that every
 flagged package is absent from a production installation or image.
 
-## Remaining advisories
+### Remaining advisories
 
 | Advisory | Severity | Reason it remains |
 | --- | --- | --- |
@@ -79,7 +96,7 @@ Additional entries reported with the pre-existing local cache:
 | `@vitest/mocker` | High | `vite` | P |
 | `better-auth` | High | Optional peer `vitest` | P |
 
-## Supabase starter
+### Supabase starter
 
 The shared Supabase starter uses the same patched Hono versions and the same
 `shadcn` development dependency. Its application also imports only the
