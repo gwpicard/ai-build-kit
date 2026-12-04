@@ -128,6 +128,7 @@ def billing_fallback(rows, head, base, number):
         return rows, False
     if not all(billing_blocked(row) for row in held):
         return rows, False
+    approved_yes("merge pull request " + number, check_only=True)
     print("merge: GitHub did not start project-check because of a billing limit; "
           "running the same steps on this computer, on a clean copy of " + head[:12])
     script = Path(__file__).with_name("local-check.py")
@@ -369,11 +370,12 @@ def auto_holds(data, main, head):
     newest_main(head)
 
 
-def approved_yes(change):
-    """The one gate before an online change: the person's recorded approval for it."""
+def approved_yes(change, check_only=False):
+    """Check approval before local workflow commands and spend it at merge time."""
     gate = Path(__file__).resolve().parents[2] / "records" / "scripts" / "approval.py"
     try:
-        done = subprocess.run([sys.executable, str(gate), "use", change, "--step"], text=True,
+        args = ["check", change] if check_only else ["use", change, "--step"]
+        done = subprocess.run([sys.executable, str(gate), *args], text=True,
                               capture_output=True)
     except OSError:
         stop("merge: the approval gate could not run", 2)
