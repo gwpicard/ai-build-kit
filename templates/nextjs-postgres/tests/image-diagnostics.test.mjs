@@ -25,6 +25,7 @@ function fixture(fault, commandTimeout = false) {
       || fault === 'network start' && args[0] === 'network' && args[1] === 'create'
       || fault === 'database start' && args[0] === 'run' && args.includes('postgres:17.6-alpine')
       || fault === `${role} start` && args[0] === 'run'
+      || fault === 'file permissions' && args[0] === 'exec' && args.includes('--input-type=module')
       || fault === 'bootstrap' && command === process.execPath
       || fault === 'migrate' && role === 'migrate') {
       return { status: commandTimeout ? null : 23, stdout: output, stderr: output,
@@ -60,7 +61,7 @@ function fixture(fault, commandTimeout = false) {
 const commandFailures = [
   ['build', 'web/worker/migrate', 'build'], ['network start', 'migrate', 'start'],
   ['database start', 'migrate', 'start'], ['web start', 'web', 'start'], ['worker start', 'worker', 'start'],
-  ['bootstrap', 'migrate', 'bootstrap'], ['migrate', 'migrate', 'migrate'],
+  ['bootstrap', 'migrate', 'bootstrap'], ['migrate', 'migrate', 'migrate'], ['file permissions', 'web', 'permissions'],
 ];
 const failures = [
   ...commandFailures.map(row => [...row, 'exit code 23']),
@@ -109,6 +110,7 @@ test('keeps every image assertion and labels resources for the wrapper', async (
   await checkImage(f.options);
   expect(f.reports).toEqual([
     'Passed: the image migrates and repeats migration',
+    'Passed: the non-root runtime can read its root-owned files with the intended executable bits',
     'Passed: health detects absent, running and stopped worker heartbeats',
     'Passed: health detects database failure',
     'Passed: web and worker emit JSON events without credentials',

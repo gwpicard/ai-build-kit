@@ -113,6 +113,20 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
     const web = `${id}-web`;
     at('web', 'start');
     docker(['run', ...labels, '-d', '--name', web, '--network', id, '-p', '127.0.0.1::3000', ...mounts, ...options, image, 'web'], runtime);
+    at('web', 'permissions');
+    docker(['exec', web, 'node', '--input-type=module', '-e', `
+      import { access, stat } from 'node:fs/promises';
+      import { constants } from 'node:fs';
+      if (process.getuid() === 0) throw new Error('The image must run as an unprivileged user');
+      for (const name of ['public', 'scripts', 'db/migrations', 'dist', '.next/static', 'server.js',
+        'scripts/entrypoint.sh', 'db/migrations/001_records.sql', 'dist/worker.mjs']) {
+        const file = await stat(name);
+        if (file.uid !== 0 || (file.mode & 0o022)) throw new Error('Runtime ownership or permissions changed');
+        await access(name, constants.R_OK | (file.isDirectory() || name.endsWith('entrypoint.sh') ? constants.X_OK : 0));
+        if (name.endsWith('.sql') && (file.mode & 0o111)) throw new Error('Ordinary SQL files must not be executable');
+      }
+    `]);
+    report('Passed: the non-root runtime can read its root-owned files with the intended executable bits');
     const webPort = docker(['port', web, '3000/tcp']).split(':').at(-1);
     const health = () => request(`http://127.0.0.1:${webPort}/api/health`, { signal: AbortSignal.timeout(10_000) });
     at('web', 'health');
