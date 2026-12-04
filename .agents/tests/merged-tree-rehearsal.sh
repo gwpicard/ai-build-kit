@@ -41,6 +41,42 @@ echo "database $*" >> "$CALLS"
 shift
 exec "$@"
 ''')
+recipe_workflow = '.agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/.github/workflows/check.yml'
+write(recipe_workflow, """jobs:
+  recipe-check:
+    steps:
+      - uses: actions/setup-node@fixture
+        with:
+          node-version: 22.23.2
+      - uses: supabase/setup-cli@fixture
+        with:
+          version: 2.117.0
+""")
+write('.agents/tools/local-recipe-cli.py', """import os, sys
+from pathlib import Path
+assert sys.argv[1] == '2.117.0'
+if os.environ.get('RECIPE_CHECKSUM_BAD') == '1':
+    sys.exit('could not run: pinned Supabase CLI verification failed')
+binary = Path(sys.argv[2]) / 'supabase'
+binary.write_text('#!/bin/sh\\necho 2.117.0\\n')
+binary.chmod(0o700)
+""")
+write('.agents/tests/recipe-ci-rehearsal.sh', """#!/bin/sh
+set -eu
+[ "$1" = --local-merged-tree ]
+[ "$ABK_RECIPE_PINNED_TOOLS" = 1 ]
+[ "$(supabase --version)" = 2.117.0 ]
+[ "$(node --version)" = v22.23.2 ]
+echo "recipe gate $PWD" >> "$CALLS"
+""")
+# Reuse a fixture cache for the workflow's exact Node version.
+import platform
+os_name = {'Linux': 'linux', 'Darwin': 'darwin'}[platform.system()]
+arch = {'arm64': 'arm64', 'aarch64': 'arm64', 'x86_64': 'x64'}[platform.machine()]
+node = work / 'cache/ai-build-kit/node' / ('node-v22.23.2-' + os_name + '-' + arch) / 'bin/node'
+node.parent.mkdir(parents=True)
+node.write_text('#!/bin/sh\n[ "$1" = --version ] && echo v22.23.2\n')
+node.chmod(0o755)
 git('init', '--quiet')
 git('add', '.')
 git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
@@ -66,10 +102,11 @@ echo "docker $*" >> "$CALLS"
     target.write_text(text)
     target.chmod(0o755)
 
-def run(name, expected, down=False):
+def run(name, expected, down=False, bad_checksum=False):
     calls = work / (name + '.calls')
     env = {**os.environ, 'PATH': str(bin_dir) + os.pathsep + os.environ['PATH'],
-           'CALLS': str(calls), 'CODEX_RUN_ID': 'fixture-run', 'DOCKER_DOWN': str(int(down))}
+           'CALLS': str(calls), 'XDG_CACHE_HOME': str(work / 'cache'),
+           'RECIPE_CHECKSUM_BAD': str(int(bad_checksum)), 'CODEX_RUN_ID': 'fixture-run', 'DOCKER_DOWN': str(int(down))}
     tree = work / (name + '-tree')
     result = subprocess.run(['sh', str(source / script), '--allow-dirty', str(tree)],
                             env=env, capture_output=True, text=True)
@@ -115,7 +152,7 @@ actual = '\n'.join(line for line in calls.splitlines()
                    and not line.startswith('npm run check:sign-in-review ')
                    and not line.endswith('-tree/site')) + '\n'
 assert actual == expected_calls.read_text(), actual
-assert 'Skipped the full' not in out
+assert 'Skipped the full Postgres starter job:' not in out
 print('ok: a changed starter runs the workflow commands with identical arguments and order')
 
 out, calls = run('docker-down', 1, down=True)
@@ -130,6 +167,17 @@ assert 'FAILED: site-build' in out
 print('ok: a built page with a bad link fails the rehearsal')
 git('rm', '--cached', '--quiet', 'site/bad-link')
 (source / 'site/bad-link').unlink()
+
+out, calls = run('recipe-unchanged', 0)
+assert 'Skipped the full Supabase starter job:' in out and 'recipe gate' not in calls
+write(recipe_workflow, (source / recipe_workflow).read_text() + '# recipe changed\n')
+out, calls = run('recipe-changed', 0)
+assert 'passed: supabase-starter/recipe-check' in out and 'recipe gate ' + str(work / 'recipe-changed-tree') in calls
+out, calls = run('recipe-docker-down', 1, down=True)
+assert 'could not run: supabase-starter/recipe-check: Docker' in out and 'recipe gate' not in calls
+out, calls = run('recipe-checksum', 1, bad_checksum=True)
+assert 'FAILED: supabase-starter/recipe-check' in out and 'recipe gate' not in calls
+print('ok: only changed recipe inputs run the pinned gate, and Docker and checksum failures block it')
 
 git('update-ref', '-d', 'refs/remotes/origin/main')
 out, calls = run('no-upstream', 0)

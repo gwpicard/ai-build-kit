@@ -9,13 +9,13 @@ if ! docker info >/dev/null 2>&1; then
   could_not_run "recipe database checks: Docker is unavailable or is not running (docker info failed)"
   finish_rehearsal
 fi
-if [ "${GITHUB_ACTIONS:-}" != true ]; then
+if [ "${GITHUB_ACTIONS:-}" != true ] && [ "${1:-}" != --local-merged-tree ]; then
   could_not_run "could not run here: heavy local stack, covered on GitHub"
   finish_rehearsal
 fi
 if [ "${ABK_RECIPE_WRAPPED:-}" != 1 ]; then
   export ABK_RECIPE_WRAPPED=1
-  exec sh "$ROOT/.agents/skills/maintain/scripts/docker-run.sh" --proxy -- sh "$0"
+  exec sh "$ROOT/.agents/skills/maintain/scripts/docker-run.sh" --proxy -- sh "$0" "$@"
 fi
 WORK=$(mktemp -d)
 trap 'rm -R "$WORK"' EXIT INT TERM
