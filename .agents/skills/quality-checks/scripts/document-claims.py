@@ -35,8 +35,8 @@ Git.
 Apart from --record-offered, it reads the project and writes nothing. Run it
 from the project root:
 
-    python3 <maintain skill folder>/scripts/document-claims.py [--skip-offered]
-    python3 <maintain skill folder>/scripts/document-claims.py --record-offered < LINES
+    python3 <quality-checks skill folder>/scripts/document-claims.py [--skip-offered]
+    python3 <quality-checks skill folder>/scripts/document-claims.py --record-offered < LINES
 """
 
 import datetime

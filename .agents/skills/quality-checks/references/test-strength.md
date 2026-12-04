@@ -3,13 +3,17 @@
 For a change inside a mapped risk area, run `python3` with this skill's
 `scripts/quality.py`, passing `strength --base <start commit>`. For a repair,
 run it on the regression test only when that test touches a mapped area.
-`quality.py tests` triggers this read itself for changed lines in mapped areas
-and reports its misses as `strength` lines. Misses are reported, never a fail;
-could not run is said plainly. Put misses in the review packet. If it could not
-run, say so plainly there. Never report a check that could not run as a pass.
+The direct `strength` command reports `FAIL` and exits 1 when it finds misses.
+`quality.py tests` also triggers this read for changed lines in mapped areas;
+there, misses appear as `strength` report lines without changing the test
+result. Put misses and any check that could not run in the review packet.
+Never report a check that could not run as a pass.
 
-Never invent a runner or use a hosted service. The strength run uses a
-throwaway copy with no real records, live access or real `.env` files.
+Never invent a runner or use a hosted service. Prepare synthetic records and
+local service stand-ins before running. The temporary copy excludes `.env`
+files except `.env.example`, Git data and named build outputs. Other project
+records and symlinks remain, and test processes inherit this command's
+environment. Review that environment and the test configuration before running.
 
 ## What the person hears
 

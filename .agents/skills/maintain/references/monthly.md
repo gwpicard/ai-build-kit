@@ -26,9 +26,10 @@
 6. Once live, read the error alerts and bills. Anything real becomes a
     piece: sort it with the `triage` skill and write it in the `records` skill's
     piece shape.
-7. Backups are checked by `/setup-hosting`'s later run, not here. Where the
-    changelog records no backup or restore check in the last month on a live
-    project with data, name that gap in one line and offer that run. Confirm
+7. AI Host Kit owns backup and restore checks. Where the changelog records no
+    backup or restore check in the last month on a live project with data,
+    name that gap in one line. Offer Host's `/check-live` to read the backup
+    evidence and `/change-live` to prepare a restore check. Confirm
     the named operational owner still holds the role, and that no critical
     service or credential is tied to someone who has left.
 8. Where use or reliance has grown, run `fit-check` again before the rest

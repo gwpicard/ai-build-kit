@@ -587,11 +587,13 @@ promotion job is the only workflow that writes to a branch.
 Because `stable` is the default branch, GitHub and `gh pr create` propose it as
 a new pull request's base. Open source pull requests with
 `gh pr create --base main`. The `pull request base` check fails a pull request
-aimed at `stable` and explains how to retarget it. It is not required because a
-required check on `stable` would reject the release job's update.
+aimed at `stable` and explains how to retarget it. The check is required on
+`main`. The `stable` ruleset has no pull request or status-check requirement,
+so verified release promotion can move it by fast-forward.
 
-`main` requires a pull request and the `source-kit-validation` and `rehearsal`
-checks; it rejects deletion and force-push. The branch-push fallback reports
+`main` requires a pull request and the `source-kit-validation`, `rehearsal`,
+`pull-request-base` and `release-label` checks from GitHub Actions. It rejects
+deletion and force-push. The branch-push fallback reports
 `maintainer-source-validation`, leaving the required check name exclusive to the
 pull-request job that waits for the starter. See [The pull request
 check](#the-pull-request-check) for the workflow and coverage rules.

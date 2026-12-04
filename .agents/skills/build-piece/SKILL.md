@@ -39,7 +39,8 @@ on the piece. A service step that could not run is a note, not a warning or
 risk. The first push requires approval, as `merge/references/first-upload.md`
 says. Elsewhere, run the `records` skill's `scripts/piece-labels.sh` with
 `start <number>` before changing files; it replaces `ready` with `building` and
-assigns the piece.
+tries to assign the piece to the signed-in GitHub account. Read the issue to
+confirm its actual assignee.
 
 ## 2. Agree and check the result
 

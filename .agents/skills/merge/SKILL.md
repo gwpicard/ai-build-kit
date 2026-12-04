@@ -64,10 +64,9 @@ For `UNKNOWN`, wait briefly and reread.
 
 Name the pull request and what it changes, then ask for approval naming the
 merge. Run `scripts/merge.py --effect <full pull request head commit>` and use
-its release wording when the host record is valid. Otherwise keep the current
-route: it goes live when `Deploys on merge:` is `yes`, or,
-with no such answer, when the host record says every merge deploys to
-`main`. For `no`, name the redeploy. A clear “merge it” already
+its release wording when the host record is valid. Otherwise report that
+deployment is unverified and ask AI Host Kit for the current host record.
+A clear “merge it” already
 counts; do not ask again. Approval for building, saving, uploading, going live or
 hosting does not count, nor does an answer to a question asked before naming the merge. A no
 leaves the pull request open and live tool unchanged. Red, pending or missing

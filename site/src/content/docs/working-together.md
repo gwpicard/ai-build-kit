@@ -26,4 +26,4 @@ By default, `/implement` asks for your approval before merging each pull request
 
 ## Working as a team
 
-The pieces live as issues in the project's GitHub repository. Team members with repository access can see the shared work list and its decisions. `/implement` assigns the piece it starts, so the issue shows who is working on it. Agree through the piece and its records before changing shared data, access or live settings. See [project records and risk](/ai-build-kit/records/) for how the kit records those decisions.
+The pieces live as issues in the project's GitHub repository. Team members with repository access can see the shared work list and its decisions. `/implement` marks the piece as building and tries to assign it to the signed-in GitHub account. Check the issue for its actual assignee. Agree through the piece and its records before changing shared data, access or live settings. See [project records and risk](/ai-build-kit/records/) for how the kit records those decisions.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the code-quality engines on a project and print what they find.
 
-Run it from inside the project. Five reads:
+Run it from inside the project. Common commands:
 
     quality.py trim --base COMMIT [--fetch]
         What the change since COMMIT added that nothing needs.
@@ -1320,12 +1320,14 @@ def ranges(lines):
 
 
 def throwaway_copy(root, folder):
-    """A copy to break code in, with no real records and nothing that reaches a live service.
+    """Copy the project for deliberate breakage, with named files excluded.
 
     It leaves out Git, installed packages, and every `.env` file but
     `.env.example`, since a test run with real keys can act on live data.
     Earlier engine output is left out only at the top, where the engines
     write it, so a project folder that happens to share its name is kept.
+    Other records and symlinks remain, and subprocesses inherit the caller's
+    environment. Prepare synthetic data and local service stand-ins first.
     """
     top = os.path.abspath(root)
 
