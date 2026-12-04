@@ -41,10 +41,19 @@ with tempfile.TemporaryDirectory() as folder:
         (work / 'source.json').write_text(json.dumps(src))
         (work / 'postgres-starter.yml').write_text(json.dumps(template))
         ran = subprocess.run([sys.executable, str(work / 'contract.py'), str(work / 'source.json'),
-            str(work / 'foundation.json'), str(root / '.agents/tests')], capture_output=True, text=True)
+            str(work / 'foundation.json'), str(root / '.agents/tests'),
+            str(root / 'templates/nextjs-postgres/.github/workflows/check.yml')], capture_output=True, text=True)
         assert (ran.returncode == 0) == expected, (label, ran.stdout, ran.stderr)
         print('ok: ' + label)
     run('the source and starter workflows satisfy the gate', source, starter, True)
+    for replacement in ("exit 0", "exit 1"):
+        changed = copy.deepcopy(foundation)
+        step = next(step for step in changed['jobs']['project-check']['steps']
+                    if step.get('name') == 'Confirm the project has its own build check')
+        step['run'] = replacement
+        (work / 'foundation.json').write_text(json.dumps(changed))
+        run('always-succeeding or always-failing project guard: ' + replacement, source, starter, False)
+    (work / 'foundation.json').write_text(json.dumps(foundation))
     faults = [
         ('missing dependency', lambda d: d['jobs']['source-kit-validation'].pop('needs')),
         ('skipped required check', lambda d: d['jobs']['source-kit-validation'].update({'if': "github.repository == 'gwpicard/ai-build-kit'"})),
