@@ -199,7 +199,7 @@ and leaves the previous printout intact.
 
 ## Choose one installation route
 
-Every route installs the same AI Build Kit skills. Six are commands you
+Every route installs the same AI Build Kit skills. Five are commands you
 type: `setup-ai-build-kit`, `shape`, `implement`,
 `maintain`, and `what-now`. The others run in the background when a command
 needs them: `build-piece`, `clarify`, `evidence-run`, `fit-check`,

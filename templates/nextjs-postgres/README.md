@@ -248,7 +248,7 @@ policy check, it requires a disposable local database.
 ## Runtime handover
 
 [hosting/handover.json](hosting/handover.json) describes the template today.
-The [canonical schema](../../hosting/handover.schema.json) owns its fields and
+The [canonical schema](https://github.com/gwpicard/ai-build-kit/blob/stable/hosting/handover.schema.json) owns its fields and
 the requests to AI Host Kit. It ships separately in the kit release; copy it
 to `hosting/handover.schema.json` when copying this template to a standalone
 project. The project check reads that copy, or the canonical file when run

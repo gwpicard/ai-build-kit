@@ -107,7 +107,7 @@ The private socket labels SDK-created resources before they reach the daemon.
 | [coolify-devops](https://github.com/KasperHonore/coolify-devops) | Define a hosting request that the person passes to the server administrator. | The hosting request in the earlier [Build hosting release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6). |
 | [Google's SRE book](https://sre.google/sre-book/table-of-contents/), [DORA delivery metrics](https://dora.dev/guides/dora-metrics/), and [Continuous Delivery](https://continuousdelivery.com/) | Treat recovery as a separate step and check the live copy after a release. | `.agents/skills/live-copy/SKILL.md`, `.agents/skills/merge/scripts/merge.py`. |
 | [BoringStack](https://boringstack.xyz/) and [Boring Stack](https://boringstack.org/) | Use a short menu of proven defaults and treat an empty project as a normal start. | `.agents/skills/setup-hosting/recipes/`, `.agents/skills/setup-ai-build-kit/references/completion-report.md`. |
-| [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar) | Review tools on a fixed cycle and date each review. | [.agents/maintainer-skills/stack-research/SKILL.md](https://github.com/gwpicard/ai-build-kit/blob/main/.agents/maintainer-skills/stack-research/SKILL.md). |
+| [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar) | Review tools on a fixed cycle and date each review. | [Quarterly maintenance](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/maintain/references/quarterly.md). |
 | [Intercom, The Safety of Speed](https://www.intercom.com/blog/the-safety-of-speed-shipping-code-at-intercom) | Plan rollback explicitly and keep changes small. | `.agents/skills/live-copy/SKILL.md`, `.agents/skills/build-piece/references/build-limits.md`. |
 | [OpenAI, harness engineering](https://www.infoq.com/news/2026/02/openai-harness-engineering-codex/) | Review documentation for descriptions that no longer match the code. | `.agents/skills/quality-checks/references/document-read.md`. |
 
@@ -127,9 +127,10 @@ points at the Tailwind 4 CSS file. The starter uses the plugin's own
 `no-unknown-classes` and `no-conflicting-classes` rules.
 
 [Playwright's axe guide](https://playwright.dev/docs/accessibility-testing)
-supplies the sign-in scan in `e2e/accessibility.spec.ts`. A separate assertion
-checks that the email label is visible, since axe accepts labels hidden from
-sight. Passing these checks does not prove a screen is accessible.
+supplies the starter's workspace-page scan in `e2e/health.spec.ts`. A separate
+maintainer rehearsal checks a sign-in form and its visible email label, since
+axe accepts labels hidden from sight. Passing these checks does not prove a
+screen is accessible.
 
 | Source | Contribution | Where it is in the kit |
 |---|---|---|

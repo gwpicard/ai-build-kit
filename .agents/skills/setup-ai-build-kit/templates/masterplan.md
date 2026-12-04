@@ -25,7 +25,8 @@ Access: private
 <!-- Who can get in. `private`: only invited people. `open address,
 invitation only (decided YYYY-MM-DD)`: anyone can reach the address, and
 sign-up stays closed. `public (decided YYYY-MM-DD)`: anyone can make an
-account. The recipe's access check reads this line. -->
+account. Keep this audience consistent with the application's handover and
+sign-in behaviour. -->
 
 Risk areas: none
 <!-- When the tool touches a risk area, replace `none` with one indented line
