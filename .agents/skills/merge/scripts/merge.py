@@ -9,6 +9,10 @@ import tempfile
 import time
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from project_checks import required_jobs
+
 def shared_review_reader():
     """The project's reader when it knows the review record, else the kit's own."""
     candidates = [Path.cwd() / ".agents" / "hooks" / "review_boxes.py",
@@ -34,7 +38,6 @@ def result_names():
     return module
 
 
-sys.dont_write_bytecode = True
 reviews = shared_review_reader()
 open_review_box = reviews.open_review_box
 results = result_names()
@@ -69,18 +72,33 @@ def read_json(result, label):
         stop("merge: GitHub returned unreadable " + label, 2)
 
 
-def check_hold(rows):
-    projects = [row for row in rows if row.get("name") == "project-check"]
-    if not projects:
-        stop("merge: project-check is missing (%s); the pull request stays open" % results.NOT_RUN)
+def committed_jobs(head):
+    path = ".github/workflows/check.yml"
+    entry = git("ls-tree", head, "--", path)
+    if entry.returncode:
+        stop("merge: could not read the approved commit’s workflow tree", 2)
+    if not entry.stdout.strip():
+        return required_jobs("")
+    if not re.fullmatch(r"100(?:644|755) blob [0-9a-f]{40,64}\t" + re.escape(path), entry.stdout.strip()):
+        stop("merge: the application workflow must be a regular file in the approved commit", 2)
+    blob = git("show", head + ":" + path)
+    if blob.returncode:
+        stop("merge: could not read the application workflow in the approved commit", 2)
+    return required_jobs(blob.stdout)
+
+
+def check_hold(rows, required=("project-check",)):
+    for name in required:
+        if not any(row.get("name") == name for row in rows):
+            stop("merge: %s is missing (%s); the pull request stays open" % (name, results.NOT_RUN))
     for row in rows:
         name = str(row.get("name") or "unnamed check")
         state = str(row.get("state") or "unknown")
         result = results.from_github(row)
         if results.blocks(result):
             stop("merge: %s is %s (%s); the pull request stays open" % (name, state, result))
-        if name == "project-check" and result != results.PASS:
-            stop("merge: project-check is %s (%s); the pull request stays open" % (state, result))
+        if name in required and result != results.PASS:
+            stop("merge: %s is %s (%s); the pull request stays open" % (name, state, result))
 
 
 BILLING = re.compile(r"job was not started because .*(payments have failed|spending limit)", re.I)
@@ -505,7 +523,7 @@ def main(argv):
     local = False
     if mode == "--approved":
         rows, local = billing_fallback(rows, head, data["baseRefOid"], number)
-    check_hold(rows)
+    check_hold(rows, committed_jobs(head))
 
     if open_review_box(data.get("body") or ""):
         stop("merge: a finding under Worth stopping for is open; the pull request stays open")
