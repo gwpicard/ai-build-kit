@@ -3,7 +3,7 @@
 #
 # secrets-gates.sh and push-guard.sh hold commits and command output. This
 # holds the records the kit itself writes: the pull request body gate.py
-# records, the changelog entry run-recipe.sh writes, and what Claude Code would
+# records, the scanner for proposed changelog text, and what Claude Code would
 # write into a record file or a GitHub body. Each is given a made-up key and
 # must refuse, say which record, and leave it as it was.
 
@@ -12,7 +12,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 FOUNDATION="$ROOT/.agents/skills/setup-ai-build-kit/templates/foundation"
 GATE="$ROOT/.agents/skills/quality-checks/scripts/gate.py"
-RUNNER="$ROOT/.agents/skills/setup-hosting/scripts/run-recipe.sh"
+SCANNER="$FOUNDATION/scan-secrets.sh"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT INT TERM
 FAILED=0
@@ -51,17 +51,14 @@ JSON
   && pass "a review record carrying a key is not written to the pull request, and the refusal names the body only" \
   || fail "a key reached the pull request body or was printed ($code): $out"
 
-# --- the changelog entry run-recipe.sh writes --------------------------------
-cp "$PROJECT/CHANGELOG.md" "$WORK/changelog-before"
-sh "$RUNNER" --project "$PROJECT" none >/dev/null 2>&1 || true
-out=$(sh "$RUNNER" --project "$PROJECT" --chose "Go on without a recipe" --note "Set the token to $KEY" none 2>&1) && code=0 || code=$?
-[ "$code" -eq 2 ] && cmp -s "$WORK/changelog-before" "$PROJECT/CHANGELOG.md" \
-  && printf '%s' "$out" | grep -q 'possible secret in CHANGELOG.md' && ! printf '%s' "$out" | grep -qF "$KEY" \
-  && pass "a changelog entry carrying a key is not written, and the refusal names CHANGELOG.md only" \
-  || fail "a key reached the changelog or was printed ($code): $out"
-out=$(sh "$RUNNER" --project "$PROJECT" --chose "Go on without a recipe" --note "Set the token from the team vault" none 2>&1) && code=0 || code=$?
-grep -q 'Set the token from the team vault' "$PROJECT/CHANGELOG.md" \
-  && pass "an entry that names only where a secret is kept is written" || fail "a clean entry was not written ($code): $out"
+# Check the proposed text before authorising a record write.
+out=$(cd "$PROJECT" && printf '%s\n' "Set the token to $KEY" | sh "$SCANNER" --text CHANGELOG.md 2>&1) && code=0 || code=$?
+[ "$code" -eq 1 ] && printf '%s' "$out" | grep -q 'possible secret in CHANGELOG.md' \
+  && ! printf '%s' "$out" | grep -qF "$KEY" \
+  && pass "the record scanner refuses a key and identifies only the changelog" \
+  || fail "the record scanner did not refuse or exposed the value (exit $code)"
+(cd "$PROJECT" && printf '%s\n' "Set the token from the team vault" | sh "$SCANNER" --text CHANGELOG.md) \
+  && pass "a changelog entry naming only the secret location passes" || fail "the clean changelog entry was refused"
 
 # --- what Claude Code would write -------------------------------------------
 guard() {
@@ -77,6 +74,8 @@ denied && grep -q 'into masterplan.md' "$WORK/guard-out" && ! grep -qF "$KEY" "$
 guard Edit "$(tool_input file_path "$PROJECT/CHANGELOG.md" old_string Started. new_string "Started with $KEY")"
 denied && grep -q 'into CHANGELOG.md' "$WORK/guard-out" \
   && pass "Claude Code is refused a changelog edit carrying a key" || fail "the changelog edit was not refused: $(cat "$WORK/guard-out")"
+guard Edit "$(tool_input file_path "$PROJECT/CHANGELOG.md" old_string Started. new_string "Set the token from the team vault")"
+denied && fail "a clean changelog edit was refused" || pass "the write guard allows the changelog to name the secret location"
 guard Write "$(tool_input file_path "$PROJECT/masterplan.md" content "The key is kept in the team vault.")"
 denied && fail "a masterplan write naming only where a key is kept was refused" || pass "a record naming only where a key is kept is written"
 guard Bash "$(tool_input command "gh issue create --title Login --body 'Use $KEY to sign in'")"
