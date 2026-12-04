@@ -91,6 +91,8 @@ jobs:
           tar -xzf "$RUNNER_TEMP/prepared-archive/ai-build-kit-$VERSION.tar.gz" \
             -C "$RUNNER_TEMP/prepared-starter"
           diff -qr "$RUNNER_TEMP/starter" "$RUNNER_TEMP/prepared-starter"
+          # Compare executable bits and symbolic links as they will be installed.
+          git -c core.fileMode=true diff --no-index --quiet --no-ext-diff --no-textconv -- "$RUNNER_TEMP/starter" "$RUNNER_TEMP/prepared-starter"
 
   # The branch every installer reads is moved here, and nowhere else.
   #
