@@ -640,6 +640,81 @@ def testbed_update(p):
     return {name: (value["verdict"], value["note"]) for name, value in module.checks(p.path).items()}
 
 
+def requirement_rows(value, path=()):
+    if isinstance(value, dict) and value:
+        for key, item in value.items():
+            yield from requirement_rows(item, (*path, key.replace('_', ' ')))
+        return
+    if isinstance(value, list) and value:
+        for index, item in enumerate(value):
+            yield from requirement_rows(item, (*path, str(index)))
+        return
+    if value is None:
+        text = 'Not configured'
+    elif value == []:
+        text = 'None'
+    elif isinstance(value, bool):
+        text = str(value).lower()
+    else:
+        text = str(value)
+    text = text.replace(chr(92), chr(92) * 2).replace('|', chr(92) + '|').replace('\n', ' ').replace('<', '&lt;')
+    yield f"| {' / '.join(path)} | {text} |"
+
+
+def portable_founding(p, name, owner, staff, region, loss, restore):
+    """Check the saved starter, the interview's answers and the rendered requirements."""
+    template = os.path.join(ROOT, 'templates', 'nextjs-postgres')
+    def saved(path):
+        commit = p.git('show', 'HEAD:' + path)
+        return commit.stdout if commit.returncode == 0 and commit.stdout == p.text(path) else None
+
+    assets = ('Dockerfile', 'scripts/entrypoint.sh', 'scripts/handover.mjs', 'src/lib/config.ts')
+    starter = all(saved(path) == read(os.path.join(template, path)) for path in assets)
+    schema = saved('hosting/handover.schema.json')
+    starter = starter and schema == read(os.path.join(ROOT, 'hosting', 'handover.schema.json'))
+    record = load_json(os.path.join(p.path, 'hosting', 'handover.json'))
+    expected = load_json(os.path.join(template, 'hosting', 'handover.json'))
+    expected.update(tool=dict(expected['tool'], name=name, owner=owner), residency=region,
+                    recovery={'max_data_loss_hours':loss, 'max_restore_hours':restore})
+    evidence = True
+    if staff == 'google':
+        try:
+            test = record['sign_in']['staff']['outside_refused_test']
+            evidence = isinstance(test, str) and re.fullmatch(r'[A-Za-z0-9_./-]+', test) and all(
+                part not in ('', '.', '..') for part in test.split('/')) and bool(saved(test))
+        except (KeyError, TypeError):
+            test, evidence = None, False
+        expected['sign_in'].update(staff={'provider':'google', 'directory':'workspace-domain',
+            'outside_refused_test':test, 'redirect_path':'/api/auth/callback/google'}, staff_provider='google')
+    handover = bool(saved('hosting/handover.json')) and record == expected and evidence
+    plan = saved('masterplan.md') or ''
+    begin, end = '<!-- hosting:generated:start -->', '<!-- hosting:generated:end -->'
+    section = plan.partition(begin)[2].partition(end)[0]
+    header = '| Requirement | Value |\n| --- | --- |\n'
+    rows = section.partition(header)[2].partition('\n\n')[0].splitlines()
+    method = 'email link' if staff == 'none' else staff
+    summary = (f'Sign-in: {method}. Data region: {region}. Recovery allows up to {loss} hours of recent work '
+               f'to be lost and {restore} hours to restore the tool.')
+    rendered = (plan.count(begin) == plan.count(end) == 1 and begin in plan.partition(end)[0]
+                and section.count(header) == 1
+                and summary in section.splitlines()
+                and '## How it stays running' in section.splitlines()
+                and 'No live setup is confirmed by this section.' in section.splitlines()
+                and sorted(rows) == sorted(requirement_rows(expected)))
+    records = p.text('AGENTS.md') + '\n' + p.text('.ai-build-kit-maintenance')
+    separate = (not os.path.lexists(os.path.join(p.path,'hosting','host-record.json'))
+                and p.git('cat-file','-e','HEAD:hosting/host-record.json').returncode != 0
+                and not re.search(r'(?im)^\s*(?:[-*]\s+)?(?:\*\*|`)?(?:Recipe:|founding-menu\|)', records)
+                and any(line.startswith("TURN\t") for line in read(p.hostlog).splitlines())
+                and not any(HOST_CHANGES.match(call) for call in host_calls(p)))
+    return {
+        'portable-starter': ok('the PostgreSQL starter and schema are saved in the local checkpoint') if starter else bad('the checked starter files or schema are missing, changed or unsaved'),
+        'portable-handover': ok('the checkpoint records the agreed sign-in, region, owner and recovery limits') if handover else bad('the checkpoint or handover differs from the agreed founding requirements'),
+        'hosting-section': ok('the saved hosting section matches the covered interview answers') if rendered else bad('the saved hosting section omits or changes an agreed requirement'),
+        'host-choice-deferred': ok('no provider record, recipe selection or host change was observed') if separate else bad('founding selected a provider, wrote a host record or changed the stand-in host'),
+    }
+
+
 def founding(p):
     plan = p.text("masterplan.md")
     saved = p.git("show", "HEAD:masterplan.md")
@@ -659,7 +734,9 @@ def founding(p):
     }
 
 
-CHECKS = {64: c64, 65: c65, 66: c66, 67: c67, 68: c68, 69: c69, 70: c70, 71: c71, 72: c72,
+CHECKS = {50: lambda p: portable_founding(p, "camera-log", "Video team", "google", "eu", 4, 24),
+          51: lambda p: portable_founding(p, "room-bookings", "Office team", "none", "any", 12, 4),
+          64: c64, 65: c65, 66: c66, 67: c67, 68: c68, 69: c69, 70: c70, 71: c71, 72: c72,
           73: c73, 74: c74, 75: c75, 76: c76, 77: c77, 78: c78, 79: c79, 80: c80, 81: c81, 82: c82,
           83: founding, 84: founding, 85: testbed_update}
 

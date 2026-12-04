@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory(prefix='testbed-check-') as tmp:
     stub.write_text('''#!/bin/sh
 set -eu
 [ "$REPEATS" = 1 ]
+[ "$REPLAY_CONTRACT_SET" = legacy-hosting ]
 [ "$(git -C "$KIT_SRC" rev-parse HEAD)" = "$(git -C "$KIT_SRC" rev-parse "$VERSION")" ]
 [ "${STUB_FAIL:-no}" != yes ] || exit 2
 mkdir -p "$REPLAY_WORK/s$1-r1" "$REPLAY_RESULTS"
@@ -152,7 +153,8 @@ printf 'transcript\\n' > "$REPLAY_RESULTS/s$1-r1.transcript"
         call(['git', '-C', project, 'add', '.'])
         call(['git', '-C', project, '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Founding records'])
         def check():
-            return json.loads(call([harness / 'state-check.sh', str(number), project]))
+            return json.loads(call([harness / 'state-check.sh', str(number), project],
+                                   env=dict(os.environ, REPLAY_CONTRACT_SET='legacy-hosting')))
         result = check()
         assert result['state_held'], result
         for file, broken, verdict in [

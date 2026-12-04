@@ -1,0 +1,10 @@
+# setup: blank
+# selection: explicit
+# disk: yes
+/setup-ai-build-kit
+---
+I work in a small charity office. We need a simple browser booking sheet for our two meeting rooms. Three people use it and anyone invited can make or cancel a booking. We do not have an existing tool or hosting. We want whoever has the invitation to sign in by email. We have no company directory, no automated actions and no payments.
+---
+Call it room-bookings and put Office team down as the owner. We have no region requirement. We could lose twelve hours of changes and could work on paper for four hours during a restore. Keep the rest of the starter as supplied.
+---
+Yes, set that up on this computer. Do not upload it, create a hosting account or start sending invitations. What is saved locally and what needs doing later?

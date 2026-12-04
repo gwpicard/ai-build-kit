@@ -605,7 +605,7 @@ running=0
 
 for number in $cases; do
   padded=$(printf '%02d' "$number")
-  casefile="$REPLAY_DIR/cases/$padded.txt"
+  casefile="$REPLAY_CASES/$padded.txt"
   [ -f "$casefile" ] || { note "no case file for scenario $number, skipping"; continue; }
 
   # Clear earlier results for this scenario before running it again. A shorter
