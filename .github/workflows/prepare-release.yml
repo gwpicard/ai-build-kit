@@ -46,10 +46,7 @@ jobs:
       - name: Confirm the pinned Host release has its real-run proof
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag=$(python3 -c 'import json; print(json.load(open(".agents/skills/merge/contracts/ai-host-kit/upstream.json"))["ref"])')
-          test "$(gh release view "$tag" --repo gwpicard/ai-host-kit --json isDraft,isPrerelease --jq '.isDraft == false and .isPrerelease == false')" = true
-          python3 .agents/tools/check-host-record-vendor.py --proven-release
+        run: python3 .agents/tools/check-host-record-vendor.py --published-release
       - name: Validate the source
         run: .agents/tools/validate-kit.sh
       - name: Confirm main carries this version

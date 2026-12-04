@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 VENDOR = '.agents/skills/merge/contracts/ai-host-kit'
 
 
-def check(root=ROOT, checkout=None, require_proof=False):
+def check(root=ROOT, checkout=None, require_proof=False, require_published=False):
     folder = root / VENDOR
     try:
         pin = json.loads((folder / 'upstream.json').read_text())
@@ -39,6 +39,19 @@ def check(root=ROOT, checkout=None, require_proof=False):
     if blob != pin['blob'] or hashlib.sha256(data).hexdigest() != pin['sha256']:
         print('failed: the vendored host record schema differs from its pin')
         return 1
+    if require_published:
+        try:
+            release = json.loads(subprocess.check_output(
+                ['gh', 'release', 'view', pin['ref'], '--repo', 'gwpicard/ai-host-kit',
+                 '--json', 'tagName,isDraft,isPrerelease'], text=True, timeout=30, stderr=subprocess.PIPE))
+        except (OSError, ValueError, subprocess.SubprocessError):
+            print('could-not-run: could not read the pinned Host release on GitHub')
+            return 2
+        if (not isinstance(release, dict) or release.get('tagName') != pin['ref']
+                or release.get('isDraft') is not False or release.get('isPrerelease') is not False):
+            print('failed: the pinned Host tag must have a published stable release')
+            return 1
+        require_proof = True
     if checkout is None:
         with tempfile.TemporaryDirectory() as work:
             return verify_release(pin, Path(work) / 'upstream', require_proof)
@@ -92,6 +105,7 @@ def complete_proof(path):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] not in ([], ['--proven-release']):
-        sys.exit('Use check-host-record-vendor.py [--proven-release]')
-    sys.exit(check(require_proof=bool(sys.argv[1:])))
+    if sys.argv[1:] not in ([], ['--proven-release'], ['--published-release']):
+        sys.exit('Use check-host-record-vendor.py [--proven-release | --published-release]')
+    sys.exit(check(require_proof=sys.argv[1:] == ['--proven-release'],
+                   require_published=sys.argv[1:] == ['--published-release']))

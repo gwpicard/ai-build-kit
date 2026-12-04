@@ -467,6 +467,7 @@ fi
 # Run the Pages policy against isolated copies with one fault at a time. This
 # keeps the regression cases independent of the caller's checkout.
 if [ "${RELEASE_PUBLICATION_SKIP_MUTATIONS:-0}" != 1 ]; then
+  python3 "$ROOT/.agents/tests/lib/published-host-release.py"
   MUTATION_ROOT=$(mktemp -d)
   cleanup_mutations() {
     rm -R "$MUTATION_ROOT"
