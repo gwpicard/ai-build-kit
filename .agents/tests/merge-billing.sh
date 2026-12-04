@@ -116,7 +116,9 @@ print(body + "\n" + boxes.record_line("quality review", 1, 0, sys.argv[2], False
 run() {
   : > "$GH_LOG"
   rm -f "$MARK"
-  (cd "$P" && python3 "$APPROVAL" yes "merge pull request 12" --words "merge it" >/dev/null)
+  if [ "${2:-approve}" = approve ]; then
+    (cd "$P" && python3 "$APPROVAL" yes "merge pull request 12" --words "merge it" >/dev/null)
+  fi
   (cd "$P" && PATH="$WORK/bin:$PATH" GH_TOKEN=local-test-placeholder GH_CASE="$1" PR_BODY="$(sealed "$HEAD_SHA")" \
     PR_HEAD_OID="$HEAD_SHA" PR_BASE_OID="$BASE" python3 "$SCRIPT" --approved 12)
 }
@@ -124,6 +126,11 @@ merged() { grep -Fq "pr merge 12 --merge --match-head-commit $HEAD_SHA" "$GH_LOG
 
 commit_checks "$WORK/good.yml"
 printf 'not saved\n' > "$P/unsaved.txt"
+out=$(run billing without-approval 2>&1) && code=0 || code=$?
+[ "$code" -eq 1 ] && ! merged && [ ! -e "$MARK" ] && \
+  printf '%s' "$out" | grep -q 'no recorded approval' \
+  && pass "billing fallback waits for the named approval before running project commands" \
+  || fail "an unapproved local check was attempted: $out"
 out=$(run billing 2>&1) && code=0 || code=$?
 [ "$code" -eq 0 ] && [ -f "$MARK" ] && merged \
   && printf '%s' "$out" | grep -q 'ran on this computer, not on GitHub' \
@@ -138,6 +145,9 @@ out=$(FAIL_STEP=1 run billing 2>&1) && code=0 || code=$?
 [ "$code" -eq 1 ] && ! merged && printf '%s' "$out" | grep -q 'Tests failed' \
   && pass "a failing local step holds the merge and names the step" \
   || fail "failing local step returned $code: $out / $(cat "$GH_LOG")"
+(cd "$P" && python3 "$APPROVAL" check "merge pull request 12") \
+  && pass "a failed local check preserves the existing approval for a retry" \
+  || fail "a failed local check spent the approval"
 
 out=$(run real-failure 2>&1) && code=0 || code=$?
 [ "$code" -eq 1 ] && ! merged && [ ! -f "$MARK" ] \
