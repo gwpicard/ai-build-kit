@@ -21,6 +21,8 @@ records the processes, access and recovery the application needs.
 AI Host Kit owns choosing a host, deploying the application and operating
 the live tool. Build reads its records for decisions about a merge.
 
+Follow the walkthrough for [building a new tool](https://gwpicard.github.io/ai-build-kit/new-tool/) or [bringing in an existing tool](https://gwpicard.github.io/ai-build-kit/existing-tool/). Each shows which kit to use and where you review changes.
+
 ## Commands
 
 - `/setup-ai-build-kit` prepares a project for work.
