@@ -14,6 +14,7 @@ Jobs: Supabase Cron and Queues
 Testing: Vitest and Playwright
 Linting: ESLint
 Starter: ../parts/starters/nextjs-supabase
+Project check needs: package.json package-lock.json types/database.ts supabase/config.toml
 Optional parts: none
 Work-team default: no
 Deploy target: Coolify on a rented server, with the Coolify GitHub App connected to the project's repository

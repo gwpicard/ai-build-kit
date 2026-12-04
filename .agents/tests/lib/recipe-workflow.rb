@@ -47,7 +47,7 @@ Dir.mktmpdir('recipe-workflow') do |temporary|
     status = ok ? 'pass' : 'fail'
     # GitHub installs the pinned tools before this step, so a mismatch there is a
     # fault. On a maintainer's computer the step can only report the local tools.
-    if !ok && step['id'] == 'versions' && ENV['GITHUB_ACTIONS'] != 'true'
+    if !ok && step['id'] == 'versions' && ENV['GITHUB_ACTIONS'] != 'true' && ENV['ABK_RECIPE_PINNED_TOOLS'] != '1'
       local = %w[node npm supabase].map { |tool| "#{tool} #{`#{tool} --version 2>/dev/null`.lines.first.to_s.strip}" }
       puts "Skipped on this computer: #{step.fetch('name')}. It has #{local.join(', ')}; GitHub installs the pinned versions."
       ok = true

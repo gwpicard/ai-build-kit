@@ -3,7 +3,8 @@
 #
 # Usage: migrate.sh [--apply] [<project ref>]
 #
-# It links the folder to the project with `supabase link --project-ref`, then
+# An already-linked live project on CLI 3 can use its existing sign-in.
+# Otherwise the script links the folder with `supabase link --project-ref`, then
 # lists what a hosted dry run would change. With --apply it then runs the
 # hosted push once. Without a reference it uses the project the
 # folder is linked to. The database password comes from the file
@@ -14,8 +15,7 @@
 # PREVIEW_DB_PASSWORD_FILE names, never the live one's, and the folder's link
 # is put back as it was on exit.
 #
-# A migration only adds, so the version live now keeps working once it is
-# applied. Applying one changes the live database, so the kit runs --apply on
+# Applying a migration changes the live database, so the kit runs --apply on
 # the live project only after approval naming it, except during a first
 # launch, which the person asked for.
 #
@@ -59,25 +59,49 @@ if [ -n "$live" ] && [ "$ref" != "$live" ]; then
   [ -d supabase/.temp ] && cp -R supabase/.temp "$saved/temp"
   trap 'rm -rf supabase/.temp; [ ! -d "$saved/temp" ] || cp -R "$saved/temp" supabase/.temp; rm -f "$out"; rm -rf "$saved"' EXIT
 fi
-cl_password
-case "$SUPABASE_DB_PASSWORD" in
-  ''|*[[:space:]]*|supabase|supabase\ *|vercel|vercel\ *|curl|curl\ *|npm|npm\ *|npx|npx\ *|git|git\ *|psql|psql\ *|node|node\ *|bash|bash\ *|sh|sh\ *|echo|echo\ *|printf|printf\ *|export|export\ *|cat|cat\ *|rm|rm\ *|pwd|pwd\ *|ls|ls\ *)
-    cl_cannot "the password file does not look like a password" ;;
-esac
+# Only an actual CLI link authorises the passwordless path. cl_ref can also
+# infer a project from its public URL, which does not establish a CLI link.
+if [ "$target" = --remote ] && [ "$ref" = "$live" ] &&
+   [ -z "${DB_PASSWORD_FILE:-}${SUPABASE_DB_PASSWORD:-}" ] &&
+   [ -f supabase/.temp/project-ref ] && [ "$(cat supabase/.temp/project-ref)" = "$ref" ]; then
+  case "$ref" in *[!a-z0-9]*) cl_cannot "The linked project reference is invalid." ;; esac
+  target="--remote=$ref"
+else
+  cl_password
+  case "$SUPABASE_DB_PASSWORD" in
+    ''|*[[:space:]]*|supabase|supabase\ *|vercel|vercel\ *|curl|curl\ *|npm|npm\ *|npx|npx\ *|git|git\ *|psql|psql\ *|node|node\ *|bash|bash\ *|sh|sh\ *|echo|echo\ *|printf|printf\ *|export|export\ *|cat|cat\ *|rm|rm\ *|pwd|pwd\ *|ls|ls\ *)
+      cl_cannot "the password file does not look like a password" ;;
+  esac
 
-supabase link --project-ref "$ref" >"$out" 2>&1 ||
-  { cat "$out" >&2; cl_cannot "The folder could not be linked to the database project, so the migrations could not be read."; }
+  supabase link --project-ref "$ref" >"$out" 2>&1 ||
+    cl_cannot "The folder could not be linked to the database project, so the migrations could not be read."
+fi
 
-supabase db push "$target" --dry-run >"$out" 2>&1 ||
-  { cat "$out" >&2; cl_cannot "The database could not be reached, so the kit cannot tell whether a migration is waiting."; }
+# Some CLI versions update Vault alongside migrations unless asked to skip it.
+# Keep the preview and the approved push scoped to the same operations.
+set -- "$target"
+supabase db push --help >"$out" 2>&1 ||
+  cl_cannot "The kit could not read the migration options for the installed Supabase CLI."
+if grep -Eq '^[[:space:]]*--skip-vault([[:space:]]|$)' "$out"; then
+  set -- "$@" --skip-vault
+fi
+supabase db push "$@" --dry-run </dev/null >"$out" 2>&1 ||
+  cl_cannot "The hosted database could not be read. Check the CLI sign-in or supply its protected database password file."
 cat "$out" >&2
 if grep -qi 'local database is up to date' "$out"; then
   cl_cannot "The dry run reported the local database, so migrations could not run on the hosted project."
 fi
 # The names after "Would push", read without the colour codes a terminal adds.
 esc=$(printf '\033')
-waiting=$(sed "s/$esc\[[0-9;]*m//g" "$out" | awk '/[Ww]ould push/ { on = 1; next } on' |
-  grep -Eo '[0-9]+_[^[:space:]]*\.sql' | paste -sd' ' -)
+# CLI 3 also prints a JSON summary that repeats the list. Only the displayed
+# migration rows belong here. Keep their order when reporting the planned push.
+waiting=$(sed "s/$esc\\[[0-9;]*m//g" "$out" | awk '
+  /[Ww]ould push/ { listing = 1; next }
+  listing && /^[[:space:]]*(•[[:space:]]*)?[0-9]+_[^[:space:]]*\.sql[[:space:]]*$/ {
+    sub(/^[[:space:]]*(•[[:space:]]*)?/, "")
+    sub(/[[:space:]]+$/, "")
+    print
+  }' | paste -sd' ' -)
 if [ -z "$waiting" ] && { grep -qi 'would push' "$out" || ! grep -qi 'up to date' "$out"; }; then
   cl_cannot "Supabase's answer named no migration the kit could read, so it cannot tell whether one is waiting."
 fi
@@ -89,7 +113,7 @@ fi
 
 [ -n "$waiting" ] || cl_pass "The database already had every migration main holds, so nothing was applied."
 cl_approved
-supabase db push "$target" --yes >"$out" 2>&1 ||
-  { cat "$out" >&2; cl_fail "The migrations could not be applied: $waiting. The database is as it was before."; }
+supabase db push "$@" --yes </dev/null >"$out" 2>&1 ||
+  cl_fail "The migration command failed. Some changes may already be live. Run migrate.sh without --apply for this project to see which migrations are still waiting."
 cat "$out" >&2
 cl_pass "Applied these migrations to the database, once: $waiting."

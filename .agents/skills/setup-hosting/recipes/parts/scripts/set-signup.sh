@@ -8,12 +8,10 @@
 # The project's own supabase/config.toml may hold settings written for this
 # computer, such as a local site address, and `supabase config push` would
 # send them all. So this writes a config.toml that declares nothing but
-# `[auth] enable_signup`, in a folder of its own, and pushes that alone:
-# `supabase --workdir <folder> config push --project-ref <ref> --yes`.
+# `[auth] enable_signup`, in a folder of its own, and pushes that alone.
 # Recent versions of the tool leave every setting the file does not declare
 # as it is, but older ones filled in their own defaults for the rest. So it
-# first runs `supabase --workdir <folder> config diff --project-ref <ref>
-# --exit-code`, which changes nothing, and pushes only when the difference
+# first runs a hosted config diff, which changes nothing, and pushes only when the difference
 # names no setting but enable_signup. A tool too old to have `config diff`
 # fails that step, so nothing is pushed. It uses the Supabase command line
 # tool's own sign-in. signup.sh then reads the result.
@@ -39,8 +37,47 @@ folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
 mkdir -p "$folder/supabase"
 printf 'project_id = "%s"\n\n[auth]\nenable_signup = %s\n' "$ref" "$enable" > "$folder/supabase/config.toml"
-supabase --workdir "$folder" config diff --project-ref "$ref" --exit-code > "$folder/diff" 2>/dev/null
-case $? in
+case "$(supabase --version 2>/dev/null)" in
+  2.*) set -- --project-ref "$ref" ;;
+  3.*) set -- "--remote=$ref" --output-format json ;;
+  *) cl_cannot "The kit could not identify a supported Supabase CLI version. Nothing was changed." ;;
+esac
+supabase --workdir "$folder" config diff "$@" --exit-code > "$folder/diff" 2>/dev/null
+diff_status=$?
+case "$diff_status" in 0|2) ;; *) cl_cannot "Supabase could not preview this setting. Nothing was changed." ;; esac
+case "$1" in --remote=*)
+  # CLI 3 includes settings present only on the server in its drift exit code.
+  # Only an explicitly declared update to this project's signup flag can be sent.
+  diff_status=$(python3 - "$folder/diff" "$ref" "$enable" <<'PY'
+import json
+import sys
+
+try:
+    with open(sys.argv[1]) as source:
+        diff = json.load(source)
+    if (diff["schema_version"] != 1 or diff["target"]["project_ref"] != sys.argv[2]
+            or diff["masked"] != [] or diff["unmanaged"] != []
+            or not isinstance(diff["changes"], list)):
+        raise ValueError
+    requested = sys.argv[3] == "true"
+    pending = False
+    for change in diff["changes"]:
+        if change["class"] == "remote_only" and change["declared"] is False:
+            continue
+        if (pending or change["class"] != "update" or change["declared"] is not True
+                or change["path"] != ["auth", "enable_signup"]
+                or change["local"] is not requested or change["remote"] is requested
+                or not isinstance(change["remote"], bool)):
+            raise ValueError
+        pending = True
+    print(2 if pending else 0)
+except (KeyError, TypeError, ValueError, OSError):
+    sys.exit(1)
+PY
+  ) || cl_cannot "The preview did not verify a change limited to public sign-up on this project. Nothing was changed."
+  ;;
+esac
+case "$diff_status" in
   0) result=$(sh "$here/signup.sh" "$want")
      case $? in
        0) cl_pass "Nothing needed changing. $result" ;;
@@ -50,6 +87,7 @@ case $? in
   2) ;;
   *) cl_cannot "The Supabase command line tool could not show what the change would touch, so nothing was changed. If it is older than the one that has \`supabase config diff\`, update it first." ;;
 esac
+if [ "$1" = --project-ref ]; then
 others=$(python3 - "$folder/diff" <<'PY'
 import re, sys
 try:
@@ -74,9 +112,10 @@ case "$others" in
   unknown) cl_cannot "The kit could not tell which settings the change would touch, so nothing was changed." ;;
   *) cl_cannot "The change would also touch other settings on the live project ($others), so nothing was changed. Update the Supabase command line tool, then try again." ;;
 esac
+fi
 cl_approved
-supabase --workdir "$folder" config push --project-ref "$ref" --yes >&2 ||
-  cl_fail "Supabase did not take the change, so sign-up is as it was."
+supabase --workdir "$folder" config push "$@" --yes >/dev/null 2>&1 ||
+  cl_fail "Supabase reported a failure. Read the sign-up setting again before retrying."
 result=$(sh "$here/signup.sh" "$want")
 case $? in
   0) cl_pass "$result" ;;

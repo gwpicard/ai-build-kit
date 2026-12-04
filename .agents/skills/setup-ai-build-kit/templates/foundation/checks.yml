@@ -17,7 +17,7 @@ jobs:
         name: Detect the selected recipe
         shell: bash
         run: |
-          if grep -Eq '^Recipe: nextjs-supabase-on-(vercel|coolify)$' AGENTS.md; then
+          if grep -Eq '^[[:space:]]*([-*][[:space:]]+)?`?(\*\*)?Recipe:(\*\*)?[[:space:]]*`?nextjs-supabase-on-(vercel|coolify)(\.md)?`?[[:space:]]*$' AGENTS.md; then
             echo 'selected=true' >> "$GITHUB_OUTPUT"
           else
             echo 'selected=false' >> "$GITHUB_OUTPUT"

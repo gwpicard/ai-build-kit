@@ -50,3 +50,8 @@ resources and clean-up.
 No new real run was made for these changes. The maintainer decided to release
 v1.2.6 without one. Backup and restore remain untried in a real run; the earlier
 evidence above does not prove the changed steps.
+
+## Supabase CLI 3 migration coverage
+
+The 2026-12-03 hosted migration check used the Vercel recipe. The Coolify
+recipe still awaits a hosted migration run with Supabase CLI 3.4.0.

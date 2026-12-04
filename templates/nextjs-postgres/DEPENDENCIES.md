@@ -1,5 +1,12 @@
 # Dependency audit
 
+## 4 December 2026 follow-up
+
+The component CLI moved to `shadcn` 4.24.0 and the lockfile uses updated
+lint dependencies. A registry audit of the complete starter lockfile returned
+zero advisories, including development tools. The production-only audit also
+returned zero. The public documentation build uses Astro 7.4.14.
+
 On 18 November 2026, `npm audit --package-lock-only --json` with an isolated
 npm cache reported 23 affected package entries: seven moderate and 16 high,
 with none low or critical. The original manifest and lockfile reported 25:

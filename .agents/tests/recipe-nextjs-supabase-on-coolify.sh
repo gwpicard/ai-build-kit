@@ -152,7 +152,7 @@ sed "s/\"commit\":\"$rr_main\"/\"commit\":\"0000000\"/" \
   "$(rr_paste good live-health)" > "$RR_TMP/pasted/stale-live-health"
 printf '## How it stays running\n\nAccess: private\nDeploys on merge: yes, a merge redeploys.\n' > "$RR_TMP/fixture/masterplan.md"
 rr_case 1 good live-check.sh --only commit --pasted-health "$RR_TMP/pasted/stale-live-health"
-rr_said yes "older commit than the latest merge"
+rr_said yes "different commit from the latest merge"
 printf '## How it stays running\n\nAccess: private\nDeploys on merge: no (redeploy by hand).\n' > "$RR_TMP/fixture/masterplan.md"
 rr_case 1 good live-check.sh --only commit --pasted-health "$RR_TMP/pasted/stale-live-health"
 rr_said yes 'coolify-devops companion'

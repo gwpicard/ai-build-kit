@@ -182,6 +182,7 @@ STEP_OF = {
 # older-project gate offer. The names are grouped by the separate approval each
 # gate needs. Settings and branch protection have their own paths.
 GATE_FILES = {
+    "recipe-check": (),
     "secret-scan": (
         ("setup-ai-build-kit/templates/foundation/scan-secrets.sh", ".agents/hooks/scan-secrets.sh"),
         ("setup-ai-build-kit/templates/foundation/scan-secrets.py", ".agents/hooks/scan-secrets.py"),
@@ -204,6 +205,7 @@ GATE_FILES = {
                    ".agents/hooks/git/pre-push"),),
 }
 GATE_WORDS = {
+    "recipe-check": "the recipe’s pull request checks",
     "secret-scan": "the whole-history secret scanner",
     "hooks": "the secret read and redaction hooks",
     "required-check": "the required project check in GitHub Actions",
@@ -274,22 +276,57 @@ def helper_finding(project):
             return [("helper", HELPER, "older than the installed copy")]
     if not os.access(path, os.X_OK):
         return [("helper", HELPER, "not runnable")]
+    skill_location = os.path.realpath(SETUP)
+    root = os.path.realpath(project)
+    if os.path.commonpath([root, skill_location]) == root:
+        skill_location = os.path.relpath(skill_location, root)
     for companion in ("codex-github-check.py", "codex-setup-path"):
         relative = ".agents/tools/" + companion
         target = os.path.join(project, relative)
         if linked_path(project, relative) or (os.path.exists(target) and not os.path.isfile(target)):
             return [("left", relative, "it is a link or not a file, so it was left alone")]
-        expected = ((os.path.realpath(SETUP) + "\n").encode() if companion == "codex-setup-path" else
+        expected = ((skill_location + "\n").encode() if companion == "codex-setup-path" else
                     open(os.path.join(SETUP, "templates", "foundation", companion), "rb").read())
         if not os.path.isfile(target) or open(target, "rb").read() != expected:
             return [("helper", HELPER, "GitHub recovery helper needs refreshing")]
     return []
 
 
+RECIPE_SELECTION = re.compile(
+    r"^\s*(?:[-*]\s+)?`?(?:\*\*)?Recipe:(?:\*\*)?\s*`?([A-Za-z0-9_-]+)(?:\.md)?`?\s*$")
+RECIPE_WORKFLOW = ".github/workflows/check.yml"
+
+
+def workflow_recipe(project):
+    if linked_path(project, "AGENTS.md"):
+        return None
+    names = {m.group(1) for line in read_text(os.path.join(project, "AGENTS.md")).splitlines()
+             if (m := RECIPE_SELECTION.match(line))}
+    if len(names) == 1:
+        recipe = os.path.join(RECIPES, names.pop())
+        if os.path.isfile(os.path.join(recipe, "recipe.md")):
+            return recipe
+    return None
+
+
+def recipe_check_upgrade(project, recipe, mode):
+    return subprocess.run(["sh", os.path.join(SETUP, "scripts", "use-starter.sh"),
+                           mode, recipe, project], capture_output=True, text=True)
+
+
 def gate_findings(project):
     """Find old or missing copies of the gates added after founding."""
     found = []
     for gate, files in GATE_FILES.items():
+        if gate == "recipe-check":
+            recipe = workflow_recipe(project)
+            if recipe and not os.path.isfile(os.path.join(project, RECIPE_WORKFLOW)):
+                attempt = recipe_check_upgrade(project, recipe, "--plan-missing-check")
+                if attempt.returncode:
+                    found.append(("left", RECIPE_WORKFLOW, " ".join(attempt.stderr.splitlines())))
+                else:
+                    found.append(("gate", gate, "recipe workflow missing"))
+            continue
         if gate == "required-check":
             path = os.path.join(project, ".github/workflows/checks.yml")
             if linked_path(project, ".github/workflows/checks.yml"):
@@ -364,6 +401,15 @@ def apply_gates(project, gate):
     if gate not in GATE_FILES:
         print("upgrade-check.py: unknown gate %s" % gate, file=sys.stderr)
         return 2
+    if gate == "recipe-check":
+        recipe = workflow_recipe(project)
+        if not recipe or os.path.lexists(os.path.join(project, RECIPE_WORKFLOW)):
+            print("left\t%s\tcheck already exists or no single installed recipe selected" % RECIPE_WORKFLOW)
+            return 0
+        attempt = recipe_check_upgrade(project, recipe, "--add-missing-check")
+        sys.stdout.write(attempt.stdout)
+        sys.stderr.write(attempt.stderr)
+        return attempt.returncode
     if gate == "required-check":
         return apply_workflow_gate(project)
     for source, relative in GATE_FILES[gate]:
@@ -397,6 +443,10 @@ def apply_workflow_gate(project):
         print("left\t%s\tit is a link or not a file, so it was left alone" % relative)
         return 0
     if not os.path.exists(target):
+        if workflow_recipe(project) and (linked_path(project, RECIPE_WORKFLOW)
+                                         or not os.path.isfile(os.path.join(project, RECIPE_WORKFLOW))):
+            print("left\t%s\tadd the recipe workflow before installing the required project check" % relative)
+            return 0
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(template, encoding="utf-8", newline="") as handle:
             template_text = handle.read()
@@ -529,7 +579,7 @@ def recipe_format_findings(project):
         pass
     out = []
     for number, line in enumerate(lines, 1):
-        found = re.match(r"^\s*(?:[-*]\s+)?`?(?:\*\*)?Recipe:(?:\*\*)?\s*`?([A-Za-z0-9_-]+)(?:\.md)?`?\s*$", line)
+        found = RECIPE_SELECTION.match(line)
         if found and found.group(1) not in declined and os.path.isfile(os.path.join(RECIPES, found.group(1), "recipe.md")):
             out.append(("recipe-format", "AGENTS.md:%d" % number, found.group(1)))
     return out
@@ -1075,6 +1125,11 @@ def sentences(out, project):
         said.append(("settings", " ".join(parts)))
     for finding in by.get("gate", []):
         gate = finding[1]
+        if gate == "recipe-check":
+            said.append((gate, "I can add the recipe’s database, row-access and browser checks to pull requests. "
+                         "Existing tests stay in place. A pull request can turn red if the new checks fail. "
+                         "Shall I add the workflow and its missing check scripts?"))
+            continue
         said.append((gate, "Your project is missing or has an older copy of %s. I can "
                      "refresh %s after your approval; this only changes those project files. "
                      "Shall I?" % (GATE_WORDS[gate], GATE_WORDS[gate])))
@@ -1138,6 +1193,7 @@ STEP_WORDS = {
     "pointers": "the old pointers as they are", "template": "the kit's old lines as they are",
     "fitcheck": "the fit-check section as it is",
     "recipe": "the recipe line as it is",
+    "recipe-check": "the project’s existing checks in place",
     "access": "the access setting unrecorded",
 }
 

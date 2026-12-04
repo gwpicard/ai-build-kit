@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.22.0 <23"
+    "node": ">=22.23.4 <23"
   },
   "scripts": {
     "prebuild": "node scripts/sync-content.mjs",
@@ -14,6 +14,6 @@
   "dependencies": {
     "@astrojs/starlight": "0.42.6",
     "@fontsource-variable/plus-jakarta-sans": "5.3.0",
-    "astro": "7.4.1"
+    "astro": "7.4.14"
   }
 }

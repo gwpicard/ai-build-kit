@@ -14,6 +14,8 @@ Usage, from inside the project:
     approval.py use "<change>" --step
         Before acting: exit 0 and spend the approval when one is recorded for
         exactly this change, exit 1 when none is, exit 2 without --step.
+    approval.py check "<change>"
+        Check that the exact change has an unspent approval, preserving it for use.
     approval.py list
         Print the approvals not yet spent.
 
@@ -89,8 +91,10 @@ def shown_path():
 
 
 def main(argv):
-    if not argv or argv[0] not in ("yes", "use", "list"):
-        return stop('usage: approval.py yes "<change>" --words "<words>" | use "<change>" --step | list', 2)
+    if not argv or argv[0] not in ("yes", "check", "use", "list"):
+        return stop('usage: approval.py yes "<change>" --words "<words>" | check "<change>" | use "<change>" --step | list', 2)
+    if argv[0] == "check" and len(argv) != 2:
+        return stop('usage: approval.py check "<change>"', 2)
     if argv[0] == "use":
         if "--step" not in argv[1:]:
             return stop("a step spends its own approval, so run the step itself", 2)
@@ -138,6 +142,8 @@ def main(argv):
                 stop("if those words approve this change, record them again under the exact name "
                      "and run the step again; ask the person only if they do not.", 1)
             return 1
+        if argv[0] == "check":
+            return 0
         rows.remove(found)
         write(path, rows)
     except OSError as error:

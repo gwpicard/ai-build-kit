@@ -82,7 +82,7 @@ if wanted commit; then
   elif [ "$commit" = "$main" ]; then
     say "Live copy against main: the live copy runs the latest merge on main."
   else
-    gapped "Live copy against main: the live copy runs an older commit than the latest merge on main."
+    gapped "Live copy against main: the live copy runs a different commit from the latest merge on main."
   fi
 fi
 

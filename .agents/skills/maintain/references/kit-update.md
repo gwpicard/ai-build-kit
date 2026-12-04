@@ -1,6 +1,12 @@
 # Finishing a kit update
 
-Before replacement, follow `latest-release.md`'s local-edit check and file-specific approval.
+Follow `latest-release.md` before replacing installed skills. When the new
+skills are already present, finish the project update from those files.
+Keep the person's unfinished edits in place. If they use a separate working
+folder, save the approved update on a branch in this same repository, so
+the next visit can find it. Check the saved branch includes the refreshed
+kit files and excludes the person's edits. If saving fails, report what
+remains in the working folder.
 
 From the project root, run `python3 <installed maintain skill>/scripts/upgrade-check.py`,
 with `--monthly` when the monthly part runs. It changes nothing. Exit 0:
@@ -49,17 +55,4 @@ Give its `say` lines in one reply, in order, and keep to these rules:
 Rerun after each step and at the end. Record one dated
 changelog line saying what was done and what was declined.
 
-Checks reading kit files: [project-checks.md](project-checks.md).
-
-## The Codex start check
-
-In Codex, offer the session-start GitHub check to an older project missing
-it, once the tree is clean. With approval naming `.codex/hooks.json` and
-`.agents/tools/codex-github-check.py`, run the installed
-`setup-ai-build-kit` skill's `scripts/setup-codex.py` with `--hooks`, explain that
-the person trusts the project and reviews the hook with `/hooks`, then
-restarts, and with approval add the template's check-before-work rule to the
-top of AGENTS.md. Never bypass the review. A hook pointing at a former
-project location is offered the same repair. The marked shell block is
-updated or removed with `--shell-install` or `--shell-remove` only with approval
-naming the shell file. Never repeat a declined shell offer.
+For the required GitHub check after adding a recipe workflow, project checks that read kit files and the Codex session-start hook offer, follow [project-checks.md](project-checks.md).
