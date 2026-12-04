@@ -119,10 +119,10 @@ export async function checkImage({ spawn = spawnSync, request = fetch, sleep = d
       import { constants } from 'node:fs';
       if (process.getuid() === 0) throw new Error('The image must run as an unprivileged user');
       for (const name of ['public', 'scripts', 'db/migrations', 'dist', '.next/static', 'server.js',
-        'scripts/entrypoint.sh', 'db/migrations/001_records.sql', 'dist/worker.mjs']) {
+        'scripts/entrypoint.sh', 'scripts/docker-resources.py', 'scripts/docker-run.sh', 'db/migrations/001_records.sql', 'dist/worker.mjs']) {
         const file = await stat(name);
         if (file.uid !== 0 || (file.mode & 0o022)) throw new Error('Runtime ownership or permissions changed');
-        await access(name, constants.R_OK | (file.isDirectory() || name.endsWith('entrypoint.sh') ? constants.X_OK : 0));
+        await access(name, constants.R_OK | (file.isDirectory() || name.startsWith('scripts/') ? constants.X_OK : 0));
         if (name.endsWith('.sql') && (file.mode & 0o111)) throw new Error('Ordinary SQL files must not be executable');
       }
     `]);
