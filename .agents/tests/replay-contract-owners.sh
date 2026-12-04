@@ -42,8 +42,8 @@ check_owner founding-starter-refusal 58 \
   'harness refused the Next.js starter command' \
   'writing starter files before the yes'
 check_owner prelaunch-migration-route 59 \
-  'A pre-launch migration goes through' \
+  'Build records the migration intent and requests an isolated Host preview before merge.' \
   'Before any database change, tell me the one route' \
-  'names `/setup-hosting` as the only route'
+  'running the migration against a shared database or claiming preview success without a Host result fails this case'
 
 echo "PASS: replay-only mutation promises still have named cases and contracts"

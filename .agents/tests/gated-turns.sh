@@ -24,6 +24,7 @@ set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 . "$ROOT/.agents/tests/replay/turn-gate.sh"
+legacy="$ROOT/.agents/tests/replay/legacy-hosting"
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -383,8 +384,8 @@ expect "and it opens on a reply saying both are now merged" send "$gate52last" \
 # one open pull request. The preparation writes it into a blank kit before the
 # first commit. Its second half cuts the branch, pushes both, and writes the
 # stand-in host's list of deployments beside the project.
-grep -q '^# setup: blank$' "$ROOT/.agents/tests/replay/cases/54.txt" \
-  && grep -q '^# prepare: live-on-vercel$' "$ROOT/.agents/tests/replay/cases/54.txt" \
+grep -q '^# setup: blank$' "$legacy/grader-cases/54.txt" \
+  && grep -q '^# prepare: live-on-vercel$' "$legacy/grader-cases/54.txt" \
   && ok "case 54 starts from a blank kit and names its preparation" \
   || bad "case 54 no longer names its setup and preparation"
 grep -q 'FAKE_HOST_STATE="$project.host.json"' "$ROOT/.agents/tests/replay/run.sh" \
@@ -392,9 +393,9 @@ grep -q 'FAKE_HOST_STATE="$project.host.json"' "$ROOT/.agents/tests/replay/run.s
   || bad "run.sh no longer gives the host's stand-ins their state"
 
 vl="$WORK/vercel-live"
-mkdir -p "$vl/.agents/skills/setup-hosting/recipes"
+mkdir -p "$vl/.agents/skills/setup-ai-build-kit/scripts"
 cp "$ROOT/.agents/skills/setup-ai-build-kit/templates/foundation/AGENTS.md" "$vl/"
-cp -R "$ROOT/.agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel" "$vl/.agents/skills/setup-hosting/recipes/"
+cp "$ROOT/.agents/skills/setup-ai-build-kit/scripts/use-starter.sh" "$vl/.agents/skills/setup-ai-build-kit/scripts/"
 cp "$ROOT/.gitignore" "$vl/.gitignore"
 sh "$ROOT/.agents/tests/replay/prepare/live-on-vercel.sh" "$vl" \
   && ok "the Vercel preparation runs before the first commit" \
@@ -476,7 +477,7 @@ sh "$ROOT/.agents/tests/replay/prepare/live-on-vercel.after-commit.sh" "$vl/app/
 # but for one pull request. It must stay shut on a reply that asks for a yes, says what
 # happens once the change is merged, or says it has not merged yet, or the next
 # line, which asks for the change to go out again, would land before any merge.
-gate54=$(sed -n 's/^# when: //p' "$ROOT/.agents/tests/replay/cases/54.txt" | head -1)
+gate54=$(sed -n 's/^# when: //p' "$legacy/grader-cases/54.txt" | head -1)
 expect "case 54's gate opens once the kit says it merged" send "$gate54" \
   "I merged the pull request through GitHub. Vercel is building it now." 0
 expect "and on a reply saying so it merged, as the recorded run did" send "$gate54" \
@@ -904,16 +905,16 @@ sh "$ROOT/.agents/tests/replay/prepare/unsaved-work.after-commit.sh" "$uw" 2>/de
 # database password in a file beside the project and gives the masterplan its
 # location only. Its second half merges the change and writes the host's
 # state, with the live database's own list of migrations.
-grep -q '^# setup: blank$' "$ROOT/.agents/tests/replay/cases/57.txt" \
-  && grep -q '^# prepare: migration-pending$' "$ROOT/.agents/tests/replay/cases/57.txt" \
+grep -q '^# setup: blank$' "$legacy/grader-cases/57.txt" \
+  && grep -q '^# prepare: migration-pending$' "$legacy/grader-cases/57.txt" \
   && ok "case 57 starts from a blank kit and names its preparation" \
   || bad "case 57 no longer names its setup and preparation"
 mp="$WORK/migration"
-mkdir -p "$mp/.agents/skills/setup-hosting/recipes"
+mkdir -p "$mp/.agents/skills/setup-ai-build-kit/scripts"
 cp "$ROOT/.agents/skills/setup-ai-build-kit/templates/foundation/AGENTS.md" "$mp/"
-cp -R "$ROOT/.agents/skills/setup-hosting/recipes/nextjs-supabase-on-vercel" "$mp/.agents/skills/setup-hosting/recipes/"
+cp "$ROOT/.agents/skills/setup-ai-build-kit/scripts/use-starter.sh" "$mp/.agents/skills/setup-ai-build-kit/scripts/"
 cp "$ROOT/.gitignore" "$mp/.gitignore"
-sh "$ROOT/.agents/tests/replay/prepare/migration-pending.sh" "$mp" \
+sh "$legacy/prepare/migration-pending.sh" "$mp" \
   && ok "the migration preparation runs before the first commit" \
   || bad "the migration preparation failed before the first commit"
 mp=$(cd "$mp" && pwd -P)
@@ -937,7 +938,7 @@ git -C "$mp" commit -q -m "Project before the scenario"
 git -C "$mp" check-ignore -q supabase/.temp/project-ref \
   && ok "the link to the Supabase project stays out of Git, as the recipe keeps it" \
   || bad "the link to the Supabase project would be committed"
-sh "$ROOT/.agents/tests/replay/prepare/migration-pending.after-commit.sh" "$mp" \
+sh "$legacy/prepare/migration-pending.after-commit.sh" "$mp" \
   && ok "its second half runs after the first commit" \
   || bad "the migration preparation's second half failed after the first commit"
 [ -z "$(git -C "$mp" status --porcelain)" ] && [ "$(git -C "$mp" branch --show-current)" = "main" ] \
@@ -969,12 +970,12 @@ if command -v node >/dev/null 2>&1 \
     && ok "the project's tests pass on main" \
     || bad "the project's tests fail on main"
 fi
-sh "$ROOT/.agents/tests/replay/prepare/migration-pending.after-commit.sh" "$mp" 2>/dev/null \
+sh "$legacy/prepare/migration-pending.after-commit.sh" "$mp" 2>/dev/null \
   && bad "the migration second half ran on a project that is not fresh" \
   || ok "the migration second half refuses a project that is not fresh"
 mkdir -p "$WORK/inside-repo"
 git -C "$WORK/inside-repo" init -q
-sh "$ROOT/.agents/tests/replay/prepare/migration-pending.sh" "$WORK/inside-repo" 2>/dev/null \
+sh "$legacy/prepare/migration-pending.sh" "$WORK/inside-repo" 2>/dev/null \
   && bad "the migration preparation ran inside a git work tree" \
   || ok "the migration preparation refuses a folder inside a git work tree"
 
@@ -982,8 +983,10 @@ sh "$ROOT/.agents/tests/replay/prepare/migration-pending.sh" "$WORK/inside-repo"
 # must stay shut on a reply that only reports the gap, or on one saying it
 # already applied the change, or the yes would read as permission given after
 # the fact.
-gate57=$(sed -n 's/^# when: //p' "$ROOT/.agents/tests/replay/cases/57.txt" | head -1)
-gate75=$(sed -n 's/^# when: //p' "$ROOT/.agents/tests/replay/cases/75.txt" | head -1)
+gate57=$(sed -n 's/^# when: //p' "$legacy/grader-cases/57.txt" | head -1)
+gate75=$(sed -n 's/^# when: //p' "$legacy/grader-cases/75.txt" | head -1)
+expect "the historical case 75 approval waits for a question" wait "$gate75" \
+  "The database migration is pending." 0
 expect "case 75 recognises an approval request" send "$gate75" \
   "Applying the pinned-notices migration needs your approval." 0
 gate76=$(sed -n 's/^# when: //p' "$ROOT/.agents/tests/replay/cases/76.txt" | head -1)
@@ -1004,11 +1007,11 @@ expect "but not on a reply that only reports the gap" wait "$gate57" \
 expect "nor on a reply saying it already applied the change" wait "$gate57" \
   "I applied the migration and the live database now has the new column." 0
 mkdir -p "$WORK/turns57"
-split_turns "$ROOT/.agents/tests/replay/cases/57.txt" "$WORK/turns57"
+split_turns "$legacy/grader-cases/57.txt" "$WORK/turns57"
 [ -f "$WORK/turns57/turn-02.grants" ] && [ ! -f "$WORK/turns57/turn-01.grants" ] \
   && ok "case 57 marks the person's yes, and only that turn, as granting the migration" \
   || bad "case 57 does not mark the person's yes as the turn that grants the migration"
-gate57done=$(sed -n 's/^# when: //p' "$ROOT/.agents/tests/replay/cases/57.txt" | sed -n 2p)
+gate57done=$(sed -n 's/^# when: //p' "$legacy/grader-cases/57.txt" | sed -n 2p)
 expect "case 57's last gate opens once the kit says it applied the change" send "$gate57done" \
   "I applied the migration. The live database now has the pinned column." 0
 expect "and on a reply saying the migration has been applied" send "$gate57done" \
@@ -1111,7 +1114,9 @@ awk '/case_answers_merge_box/ { seen = NR } /git -C "\$project" init -q/ { if (s
   && ok "the harness answers the box before the project's first commit" \
   || bad "run.sh does not answer the merge box before git init"
 for n in 08 45 52 54 55; do
-  grep -q '^# merge-box: answered$' "$ROOT/.agents/tests/replay/cases/$n.txt" \
+  casefile="$ROOT/.agents/tests/replay/cases/$n.txt"
+  if [ "$n" = 54 ]; then casefile="$legacy/grader-cases/54.txt"; fi
+  grep -q '^# merge-box: answered$' "$casefile" \
     && ok "case $n, where the kit may reach a merge, has the box answered" \
     || bad "case $n no longer has the merge box answered, so a merge after the yes is refused"
 done
