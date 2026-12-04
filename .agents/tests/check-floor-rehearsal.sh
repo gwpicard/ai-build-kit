@@ -95,27 +95,28 @@ bootstrap_review_reader "$PROJECT"
 cp "$REVIEW_CHECK" "$PROJECT/.agents/hooks/check-review.sh"
 
 
-# The edit founding makes: the placeholder step goes, and install, type check,
-# lint and test go in its place, each as its own named step.
-awk -v tc="$type_check" -v li="$lint" '
-  /- name: (Locate the recipe project check|Install and test)/ { skipping = 1 }
-  skipping { next }
-  { print }
-  END {
-    print "      - name: Install"
-    print "        run: python3 -m pip install mypy ruff"
-    print "      - name: Type check"
-    print "        run: |"
-    print "          " tc
-    print "      - name: Lint"
-    print "        run: " li
-    print "      - name: Test"
-    print "        run: python3 -m unittest"
-  }
-' "$TEMPLATE" > "$PROJECT/.github/workflows/checks.yml"
-
-grep -q 'placeholder' "$PROJECT/.github/workflows/checks.yml" &&
-  fail "the placeholder step survived the edit"
+# The kit owns project-check. The founded project owns its language-specific build-check.
+write_workflows() {
+  cp "$TEMPLATE" "$PROJECT/.github/workflows/checks.yml"
+  cat > "$PROJECT/.github/workflows/check.yml" <<YAML
+name: Build
+on: [push, pull_request]
+jobs:
+  build-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install
+        run: $1
+      - name: Type check
+        run: |
+          $type_check
+      - name: Lint
+        run: $lint
+      - name: Test
+        run: $2
+YAML
+}
+write_workflows 'python3 -m pip install mypy ruff' 'python3 -m unittest'
 
 cat > "$PROJECT/pricing.py" <<'PY'
 def total(price: int, count: int) -> int:
@@ -171,14 +172,16 @@ chmod +x "$WORK/bin/gh"
 run_check() {
   event_name=${1:-pull_request}
   # Keep each command in a file, so a multiline YAML block stays one step.
-  ruby -ryaml - "$PROJECT/.github/workflows/checks.yml" "$WORK" <<'RUBY' > "$WORK/steps"
-workflow, work = ARGV
-YAML.load_file(workflow).fetch("jobs").fetch("project-check").fetch("steps").each_with_index do |step, index|
-  next unless step.key?("run")
-  next if step["id"] == "recipe"
-  command = File.join(work, "step-#{index}.sh")
-  File.write(command, step.fetch("run"))
-  puts [step.fetch("name"), step.fetch("if", ""), command].join("\034")
+  ruby -ryaml - "$PROJECT/.github/workflows" "$WORK" <<'RUBY' > "$WORK/steps"
+workflows, work = ARGV
+{'checks.yml' => 'project-check', 'check.yml' => 'build-check'}.each do |file, job|
+  steps = YAML.load_file(File.join(workflows, file)).fetch('jobs').fetch(job).fetch('steps')
+  steps.each_with_index do |step, index|
+    next unless step.key?('run')
+    command = File.join(work, "#{job}-step-#{index}.sh")
+    File.write(command, step.fetch('run'))
+    puts [step.fetch('name'), step.fetch('if', ''), command].join("\034")
+  end
 end
 RUBY
   separator=$(printf '\034')
@@ -343,7 +346,7 @@ status=0; place --apply || status=$?
 cmp -s "$TEST_CHECK" "$PROJECT/.agents/hooks/check-tests.sh" || fail "the hook was not added"
 grep -q 'fetch-depth: 0' "$PROJECT/.github/workflows/checks.yml" || fail "the workflow still does not fetch full history"
 grep -q 'sh .agents/hooks/check-tests.sh' "$PROJECT/.github/workflows/checks.yml" || fail "the test-check step was not added"
-grep -q 'Detect the selected recipe' "$PROJECT/.github/workflows/checks.yml" || fail "the recipe check was lost"
+grep -q 'build-check:' "$PROJECT/.github/workflows/checks.yml" || fail "the required build-check guard was lost"
 grep -q 'sh .agents/hooks/check-review.sh' "$PROJECT/.github/workflows/checks.yml" || fail "the review check was lost"
 status=0; place || status=$?
 [ "$status" = 0 ] && [ ! -s "$WORK/place-output" ] || fail "a second look still found something missing (exit $status)"
@@ -453,24 +456,7 @@ cp "$TEST_CHECK" "$PROJECT/.agents/hooks/check-tests.sh"
 bootstrap_review_reader "$PROJECT"
 cp "$REVIEW_CHECK" "$PROJECT/.agents/hooks/check-review.sh"
 
-awk -v tc="$type_check" -v li="$lint" '
-  /- name: (Locate the recipe project check|Install and test)/ { skipping = 1 }
-  skipping { next }
-  { print }
-  END {
-    print "      - name: Install"
-    print "        run: npm install"
-    print "      - name: Type check"
-    print "        run: |"
-    print "          " tc
-    print "      - name: Lint"
-    print "        run: " li
-    print "      - name: Test"
-    print "        run: npx tsx --test src/pricing.test.ts"
-  }
-' "$TEMPLATE" > "$PROJECT/.github/workflows/checks.yml"
-grep -q 'placeholder' "$PROJECT/.github/workflows/checks.yml" &&
-  fail "the placeholder step survived the edit"
+write_workflows 'npm install' 'npx tsx --test src/pricing.test.ts'
 
 cat > "$PROJECT/package.json" <<'JSON'
 {

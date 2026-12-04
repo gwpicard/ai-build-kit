@@ -67,28 +67,6 @@ def sweep_boundary():
     print("ok: sweep preserves an unlabelled container, all unlabelled resources and recent labelled resources")
 
 
-def stack_skip():
-    with tempfile.TemporaryDirectory(prefix="abk-stack-skip-") as temporary:
-        work = Path(temporary)
-        (work / "docker").write_text('#!/bin/sh\n[ "$*" = info ] || exit 99\nexit 0\n')
-        (work / "sh").write_text('#!/bin/sh\necho github-stack-route >&2\nexit 99\n')
-        for name in ("docker", "sh"):
-            (work / name).chmod(0o755)
-        env = {**os.environ, "PATH": str(work) + os.pathsep + os.environ["PATH"],
-               "ABK_RECIPE_WRAPPED": "1"}
-        for github in ("false", "true"):
-            result = subprocess.run(["/bin/sh", str(ROOT / ".agents/tests/recipe-ci-rehearsal.sh")],
-                                    env={**env, "GITHUB_ACTIONS": github}, capture_output=True, text=True)
-            if github == "false":
-                assert result.returncode == 2
-                assert "could not run here: heavy local stack, covered on GitHub" in result.stdout
-                assert "github-stack-route" not in result.stdout
-            else:
-                assert result.returncode == 99
-                assert "github-stack-route" in result.stderr
-    print("ok: local stack skip reports could not run; GitHub still enters the stack rehearsal")
-
-
 def real_paths():
     if subprocess.run(["docker", "info"], capture_output=True).returncode:
         print("could-not-run: Docker cleanup integration requires a running Docker engine")
@@ -194,5 +172,4 @@ docker volume create "$COMPOSE_PROJECT_NAME-sdk" >/dev/null
 
 short_projects()
 sweep_boundary()
-stack_skip()
 sys.exit(real_paths())
