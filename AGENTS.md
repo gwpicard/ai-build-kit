@@ -79,6 +79,13 @@ plainly that the two disagree.
 - `.agents/tools/build-release.sh <version> <new-folder>` assembles a public
   release outside this repository.
 
+Before pushing a split revision, also run
+`python3 .agents/tools/check-host-record-vendor.py --published-release` from
+that saved checkout. It covers the released dependency and proof that the
+cross-kit CI job requires. Keep work local while a required gate is known to
+fail or could not run. Resolve the cause and confirm that the checked tree
+still matches the commit before pushing.
+
 A test checks an outcome, never a sentence. Shell checks own boundaries and
 scripts; replays own behaviour.
 
