@@ -157,7 +157,7 @@ their required check names until the change has been rehearsed.
 ## Portable hosting handover
 
 AI Host Kit's host record schema is vendored unchanged
-from its [contracts](https://github.com/gwpicard/ai-host-kit/tree/a172298230825e1e67bce2bcb3e8432ad6965589/contracts).
+from its [published contracts](https://github.com/gwpicard/ai-host-kit/tree/v1.0.0/contracts).
 The merge reader follows its value-free diagnostics, timestamp validation and
 obvious-secret scan. The [pin](../.agents/skills/merge/contracts/ai-host-kit/upstream.json)
 records the schema's origin and byte fingerprints. The local suite checks
@@ -169,7 +169,7 @@ AI Build Kit owns the adopted contract. The adoption closes descriptive secret
 entries, constrains references and defines the four requests beside the schema.
 It also permits a null staff directory for email-only or unfinished sign-in.
 
-The unreleased plain Postgres template's SMTP function follows Nodemailer's
+The plain Postgres template's SMTP function follows Nodemailer's
 [SMTP transport](https://nodemailer.com/smtp) and
 [message controls](https://nodemailer.com/message). It requires TLS outside local
 tests, prevents attachment file and URL access, and omits message content from logs.
