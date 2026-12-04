@@ -646,8 +646,13 @@ settings.
 
 ## Trying unreleased work as a person would
 
-Build the candidate outside the repository with `.agents/tools/build-release.sh
-v0.0.0-preview <new-folder>`. Rehearse a shared installation and an agent
+Choose a new folder outside the repository and build the candidate there.
+
+```sh
+.agents/tools/build-release.sh v0.0.0-preview.1 /private/tmp/abk-split-preview
+```
+
+Rehearse a shared installation and an agent
 plugin installation in separate disposable projects. Each Build installation
 must expose five commands. Found a new tool through its installed skill, then
 confirm the starter includes the handover schema and the host record reader.
@@ -657,6 +662,12 @@ Before promotion, verify the public release returned by AI Host Kit, the
 schema pin and the real-run recipe proof. The preparation workflow refuses a
 draft or prerelease, a mismatched tag or schema, and a missing proof outcome.
 Prepare the compatibility release separately from this ownership cut.
+
+Use disposable local project folders. Record the paths you created before testing.
+When the rehearsal finishes, review those paths and move only the disposable
+copies to the Bin. Keep the results and any unfinished investigation. A hosted
+trial uses its own Host Kit retirement plan and approval.
+
 
 ## Local leftovers
 
