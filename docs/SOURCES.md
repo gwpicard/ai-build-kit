@@ -69,9 +69,9 @@ The private socket labels SDK-created resources before they reach the daemon.
 | [Vulture](https://github.com/jendrikseipp/vulture) and [lizard](https://github.com/terryyin/lizard) | Report only what a tool is certain of and use its stated complexity limit. | `.agents/skills/quality-checks/scripts/quality.py`, `.agents/skills/quality-checks/references/trim.md`. |
 | [sentrux](https://github.com/sentrux/sentrux), [ArchUnit](https://www.archunit.org/), and [import-linter](https://github.com/seddonym/import-linter/blob/main/docs/contract_types/protected.md) | Enforce rules that restrict which parts of the code may access other parts. | `.agents/skills/quality-checks/references/boundary-rules.md`. |
 | [Semantic code clone detection study](https://arxiv.org/abs/2606.25272) | Limit the quarterly duplication check to copied code. | `.agents/skills/quality-checks/references/waste-read.md`. |
-| [ESLint ignore files](https://eslint.org/docs/latest/use/configure/ignore) | Exclude installed kit files from project linting, which checks code against style and error rules. | `.agents/skills/maintain/references/project-checks.md`, `.agents/skills/setup-hosting/recipes/parts/starters/nextjs-supabase/eslint.config.mjs`. |
+| [ESLint ignore files](https://eslint.org/docs/latest/use/configure/ignore) | Exclude installed kit files from project linting, which checks code against style and error rules. | `.agents/skills/maintain/references/project-checks.md`, the historical Supabase starter and the current `templates/nextjs-postgres/eslint.config.mjs`. |
 | [Agentless](https://dl.acm.org/doi/full/10.1145/3715754), [LLM-guided bisection](https://arxiv.org/abs/2511.18854), [Cursor Debug Mode](https://cursor.com/blog/debug-mode), and [SWE-Doctor](https://arxiv.org/abs/2607.00990) | Reproduce a fault, identify the saved change that caused it, and remove temporary diagnostic code. | `.agents/skills/repair/references/reproduce.md`, `.agents/skills/repair/references/fixing.md`. |
-| [OneUptime's structured logging guide](https://oneuptime.com/blog/post/2026-01-25-structured-logging-best-practices/view) | Record each request’s actions in a consistent format, without sensitive content. | The request logging check before launch, `.agents/skills/setup-hosting/scripts/run-recipe.sh`; `.agents/skills/repair/references/reproduce.md` uses those logs. |
+| [OneUptime's structured logging guide](https://oneuptime.com/blog/post/2026-01-25-structured-logging-best-practices/view) | Record each request’s actions in a consistent format, without sensitive content. | The earlier Build hosting recipes used this guide for request logging. The repair instructions use logs to investigate failures in `.agents/skills/repair/references/reproduce.md`. |
 | [ImpossibleBench](https://arxiv.org/abs/2510.20270) and [tests written after code inherit its flaws](https://arxiv.org/abs/2410.21136) | Keep existing tests fixed; explain why a test changes. | `.agents/skills/setup-ai-build-kit/templates/foundation/check-tests.sh`. |
 | [Martin Fowler and Birgitta Boeckeler, Harness Engineering for Coding Agent Users](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html) | Use automated checks for testable rules and written instructions for decisions requiring judgement. | `docs/PHILOSOPHY.md`, `.agents/skills/quality-checks/SKILL.md`. |
 
@@ -104,10 +104,10 @@ The private socket labels SDK-created resources before they reach the daemon.
 
 | Source | Contribution | Where it is in the kit |
 |---|---|---|
-| [coolify-devops](https://github.com/KasperHonore/coolify-devops) | Define a hosting request that the person passes to the server administrator. | `.agents/skills/setup-hosting/recipes/nextjs-supabase-on-coolify/hosting-request.md`. |
+| [coolify-devops](https://github.com/KasperHonore/coolify-devops) | Define a hosting request that the person passes to the server administrator. | The hosting request in the earlier [Build hosting release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6). |
 | [Google's SRE book](https://sre.google/sre-book/table-of-contents/), [DORA delivery metrics](https://dora.dev/guides/dora-metrics/), and [Continuous Delivery](https://continuousdelivery.com/) | Treat recovery as a separate step and check the live copy after a release. | `.agents/skills/live-copy/SKILL.md`, `.agents/skills/merge/scripts/merge.py`. |
 | [BoringStack](https://boringstack.xyz/) and [Boring Stack](https://boringstack.org/) | Use a short menu of proven defaults and treat an empty project as a normal start. | `.agents/skills/setup-hosting/recipes/`, `.agents/skills/setup-ai-build-kit/references/completion-report.md`. |
-| [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar) | Review tools on a fixed cycle and date each review. | [.agents/maintainer-skills/stack-research/SKILL.md](https://github.com/gwpicard/ai-build-kit/blob/main/.agents/maintainer-skills/stack-research/SKILL.md). |
+| [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar) | Review tools on a fixed cycle and date each review. | [Quarterly maintenance](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/maintain/references/quarterly.md). |
 | [Intercom, The Safety of Speed](https://www.intercom.com/blog/the-safety-of-speed-shipping-code-at-intercom) | Plan rollback explicitly and keep changes small. | `.agents/skills/live-copy/SKILL.md`, `.agents/skills/build-piece/references/build-limits.md`. |
 | [OpenAI, harness engineering](https://www.infoq.com/news/2026/02/openai-harness-engineering-codex/) | Review documentation for descriptions that no longer match the code. | `.agents/skills/quality-checks/references/document-read.md`. |
 
@@ -127,9 +127,10 @@ points at the Tailwind 4 CSS file. The starter uses the plugin's own
 `no-unknown-classes` and `no-conflicting-classes` rules.
 
 [Playwright's axe guide](https://playwright.dev/docs/accessibility-testing)
-supplies the sign-in scan in `e2e/accessibility.spec.ts`. A separate assertion
-checks that the email label is visible, since axe accepts labels hidden from
-sight. Passing these checks does not prove a screen is accessible.
+supplies the starter's workspace-page scan in `e2e/health.spec.ts`. A separate
+maintainer rehearsal checks a sign-in form and its visible email label, since
+axe accepts labels hidden from sight. Passing these checks does not prove a
+screen is accessible.
 
 | Source | Contribution | Where it is in the kit |
 |---|---|---|
@@ -143,21 +144,21 @@ Copyright © 2023 W3C®. This software or document includes material copied from
 
 ## Project checks in CI
 
-The database check's service exclusions, bootstrap settings and registry choice
+References to the earlier hosting recipes in this register preserve their sources and licences. Their files and dated proofs remain in the corresponding public Build releases.
+
+The earlier Supabase database check's service exclusions, bootstrap settings and registry choice
 follow the [pinned CLI's implementation](https://github.com/supabase/cli/tree/v2.117.0/apps/cli/src/commands/start).
-The shared stack evidence in
-`.agents/skills/setup-hosting/recipes/parts/nextjs-supabase-stack.md` links the
-individual sources and records why each service or job is needed.
+The [archived Build release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6) contains the original shared stack evidence in its Supabase recipe.
 
 [GitHub's branch protection guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-warns that job names must be unique across workflows. The starter reports
-`recipe-check` beside the foundation's `project-check`, and the branch
-protection script requires both for a recipe project.
+warns that job names must be unique across workflows. The portable starter reports
+`build-check` beside the foundation’s `project-check`. Existing projects keep
+their required check names until the change has been rehearsed.
 
 ## Portable hosting handover
 
 AI Host Kit's host record schema is vendored unchanged
-from its [contracts](https://github.com/gwpicard/ai-host-kit/tree/621011b0cbe38ec046f26a9b9f6334f1b5549fa9/contracts).
+from its [published contracts](https://github.com/gwpicard/ai-host-kit/tree/v1.0.0/contracts).
 The merge reader follows its value-free diagnostics, timestamp validation and
 obvious-secret scan. The [pin](../.agents/skills/merge/contracts/ai-host-kit/upstream.json)
 records the schema's origin and byte fingerprints. The local suite checks
@@ -169,7 +170,7 @@ AI Build Kit owns the adopted contract. The adoption closes descriptive secret
 entries, constrains references and defines the four requests beside the schema.
 It also permits a null staff directory for email-only or unfinished sign-in.
 
-The unreleased plain Postgres template's SMTP function follows Nodemailer's
+The plain Postgres template's SMTP function follows Nodemailer's
 [SMTP transport](https://nodemailer.com/smtp) and
 [message controls](https://nodemailer.com/message). It requires TLS outside local
 tests, prevents attachment file and URL access, and omits message content from logs.

@@ -33,6 +33,7 @@ import io
 import json
 import os
 import re
+import runpy
 import subprocess
 import sys
 import tarfile
@@ -48,6 +49,15 @@ COMMENT = ("The kit files a released whole copy carried, by path, each as the fi
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()[:16]
+
+
+def remember_hosting_tree(files, trees):
+    prefix = ".agents/skills/setup-hosting/"
+    if prefix + "SKILL.md" in files:
+        leftovers = os.path.join(os.path.dirname(RECORD), "kit-leftovers.py")
+        tree_digest = runpy.run_path(leftovers)["tree_digest"]
+        trees.add(tree_digest({path[len(prefix):]: hashlib.sha256(data).digest() for path, data in files.items()
+                               if path.startswith(prefix)}))
 
 
 def wanted(path):
@@ -106,6 +116,7 @@ def main(argv):
     versions = set(record.get("versions", []))
     known = {path: set(hashes) for path, hashes in record.get("files", {}).items()}
     skill_paths = record.get("skill_paths", {})
+    hosting_trees = set(record.get("hosting_trees", []))
     for source in args.sources:
         if os.path.isdir(source):
             files = from_folder(source)
@@ -115,6 +126,7 @@ def main(argv):
             raise SystemExit("record-released-copies: no such archive or folder: %s" % source)
         if not files:
             raise SystemExit("record-released-copies: %s holds none of the kit's own files" % source)
+        remember_hosting_tree(files, hosting_trees)
         version = version_of(source, files)
         versions.add(version)
         skill_paths[version] = sorted(path[len(".agents/skills/"):] for path in files
@@ -128,12 +140,16 @@ def main(argv):
         ref = "refs/tags/" + tag
         names = subprocess.check_output(
             ["git", "-C", ROOT, "ls-tree", "-r", "--name-only", "-z", ref, "--", ".agents/skills/"])
+        hosting_files = {}
         for raw in names.split(b"\0"):
             if not raw:
                 continue
             path = os.fsdecode(raw)
             data = subprocess.check_output(["git", "-C", ROOT, "show", ref + ":" + path])
             known.setdefault(path, set()).add(digest(data))
+            if path.startswith(".agents/skills/setup-hosting/"):
+                hosting_files[path] = data
+        remember_hosting_tree(hosting_files, hosting_trees)
 
     def order(version):
         return tuple(int(part) for part in version[1:].split("."))
@@ -142,6 +158,7 @@ def main(argv):
         "comment": COMMENT,
         "versions": sorted(versions, key=order),
         "skill_paths": {version: skill_paths[version] for version in sorted(skill_paths, key=order)},
+        "hosting_trees": sorted(hosting_trees),
         "files": {path: sorted(hashes) for path, hashes in sorted(known.items())},
     }
     text = json.dumps(out, indent=1, sort_keys=False) + "\n"

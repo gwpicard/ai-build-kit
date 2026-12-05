@@ -25,7 +25,7 @@ test('browser reaches the starter on its selected port', async ({ page, baseURL 
   const port = new URL(baseURL!).port;
   expect(port).not.toBe('3000');
   if (process.env.EXPECTED_BROWSER_PORT) expect(port).toBe(process.env.EXPECTED_BROWSER_PORT);
-  await page.goto('/login');
+  await page.goto('/field-rehearsal');
   expect(new URL(page.url()).port).toBe(port);
   await expect(page.getByLabel('Email address')).toBeVisible();
 });

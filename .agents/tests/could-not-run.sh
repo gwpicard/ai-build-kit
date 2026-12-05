@@ -67,9 +67,9 @@ exit 99
 STUB
 chmod +x "$WORK/bin/docker" "$WORK/bin/sh"
 run env PATH="$WORK/bin:$PATH" DOCKER_CALLS="$WORK/docker-calls" \
-  /bin/sh "$ROOT/.agents/tests/recipe-ci-rehearsal.sh"
+  /bin/sh "$ROOT/.agents/tests/docker-cleanup.sh"
 [ "$status" -eq 2 ] || fail "unavailable Docker did not return 2"
-grep -q '^could-not-run: .*Docker' "$WORK/out" || fail "missing Docker reason"
+grep -q '^could-not-run: Docker cleanup integration requires a running Docker engine' "$WORK/out" || fail "missing Docker reason"
 [ "$(cat "$WORK/docker-calls")" = info ] || fail "database preparation ran without Docker"
 
 # The runner already supports a small fixture by copying it into a test tree.

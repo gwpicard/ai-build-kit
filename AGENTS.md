@@ -17,7 +17,7 @@ Check the branch and any unsaved work before editing.
 
 ## Where things live
 
-- `.agents/skills/`: the six commands and the background skills. The single
+- `.agents/skills/`: the five commands and the background skills. The single
   source of truth. Nothing else belongs in it.
 - `.agents/agents/`: the agents, each a thin brief that names the background
   skills it loads. `.agents/tools/kit-inventory.txt` lists every skill and
@@ -26,11 +26,9 @@ Check the branch and any unsaved work before editing.
   `.agents/skills/` and `.claude/skills/` so no installer offers them, and they
   get no adapter. Load one by its path: `writing-review/SKILL.md` for writing,
   `review-issues/SKILL.md` to choose the next piece of work,
-  `stack-research/SKILL.md` to check the recipes against their products,
   `review-public-docs/SKILL.md` before a release, `release-notes/SKILL.md`
   to write a release's notes, and `housekeeping/SKILL.md` to clear what
-  maintainer work left on this computer. The stack-research note goes to
-  `.agents/tmp/stack-research/`, which git ignores, so it never ships.
+  maintainer work left on this computer.
 - `.claude/`, `.cursor/`, `.gemini/`, `.codex/agents/`, `.github/agents/`:
   generated adapters. Change the canonical skill or agent, then run
   `.agents/tools/build-adapters.sh`, and commit both together.
@@ -80,6 +78,13 @@ plainly that the two disagree.
   where it does not apply, in its own change first.
 - `.agents/tools/build-release.sh <version> <new-folder>` assembles a public
   release outside this repository.
+
+Before pushing a split revision, also run
+`python3 .agents/tools/check-host-record-vendor.py --published-release` from
+that saved checkout. It covers the released dependency and proof that the
+cross-kit CI job requires. Keep work local while a required gate is known to
+fail or could not run. Resolve the cause and confirm that the checked tree
+still matches the commit before pushing.
 
 A test checks an outcome, never a sentence. Shell checks own boundaries and
 scripts; replays own behaviour.

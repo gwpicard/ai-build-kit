@@ -63,13 +63,8 @@ assert not any('main' in rule and 'git push' in rule for rule in deny)
 PY
 pass "adds missing kit settings and keeps the person's setting"
 
-set +e
-recipe=$(python3 "$PROJECT/.agents/skills/maintain/scripts/recipe-freshness.py" "$PROJECT")
-recipe_status=$?
-set -e
-[ "$recipe_status" -eq 1 ] && printf '%s\n' "$recipe" | grep -q 'Recipe superseded: retired-recipe' \
-  || fail "the retired recipe was not reported for a separate move"
-pass "reports the retired recipe without changing it"
+grep -q '^Recipe: retired-recipe$' "$PROJECT/AGENTS.md" || fail "the historical project recipe was lost"
+pass "keeps the existing project's recorded recipe"
 
 # Stand in for GitHub. No request leaves this temporary rehearsal.
 cat > "$WORK/bin/gh" <<'EOF'

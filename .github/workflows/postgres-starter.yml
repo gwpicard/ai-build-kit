@@ -15,7 +15,8 @@ jobs:
       run:
         working-directory: templates/nextjs-postgres
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Leave room for setup, the role checks and cleanup around the cold image build.
+    timeout-minutes: 35
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -35,6 +36,7 @@ jobs:
       - name: Install the browser
         run: npx --no-install playwright install --with-deps chromium
       - name: Check the starter and its deliberate permission faults
+        timeout-minutes: 20
         run: |
           sh scripts/docker-run.sh -- node scripts/test-database.mjs sh -c '
             npm run check && npm run test:policy-fault &&

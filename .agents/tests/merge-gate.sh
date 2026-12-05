@@ -36,6 +36,11 @@ case "$1 $2" in
   "pr view") python3 -c 'import json,os; print(json.dumps({"body":os.environ.get("PR_BODY", ""), "headRefOid":os.environ["PR_HEAD_OID"], "baseRefOid":os.environ["PR_BASE_OID"]}))' ;;
   "pr checks")
     case "$GH_CASE" in
+      application-pass|application-skip)
+        state=SUCCESS; bucket=pass
+        if [ "$GH_CASE" = application-skip ]; then state=SKIPPED; bucket=skipping; fi
+        printf '[{"name":"project-check","state":"SUCCESS","bucket":"pass"},{"name":"%s","state":"%s","bucket":"%s"}]\n' "$APP_JOB" "$state" "$bucket"
+        exit 0 ;;
       red) printf '%s\n' '[{"name":"project-check","state":"FAILURE","bucket":"fail"}]'; exit 0 ;;
       pending) printf '%s\n' '[{"name":"project-check","state":"PENDING","bucket":"pending"}]'; exit 0 ;;
       pending-other) printf '%s\n' '[{"name":"lint","state":"PENDING","bucket":"pending"},{"name":"project-check","state":"SUCCESS","bucket":"pass"}]'; exit 0 ;;
@@ -142,6 +147,28 @@ out=$(PATH="$WORK/bin:$PATH" python3 "$SCRIPT" 12 2>&1) && code=0 || code=$?
 [ "$code" -eq 1 ] && pass "a missing yes refuses the merge" || fail "missing yes returned $code: $out"
 out=$(PATH="$WORK/bin:$PATH" python3 "$SCRIPT" --approved x 2>&1) && code=0 || code=$?
 [ "$code" -eq 2 ] && pass "an invalid pull request number is a usage error" || fail "invalid number returned $code: $out"
+
+# The approved commit may contain a different workflow from the local checkout.
+old_head=$HEAD_SHA
+git -C "$WORK/project" worktree add -q --detach "$WORK/with-app-check" "$old_head"
+mkdir -p "$WORK/with-app-check/.github/workflows"
+for APP_JOB in build-check recipe-check; do
+  export APP_JOB
+  printf 'jobs:\n  "%s": # application tests\n    runs-on: ubuntu-latest\n    steps: []\n' "$APP_JOB" \
+    > "$WORK/with-app-check/.github/workflows/check.yml"
+  git -C "$WORK/with-app-check" add .github/workflows/check.yml
+  git -C "$WORK/with-app-check" commit -qm 'Select application workflow'
+  HEAD_SHA=$(git -C "$WORK/with-app-check" rev-parse HEAD)
+  check_hold success '## Worth stopping for' 1
+  check_hold application-skip '## Worth stopping for' 1
+  : > "$GH_LOG"
+  out=$(run application-pass '## Worth stopping for' 2>&1) && code=0 || code=$?
+  [ "$code" -eq 0 ] && grep -q '^pr merge ' "$GH_LOG" \
+    && pass "both successful checks allow a merge with $APP_JOB in the approved commit" \
+    || fail "two passing checks returned $code: $out"
+done
+unset APP_JOB
+HEAD_SHA=$old_head
 
 for case_name in red pending pending-other failed-other canceled skipping-project missing name-other; do
   check_hold "$case_name" '## Worth stopping for' 1
@@ -360,4 +387,5 @@ print("ok: red main pauses automatic merge across linked worktrees")
 PY
 ) || fail "automatic-merge holds did not behave as expected"
 
+python3 "$ROOT/.agents/tests/lib/hosted-migration-merge.py" || fail "the hosted migration preview did not hold the approved merge"
 echo "merge-gate.sh: all checks passed"

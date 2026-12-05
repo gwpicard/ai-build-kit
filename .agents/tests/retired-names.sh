@@ -52,8 +52,9 @@ for name in ("fix", "queue", "sync", "ship", "change-triage", "section-builder")
 # The sentences allowed to name a retired command, read from the script that
 # says them, so a reworded announcement is held to the script's words.
 check = runpy.run_path(os.path.join(skills, "maintain/scripts/upgrade-check.py"))
-announce = re.search(r"/fix and /queue[^.]*\.", check["SIX"]).group(0)
-ALLOWED = [check["SIX"], announce, check["OLD_SENTENCE"]]
+kit_sentence = dict(check["sentences"]([("folder", ".agents/skills/fix", "")], root))["kit"]
+announce = re.search(r"/fix and /queue[^.]*\.", kit_sentence).group(0)
+ALLOWED = [check["SPLIT"], announce, check["OLD_SENTENCE"]]
 
 
 def files(paths):

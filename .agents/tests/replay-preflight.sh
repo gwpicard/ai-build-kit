@@ -19,9 +19,9 @@ trap 'rm -rf "$WORK"' EXIT INT TERM
 pass() { echo "ok: $1"; }
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
-# A kit with just what the preflight reads: the six commands and the helper.
+# A kit with just what the preflight reads: the five commands and the helper.
 KIT="$WORK/kit"
-for command_name in setup-ai-build-kit shape implement setup-hosting maintain what-now; do
+for command_name in setup-ai-build-kit shape implement maintain what-now; do
   mkdir -p "$KIT/.agents/skills/$command_name"
   printf -- '---\nname: %s\n---\n' "$command_name" > "$KIT/.agents/skills/$command_name/SKILL.md"
 done
@@ -62,6 +62,18 @@ code=0
 preflight "$kit" 64 70 82 >"$WORK/out" 2>&1 || code=$?
 [ "$code" -eq 0 ] || { cat "$WORK/out" >&2; fail "a sound harness was refused (exit $code)"; }
 pass "a sound harness passes the preflight"
+
+# The older test beds are built by a released kit that supplied setup-hosting.
+code=0
+(export REPLAY_CONTRACT_SET=legacy-hosting; preflight "$kit" 83 84) >"$WORK/out" 2>&1 || code=$?
+[ "$code" -eq 2 ] && grep -q 'no setup-hosting command' "$WORK/out" \
+  || { cat "$WORK/out" >&2; fail "an incomplete historical builder was accepted"; }
+mkdir -p "$kit/.agents/skills/setup-hosting"
+printf 'historical setup command\n' > "$kit/.agents/skills/setup-hosting/SKILL.md"
+code=0
+(export REPLAY_CONTRACT_SET=legacy-hosting; preflight "$kit" 83 84) >"$WORK/out" 2>&1 || code=$?
+[ "$code" -eq 0 ] || { cat "$WORK/out" >&2; fail "the historical builder failed preflight"; }
+pass "old tagged builders require their original hosting command and use their archived cases"
 
 # A real gh a login shell finds before the stand-in is the fault that turned a
 # whole pass into a run of the wrong tool.

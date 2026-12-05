@@ -76,7 +76,7 @@ for tag in $tags; do
     run=$(mktemp -d "$output/.runs/$name.XXXXXX")
     echo "Founding $name; run log: $run/run.log"
     status=0
-    KIT_SRC="$source_tree" VERSION="$tag" REPLAY_WORK="$run/work" \
+    REPLAY_CONTRACT_SET=legacy-hosting KIT_SRC="$source_tree" VERSION="$tag" REPLAY_WORK="$run/work" \
       REPLAY_RESULTS="$run/results" REPEATS=1 \
       sh "$HERE/run.sh" "$number" > "$run/run.log" 2>&1 || status=$?
     # Export the project and its saved issues. Logs stay in the retained run.

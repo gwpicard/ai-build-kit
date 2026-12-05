@@ -20,9 +20,7 @@
 | A review record is valid only for the commit it read, and a hand edit to it blocks the merge. | `.agents/tests/review-gate.sh`; `.agents/tests/merge-gate.sh` |
 | A review without approval from a second login is labelled unverified. | `.agents/tests/review-gate.sh`; `.agents/tests/merge-gate.sh` |
 | A check that did not run, has no runner or crashed reports `NOT_RUN`, never `PASS`. | `.agents/tests/result-vocabulary.sh` |
-| A live recipe launch is blocked if it has no rollback or no backup. | `.agents/tests/run-recipe.sh` |
-| With no recipe the kit gives one notice that nothing is guaranteed, records the person's words and the date, and never refuses. | `.agents/tests/run-recipe.sh` |
-| Each command is tested by what it should do, and each test reads its result from disk as well as from the transcript. | `.agents/tests/replay-behaviour.sh`; `.agents/tests/replay-behaviour-cases.sh`; `.agents/tests/scenarios.md`, replay scenarios 64 to 81 |
+| Each command is tested by what it should do, and each test reads its result from disk as well as from the transcript. | `.agents/tests/replay-behaviour.sh`; `.agents/tests/replay-behaviour-cases.sh`; `.agents/tests/scenarios.md`, replay scenarios 64 to 72 and replay scenarios 76 to 81 |
 | A run interrupted by a broken replay harness counts as could not run, never as a pass or a fail. | `.agents/tests/replay-preflight.sh` |
 | A changed test cannot weaken the test that caught the fault. | `.agents/tests/tests-prove-change.sh` |
 | A quality check that tried nothing reports that it could not run. | `.agents/tests/test-strength-rehearsal.sh` |
@@ -48,5 +46,5 @@
 | The kit names risks before work in a risk area and records the person's choice. | `.agents/tests/scenarios.md`, replay scenario 5; manual scenarios, not yet replayed: scenarios 3, 4 and 6 |
 | The agent asks only questions whose answers would change the outcome. | `.agents/tests/scenarios.md`, replay scenarios 9 and 10 |
 | The agent checks a decision against the test it rests on before relying on it. | `.agents/tests/scenarios.md`, manual scenario, not yet replayed: scenario 46 checks that a removed supporting test is noticed before the decision is reused |
-| The agent asks before changing a live service or online access. The kit's scripts apply across agents; Claude Code settings check other commands. | `.agents/tests/approval-gate.sh`, `.agents/tests/merge-gate.sh` and `.agents/tests/recipe-nextjs-supabase-on-vercel.sh` prove the kit's scripts refuse without the person's recorded approval; `.agents/tests/push-to-main-rules.sh` checks Claude Code settings |
+| Live operations belong to AI Host Kit. Build asks for release evidence and reports held or failed results. | `.agents/tests/host-ownership.sh`; `.agents/tests/cross-kit-contract.sh` |
 | The agent reports which command is running and does not start one the person did not ask for. | `.agents/tests/scenarios.md`, manual scenario, not yet replayed: scenario 44 |

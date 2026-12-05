@@ -130,7 +130,7 @@ skills installed into the project, which is the shared installer's route.
 - Nobody has recorded a run, and the replay harness cannot drive these agents.
 - The kit's release carries generated command files for Cursor and Gemini CLI.
   A check confirms each file is there and well formed. Nothing has confirmed
-  that the agent lists the six commands, or that it loads a background skill
+  that the agent lists the five commands, or that it loads a background skill
   when a command asks for one.
 - Setup creates the file that points Gemini CLI at `AGENTS.md`,
   and the one that points GitHub Copilot at it. Nobody has confirmed that
@@ -199,8 +199,8 @@ and leaves the previous printout intact.
 
 ## Choose one installation route
 
-Every route installs the same AI Build Kit skills. Six are commands you
-type: `setup-ai-build-kit`, `shape`, `implement`, `setup-hosting`,
+Every route installs the same AI Build Kit skills. Five are commands you
+type: `setup-ai-build-kit`, `shape`, `implement`,
 `maintain`, and `what-now`. The others run in the background when a command
 needs them: `build-piece`, `clarify`, `evidence-run`, `fit-check`,
 `live-copy`, `merge`, `quality-checks`, `records`, `repair`, `research`,
@@ -216,16 +216,16 @@ claude plugin install ai-build-kit@ai-build-kit --scope local
 ```
 
 The plugin uses local project scope, so it does not replace the project's
-shared Claude settings. It exposes the six commands, the background
+shared Claude settings. It exposes the five commands, the background
 skills and the kit's agents. The commands use the `ai-build-kit:` prefix, so start with
 `/ai-build-kit:setup-ai-build-kit`.
 
 Use the shared skills installer when the project uses Codex, Cursor, Gemini
-CLI, another coding agent, or more than one agent. From the project folder,
-run:
+CLI, another coding agent, or more than one agent. This route needs Node.js
+22.20 or newer and npm. From the project folder, run:
 
 ```bash
-npx skills add gwpicard/ai-build-kit
+npx skills@1.10.1 add gwpicard/ai-build-kit
 ```
 
 The shared [skills installer](https://github.com/vercel-labs/skills) detects
@@ -275,11 +275,13 @@ is gone after that reload.
 If the marketplace cannot be reached, the installed version remains enabled.
 `maintain` reports that no update happened and tries again later.
 
-The shared installer records project skill sources in `skills-lock.json`. Its
-approved update is the same command that installs the kit:
+The shared installer records project skill sources in `skills-lock.json`. Keep
+that file when updating. The pinned installer reads the older version 1 lock
+format and writes version 2, which AI Host Kit's pinned installer also accepts.
+Its approved update is the same command that installs the kit:
 
 ```bash
-npx skills add gwpicard/ai-build-kit
+npx skills@1.10.1 add gwpicard/ai-build-kit
 ```
 
 This refreshes a skill that is installed and adds one that is missing, which
@@ -289,8 +291,8 @@ any other name without a word, so a project that updated across the rename of
 `plan` to `shape` lost one skill and never received the other.
 
 The `add` command keeps a skill the kit has retired, such as `fix`, `queue`,
-`sync` and `ship` after the move to six commands, and the lockfile still lists
-it. `maintain` offers to remove each one with `npx skills remove`, which
+`sync` and `ship` after the move to five commands, and the lockfile still lists
+it. `maintain` offers to remove each one with `npx skills@1.10.1 remove`, which
 removes the folder, its links and its lockfile entry. It runs that command only
 with the person's approval.
 
@@ -357,7 +359,7 @@ paths are:
 | Coding agent | Project skill location | Standing instructions |
 |---|---|---|
 | Claude Code, shared installer | `.claude/skills/` | `CLAUDE.md` points to `AGENTS.md` |
-| Claude Code, plugin | Claude's plugin cache | the six commands use the `ai-build-kit:` prefix; the background skills stay out of the menu |
+| Claude Code, plugin | Claude's plugin cache | the five commands use the `ai-build-kit:` prefix; the background skills stay out of the menu |
 | Codex | `.agents/skills/` | reads `AGENTS.md` |
 | Cursor | `.agents/skills/` | reads `AGENTS.md` |
 | Gemini CLI | `.agents/skills/` | `GEMINI.md` points to `AGENTS.md` |
@@ -375,7 +377,7 @@ follow it.
 
 ## Who may start a command
 
-You can type one of the six commands, name it anywhere in a message, or just
+You can type one of the five commands, name it anywhere in a message, or just
 say what you want done in your own words. The agent starts the right command
 and tells you which one it is running. It never starts one you did not ask for.
 

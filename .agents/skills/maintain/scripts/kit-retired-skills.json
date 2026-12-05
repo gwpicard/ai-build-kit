@@ -1,5 +1,5 @@
 {
-  "comment": "Retired skill names and descriptions identify a possible leftover. A folder is removable only when every remaining file matches a released file for that skill. The files record uses the first 16 hex digits of SHA-256, from release tags up to v0.20.3. A changed or added file keeps the whole folder.",
+  "comment": "Retired skill names and descriptions identify a possible leftover. A folder is removable only when every remaining file matches a released file for that skill. The files record uses the first 16 hex digits of SHA-256, from release tags up to v0.20.3. A changed or added file keeps the whole folder. setup-hosting entries identify the recorded released Build copies only.",
   "skills": {
     "build": [
       "The everyday word for making the tool do something new or different. Typed alone it takes the next piece from the plan. Typed with words after it, it takes the request in plain language and works out what kind of work it is. \"/build auto\" builds several pieces in a row. Do not use for repairs of promised behaviour; that is fix.",
@@ -46,6 +46,11 @@
       "Build one piece from the plan to a confirmed, saved change. Used by build for every piece and by fix once the cause is known. Refuses to start on top of uncommitted work. One piece per pass, always.",
       "Build one piece from the plan to a confirmed, saved change. Used by implement for every piece and by fix once the cause is known. Refuses to start on top of uncommitted work. One piece per pass, always.",
       "Build one piece from the plan to a confirmed, saved change. Used by implement for every piece, a repair included. Refuses to start on top of uncommitted work. One piece per pass, always."
+    ],
+    "setup-hosting": [
+      "Set up how the tool runs live, and run it again to check or change that. Use when the person wants people to use the tool, wants to check the live copy against main, or wants to move it to another host or recipe. The first run sets the host up so that each merge to main deploys; after that a merge is a deploy, and /implement makes each merge on the person's yes. This skill never merges code. Follows the project's current build path and applies only the evidence, review, or launch steps that path requires.",
+      "Set up or check how the tool runs live, including moving it to another host or recipe. Record whether merges deploy automatically or need a manual deploy; this skill never merges code. Run the evidence run and the review first, and record any risk area's caution.",
+      "Set up or check how the tool runs live, including moving it to another host or recipe. The first run connects each merge to main to a deploy; this skill never merges code. Run the evidence run and the review first, and record any risk area's caution."
     ]
   },
   "files": {
@@ -373,6 +378,401 @@
     "sync/scripts/document-claims.py": [
       "44df48db76ad2bde",
       "b555252fa226f84f"
+    ],
+    "setup-hosting/SKILL.md": [
+      "27d67b04589d4382",
+      "2a1d8f0fe5394e35",
+      "3a9e4607dd4a11d3",
+      "bbe853bf1fc5ab61",
+      "d0701e473fdb46f7"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify.md": [
+      "4e74e1c7a15b9db6"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/PROVEN.md": [
+      "8a1c118e5e3a7653",
+      "a2219cde8b3f138b",
+      "b7ab0e2e208f31bb",
+      "cf806e083aa4aa94",
+      "deb08a937ceb1cfc"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/hosting-request.md": [
+      "356c791ad6ad4cbc",
+      "c026f127d39463d5"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/recipe.md": [
+      "1e85599bb7de25c9",
+      "b222ca2ca74e68cf",
+      "bee8034091717fe3",
+      "ceca5e904398741c",
+      "fed17570ad01c352"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/access.sh": [
+      "222534b7ba35435f"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/going-live.sh": [
+      "923ba16fb008b22d",
+      "e7121c5afd9df1e2"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/hosting-request.sh": [
+      "ee61abd3b81e0888"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/live-check.sh": [
+      "79b2ea94511d21c1",
+      "874598e6113cbebb"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/logs.sh": [
+      "8fb9a70f402168c7"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/preview.sh": [
+      "d828e5b4a51e546b",
+      "f0fe562cd80f013f"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/rollback.sh": [
+      "492635a7cee3a56e"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-coolify/scripts/secrets.sh": [
+      "2ac871357a79177c"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel.md": [
+      "ddc6308a533a11e1"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/PROVEN.md": [
+      "1094c66d2297eb84",
+      "197ca7240b03fe9a",
+      "38e3e757c2e66e87",
+      "cf75b9998ad9281a"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/recipe.md": [
+      "135702d8bef72fac",
+      "5256c2bb44bacc8f",
+      "8e301e73ac735e9c",
+      "99e2da246de6abb3",
+      "e723f23b347b816f"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/access.sh": [
+      "4a3f7caaba38e603"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/add-secret.sh": [
+      "11835f0c51a23726"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/connect.sh": [
+      "96d7f3deff3a8eb6"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/get-supabase-keys.sh": [
+      "aca6f784593f71ee"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/going-live.sh": [
+      "789b195079b47f49",
+      "cac9b0434c5dfe8e",
+      "e58ed7a0dff10224"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/live-check.sh": [
+      "75fc5f577a1d99e4",
+      "7c1668c642755a47"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/logs.sh": [
+      "816fa3080f831338"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/preview.sh": [
+      "5d8237210c310435",
+      "947bcc72f4ecf8c4"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/promote.sh": [
+      "a32916d02c672d14",
+      "d1098e2e2ce99db9"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/roll-back-to.sh": [
+      "620ccb585c6ccad8",
+      "ee1a03328ac15b03"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/rollback.sh": [
+      "443d3ee99018e08d"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/secrets.sh": [
+      "ad0637ac1853d96e"
+    ],
+    "setup-hosting/recipes/nextjs-supabase-on-vercel/scripts/set-access.sh": [
+      "cfbc88ac1cf0f5c2"
+    ],
+    "setup-hosting/recipes/parts/nextjs-container.md": [
+      "603f5ef3897bd92f",
+      "cad1d6510ccdf6d5"
+    ],
+    "setup-hosting/recipes/parts/nextjs-supabase-stack.md": [
+      "6a5d02ac6e43b855",
+      "a42e656e59386f30",
+      "e137af97e5080f8d"
+    ],
+    "setup-hosting/recipes/parts/scripts/backup.sh": [
+      "3e00f09530075d9f",
+      "fb26b095eee4b05b"
+    ],
+    "setup-hosting/recipes/parts/scripts/check-lib.sh": [
+      "38f8b2939330e4ba",
+      "9d102d707595176a",
+      "bea10a99b8681190"
+    ],
+    "setup-hosting/recipes/parts/scripts/container-check.sh": [
+      "1ab1f2559a91c831",
+      "21b4965c653f529a",
+      "3c136a455f2cc83e"
+    ],
+    "setup-hosting/recipes/parts/scripts/database-check.sh": [
+      "e56b72094209b79d"
+    ],
+    "setup-hosting/recipes/parts/scripts/interface.sh": [
+      "303114c6a191570e"
+    ],
+    "setup-hosting/recipes/parts/scripts/keep-out-of-git.sh": [
+      "4b636036e0867f5a"
+    ],
+    "setup-hosting/recipes/parts/scripts/migrate.sh": [
+      "436438e31ae0363f",
+      "52556da3caf80d1e"
+    ],
+    "setup-hosting/recipes/parts/scripts/restore.sh": [
+      "9e3417628dfeb725",
+      "f6f68fbff01ef43d"
+    ],
+    "setup-hosting/recipes/parts/scripts/rls.sh": [
+      "6680ccc2c95af95e",
+      "a5eeba69a6a13f80"
+    ],
+    "setup-hosting/recipes/parts/scripts/set-signup.sh": [
+      "e55e50bf5bd3e172"
+    ],
+    "setup-hosting/recipes/parts/scripts/settings.sh": [
+      "2c981d0cbe665811"
+    ],
+    "setup-hosting/recipes/parts/scripts/signup.sh": [
+      "b87f090e986e9103"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/.dockerignore": [
+      "84b433ddb02deedd"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/.env.example": [
+      "93d5108c7527177a"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/.github/dependabot.yml": [
+      "d69a77feb3a97a46"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/.github/workflows/check.yml": [
+      "091d788889a939bd",
+      "cc9eb2ea9dc123a8"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/.gitignore": [
+      "1ab523396b7bdb0a"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/Dockerfile": [
+      "d22b6729f8943a4a"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/components.json": [
+      "563f11324fdadcdb",
+      "ab76291c424b156d"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/e2e/accessibility.spec.ts": [
+      "ea99f347953ce6ed"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/e2e/health.spec.ts": [
+      "07a17c5e5e2b1226"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/eslint.config.mjs": [
+      "84bcf5f66703cea3",
+      "f993f88d2c7812ea"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/next-env.d.ts": [
+      "1862ac4bbbc5192d"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/next.config.ts": [
+      "496898063c834c66"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/package-lock.json": [
+      "13eff26c3d4ff152",
+      "ee5ced1daa11ea68"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/package.json": [
+      "42714123f828b3b8",
+      "c79c845163c6f54b"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/playwright.config.ts": [
+      "9371d83226462a43",
+      "c9357d80bcde05d8"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/postcss.config.mjs": [
+      "dfac7ac2d86d326a"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/public/.keep": [
+      "01ba4719c80b6fe9"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/scripts/check.sh": [
+      "bc649f2b86edb813"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/admin/invitations/actions.ts": [
+      "71a1fbffb9f0e009"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/admin/invitations/page.tsx": [
+      "1c432db561cc7f03",
+      "272e807e8e7f4ed4"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/admin/setup/actions.ts": [
+      "d37781c5d38779b1"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/admin/setup/page.tsx": [
+      "6f60b004fd70bf96",
+      "7beab0b8f82443f3"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/api/admin/invitations/route.ts": [
+      "2b9cb8585cecd38b"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/api/health/route.ts": [
+      "0f5bb4a93975cb4d"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/auth/callback/route.ts": [
+      "04f55915118e39c6"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/globals.css": [
+      "0747f8e19d265abf",
+      "63360c69032959ed"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/layout.tsx": [
+      "1a63489164052e51"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/login/actions.ts": [
+      "c16d97c4aa3dc954"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/login/page.tsx": [
+      "0ecc5850fd619e28",
+      "b9f7e01aea894589"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/app/page.tsx": [
+      "35986273b3dbf993",
+      "6efc0effa45160c4"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/button.tsx": [
+      "08e5f87833c5db84",
+      "6410821bed6d441c"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/card.tsx": [
+      "8ad3a18d36bda059"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/dialog.tsx": [
+      "77a618a32ecbd932"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/field.tsx": [
+      "8e54d2838051eeb7"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/input.tsx": [
+      "75418e030b2a54dd"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/label.tsx": [
+      "344bde38b8531615"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/select.tsx": [
+      "81ec673cb09a8f75"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/separator.tsx": [
+      "b5b5460e5337c2d5"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/sonner.tsx": [
+      "2dd975ad2170ba25"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/components/ui/table.tsx": [
+      "749b0501e97591f8"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/roles.test.ts": [
+      "df138e2ce3333220"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/roles.ts": [
+      "98761d8efec6f180"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/admin.test.ts": [
+      "3bfa45ad4e0dbc28"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/admin.ts": [
+      "5eb052e38fa58451"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/authorize.ts": [
+      "4f16d85af55d5be1"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/client.ts": [
+      "1335940105facf9f"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/supabase/server.ts": [
+      "4a8b22551a2cb66a"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/src/lib/utils.ts": [
+      "14300d758170c270",
+      "d1f1e0d62cb8d8d1"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/supabase/.gitignore": [
+      "507699eb91144818"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/supabase/config.toml": [
+      "50783cfe880c3879"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/supabase/migrations/20261015000000_roles_and_access_token_hook.sql": [
+      "5c4a453202c1b4d8"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/tsconfig.json": [
+      "c4062f2da347d40a"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/types/database.ts": [
+      "41f977df85024176",
+      "e8a5ca79c15c7b95"
+    ],
+    "setup-hosting/recipes/parts/starters/nextjs-supabase/vitest.config.ts": [
+      "4f49d01f0120eff8",
+      "971fde0e4d2c9dcd"
+    ],
+    "setup-hosting/recipes/parts/supabase-backup.md": [
+      "337df27c2dbe7fe2",
+      "7777d5be68cb67b2"
+    ],
+    "setup-hosting/recipes/parts/supabase-restore.md": [
+      "5381cf9a0e1eda2e",
+      "93a2349b1fd1621a",
+      "eb9599b40f958758"
+    ],
+    "setup-hosting/recipes/parts/supabase-settings.md": [
+      "4d9ec73969df31dd",
+      "6e7542f8f1b65717"
+    ],
+    "setup-hosting/references/build-run.md": [
+      "322c966bd19bbc2c"
+    ],
+    "setup-hosting/references/evidence-run.md": [
+      "56c3947e3d645bd0"
+    ],
+    "setup-hosting/references/hosting-request.md": [
+      "3456723019b9fb10",
+      "35409a48ef0815b2"
+    ],
+    "setup-hosting/references/later-run.md": [
+      "699c3ab9310f2367",
+      "da4d589bce749ea2"
+    ],
+    "setup-hosting/references/live-records.md": [
+      "2fe6334d277311cd",
+      "bc9b4d16bbb1fbd8",
+      "bcc624825034d875"
+    ],
+    "setup-hosting/references/recipe-format.md": [
+      "154ff5464f353146"
+    ],
+    "setup-hosting/references/recipe-launch.md": [
+      "2f3fbde7131f7a26",
+      "b867e266a2faf29c",
+      "df66b131293a0a8a"
+    ],
+    "setup-hosting/scripts/run-recipe.sh": [
+      "62941ce2a22141fc"
+    ],
+    "setup-hosting/templates/recipe.md": [
+      "1dcbcdc4d4ffdc0a",
+      "88aee9a7c4a6610d",
+      "9fa429bf230cd0a6",
+      "a96bf83fe308312f"
     ]
   }
 }

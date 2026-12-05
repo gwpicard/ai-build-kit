@@ -15,9 +15,7 @@
 # jq is not required. The kit filters JSON with python3 on purpose, which is
 # also what lets the test harness stand in for the GitHub command line tool.
 #
-# Run from anywhere inside the project. With --recipe <recipe folder>, it also
-# checks the command-line tools that recipe's launch checks run, and a missing
-# one stops founding. The recipe's recipe.md, named itself, does as well.
+# Run from anywhere inside the project.
 #
 # With --conditions it gives founding's verdict on the working conditions, each
 # as present, missing or could not check. Only a missing one stops founding:
@@ -26,27 +24,21 @@
 #     labels it skip;
 #   - branch protection on main, or a recorded private Free plan limit,
 #     through merge/scripts/protect-branch.py;
-#   - with a recipe, the tools its "Command-line tools:" line names. The
-#     recipes name no sign-in check, so sign-ins and other host and database
-#     access are could not check, never a stop.
 # It also says whether the agent and the reviewer share one GitHub login
 # (--reviewer <login> names the reviewer's). That is a report, never a stop.
 
 set -eu
 
-recipe=""
 conditions=no
 reviewer=""
-usage="usage: check-tooling.sh [--conditions] [--recipe <recipe folder>] [--reviewer <login>]"
+usage="usage: check-tooling.sh [--conditions] [--reviewer <login>]"
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --recipe) recipe=${2:-}; [ -n "$recipe" ] || { echo "$usage" >&2; exit 2; }; shift 2 ;;
     --reviewer) reviewer=${2:-}; [ -n "$reviewer" ] || { echo "$usage" >&2; exit 2; }; shift 2 ;;
     --conditions) conditions=yes; shift ;;
     *) echo "$usage" >&2; exit 2 ;;
   esac
 done
-[ -z "$recipe" ] || [ ! -f "$recipe/recipe.md" ] || recipe="$recipe/recipe.md"
 
 blocked=0
 
@@ -261,52 +253,6 @@ if [ "$kit_origin" = yes ]; then
   echo "This project still points at the kit's own repository, $KIT_REPOSITORY: no piece is opened there and nothing is pushed there. Ask for the person's own repository, or carry on with none."
   [ "$conditions" = no ] ||
     condition missing "The project has no repository of its own. Step: create one on GitHub, point origin at it, then run setup again."
-fi
-
-# 4. The tools a recipe's checks run, only when a recipe is named. A recipe
-# lists them on its "Command-line tools:" line. A missing one stops founding,
-# since the chosen recipe cannot launch without it. A project that uses no
-# recipe needs none of them.
-if [ -n "$recipe" ]; then
-  if [ -f "$recipe" ]; then
-    # Read with the shell alone, so the report needs nothing beyond the tools
-    # it is checking for.
-    recipe_tools=""
-    while IFS= read -r line || [ -n "$line" ]; do
-      case "$line" in
-        "Command-line tools: "*) recipe_tools=${line#Command-line tools: } ;;
-      esac
-    done < "$recipe"
-    saved_ifs=$IFS
-    IFS=', '
-    set -f
-    set -- $recipe_tools
-    set +f
-    IFS=$saved_ifs
-    for tool in "$@"; do
-      case "$tool" in
-        none) continue ;;
-        *[!a-z0-9-]*) echo "The recipe names a tool this report cannot read, $tool, so it was skipped."; continue ;;
-      esac
-      if ! command -v "$tool" >/dev/null 2>&1; then
-        echo "$tool is missing: the recipe's launch checks run it. Step: install it, see manual-setup.md, then run setup again."
-        blocked=1
-        continue
-      fi
-      echo "$tool is ready: the recipe's launch checks run it."
-    done
-  else
-    echo "The recipe $recipe was not found, so the tools its checks run were not looked for."
-    [ "$conditions" = no ] ||
-      condition missing "The chosen recipe was not found, so its tools were not checked. Step: name the recipe folder again."
-  fi
-fi
-if [ "$conditions" = yes ]; then
-  if [ -n "$recipe" ]; then
-    condition "could not check" "The recipe names no sign-in this script can read, so sign-ins and access to the host and database are read by /setup-hosting before the first launch."
-  else
-    condition "could not check" "No recipe is chosen, so host and database access were not checked."
-  fi
 fi
 
 if [ "$blocked" -ne 0 ]; then

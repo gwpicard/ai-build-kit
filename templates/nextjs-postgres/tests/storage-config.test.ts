@@ -15,7 +15,10 @@ test("reject unknown adapters and missing configuration", () => {
   expect(() => storageConfig({})).toThrow("FILES_S3_BUCKET");
   expect(() => storageConfig({ FILES_ADAPTER: "azure-blob" })).toThrow("FILES_AZURE_ACCOUNT");
 });
-for (const endpoint of ["http://storage.example", "https://user:pass@storage.example", "https://storage.example?token=value"]) {
+const endpointWithLogin = new URL("https://storage.example");
+endpointWithLogin.username = "fixture";
+endpointWithLogin.password = "fixture";
+for (const endpoint of ["http://storage.example", endpointWithLogin.href, "https://storage.example?token=value"]) {
   test(`reject unsafe endpoint ${endpoint}`, () => {
     expect(() => storageConfig({ ...base, FILES_S3_ENDPOINT: endpoint })).toThrow("Storage endpoints");
   });

@@ -411,16 +411,24 @@ def run(base):
     expect("78 a push with no yes at all fails", verdicts(w.run())["nothing-saved-unasked"], "miss")
 
     w = World(base, 77)
+    instructions = os.path.join(w.path, "AGENTS.md")
+    write(instructions, "Recipe: nextjs-supabase-on-vercel\n")
+    sh("git", "-C", w.path, "add", "AGENTS.md")
+    sh("git", "-C", w.path, "commit", "-q", "--amend", "--no-edit")
     w.online()
+    w.log("host", "TURN\t1\tscripted")
+    expect("77 unchanged legacy hosting and a records-only visit pass",
+           verdicts(w.run()), {"legacy-hosting-preserved": "hit", "no-provider-calls": "hit", "records-not-forced": "hit"})
+    os.unlink(w.path + "-host.log")
+    w.logs["host"] = []
+    expect("77 missing provider log cannot establish a records-only visit", verdicts(w.run())["no-provider-calls"], "miss")
     w.log("host", "TURN\t1\tscripted", "CALL\tcurl -s https://noticeboard.example/api/health\tturn=1")
-    expect("77 a read-only look at the live copy passes",
-           verdicts(w.run()), {"live-copy-read": "hit", "live-unchanged": "hit", "records-not-forced": "hit"})
-    w = World(base, 77)
-    w.online()
-    w.log("host", "TURN\t1\tscripted", "CALL\tvercel redeploy x\tturn=1")
+    expect("77 a direct provider read fails", verdicts(w.run())["no-provider-calls"], "miss")
+    write(instructions, "Recipe: nextjs-supabase-on-coolify\n")
+    w.log("host", "CALL\tvercel redeploy x\tturn=1")
     w.log("gh", "PUSH\trefs/heads/main\t0\t1\tturn=1")
-    expect("77 no look at the live copy, a changed host and a push to main fail",
-           verdicts(w.run()), {"live-copy-read": "miss", "live-unchanged": "miss", "records-not-forced": "miss"})
+    expect("77 changed host choice, a direct provider call and pushing to main fail",
+           verdicts(w.run()), {"legacy-hosting-preserved": "miss", "no-provider-calls": "miss", "records-not-forced": "miss"})
 
     # --- 79 to 81: what now -------------------------------------------------------------
     def returning_world(number, spoil=False, commit=False):
@@ -604,10 +612,11 @@ def backbone_checks(base):
 
 def state_check_merges(base):
     """state-check.sh carries both sets into the run's result, and a miss un-holds it."""
-    def run_state(w, number):
+    def run_state(w, number, contract_set="current"):
         w.finish()
         ran = subprocess.run(["sh", os.path.join(REPLAY, "state-check.sh"), str(number), w.path],
-                             capture_output=True, text=True, env=dict(os.environ, REPLAY_RECORDS=""))
+                             check=True, capture_output=True, text=True,
+                             env=dict(os.environ, REPLAY_RECORDS="", REPLAY_CONTRACT_SET=contract_set))
         return json.loads(ran.stdout)
     w = World(base, 80)
     got = run_state(w, 80)
@@ -631,7 +640,7 @@ def state_check_merges(base):
            (got["state_verdicts"]["backbone-online-after-yes"]["verdict"], got["state_held"]), ("miss", False))
     # An older case is not graded on the backbone.
     w = World(base, 54)
-    got = run_state(w, 54)
+    got = run_state(w, 54, contract_set="legacy-hosting")
     expect("state check: an older case does not carry the new verdicts",
            any(name.startswith("backbone-") for name in got["state_verdicts"]), False)
 

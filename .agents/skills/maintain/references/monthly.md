@@ -9,7 +9,7 @@
    `claude plugin update ai-build-kit@ai-build-kit --scope <scope>` for Claude.
    For an Agent Plugins installation, use its update command or offer the
    approved Release folder replacement. For shared skills, run
-   `npx skills add gwpicard/ai-build-kit`; never `npx skills update`, which
+   `npx skills@1.10.1 add gwpicard/ai-build-kit`; never `npx skills update`, which
    drops a renamed skill without warning.
 2. Where the check prints a `planfile` line, read `plan.md`. The person's own
    notes are left alone. The kit's old list gets the `planfile` sentence; with
@@ -26,9 +26,10 @@
 6. Once live, read the error alerts and bills. Anything real becomes a
     piece: sort it with the `triage` skill and write it in the `records` skill's
     piece shape.
-7. Backups are checked by `/setup-hosting`'s later run, not here. Where the
-    changelog records no backup or restore check in the last month on a live
-    project with data, name that gap in one line and offer that run. Confirm
+7. AI Host Kit owns backup and restore checks. Where the changelog records no
+    backup or restore check in the last month on a live project with data,
+    name that gap in one line. Offer Host's `/check-live` to read the backup
+    evidence and `/change-live` to prepare a restore check. Confirm
     the named operational owner still holds the role, and that no critical
     service or credential is tied to someone who has left.
 8. Where use or reliance has grown, run `fit-check` again before the rest
@@ -41,11 +42,9 @@
     have reached 240 lines, and 30 of them describe the folder layout the code
     already shows. Shall I trim them?" Never invent removable content. Cut
     nothing without approval. Otherwise say nothing.
-10. Run "Offering a move onto a
-    recipe" in `recipe-move.md` beside this file.
-11. Load the `quality-checks` skill's `references/stale-branches.md` and run its script. Never remove a
+10. Load the `quality-checks` skill's `references/stale-branches.md` and run its script. Never remove a
     branch.
-12. Record the visit: today's date on `last-light-pass` in
+11. Record the visit: today's date on `last-light-pass` in
     `.ai-build-kit-maintenance`, as YYYY-MM-DD. If the file is missing, create
     it with a `founded` line (the date masterplan.md was first saved) and the
     two pass lines. Where `.agents/hooks/session-start.sh` is missing, copy it

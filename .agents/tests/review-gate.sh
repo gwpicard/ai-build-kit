@@ -51,6 +51,7 @@ case "$*" in
   "pr checks --json name,state,bucket")
     case "${CHECK_CASE:-separate}" in
       recipe) printf '%s\n' '[{"name":"project-check","state":"SUCCESS","bucket":"pass"},{"name":"recipe-check","state":"FAILURE","bucket":"fail"}]' ;;
+      build) printf '%s\n' '[{"name":"project-check","state":"SUCCESS","bucket":"pass"},{"name":"build-check","state":"FAILURE","bucket":"fail"}]' ;;
       recipe-separate) printf '%s\n' '[{"name":"project-check","state":"SUCCESS","bucket":"pass"},{"name":"recipe-check","state":"FAILURE","bucket":"fail"},{"name":"type-check","state":"SUCCESS","bucket":"pass"},{"name":"lint","state":"SUCCESS","bucket":"pass"}]' ;;
       project) printf '%s\n' '[{"name":"project-check","state":"SUCCESS","bucket":"pass"}]' ;;
       *) printf '%s\n' '[{"name":"project-check","state":"SUCCESS","bucket":"pass"},{"name":"type-check","state":"SUCCESS","bucket":"pass"},{"name":"lint","state":"SUCCESS","bucket":"pass"}]' ;;
@@ -91,13 +92,13 @@ out=$(cd "$PROJECT" && PATH="$WORK/bin:$PATH" GATE_QUALITY_SCRIPT="$WORK/quality
   && grep -q '^Result: PASS$' "$PROJECT/.git/review-packet.md" \
   && pass "brief writes a complete packet, names the commit it read and exits 0" || fail "brief clean returned $code: $out"
 
-for check_case in recipe recipe-separate; do
+for check_case in build recipe recipe-separate; do
   out=$(cd "$PROJECT" && PATH="$WORK/bin:$PATH" CHECK_CASE="$check_case" GATE_QUALITY_SCRIPT="$WORK/quality.py" python3 "$GATE" brief --base "$BASE" --piece 7 2>&1) && code=0 || code=$?
   [ "$code" -eq 0 ] \
     && ! grep -Eq '^(Type|Lint): SUCCESS$' "$PROJECT/.git/review-packet.md" \
     && grep -qx 'Type: FAILURE' "$PROJECT/.git/review-packet.md" \
     && grep -qx 'Lint: FAILURE' "$PROJECT/.git/review-packet.md" \
-    && grep -qx 'Recipe check: FAILURE' "$PROJECT/.git/review-packet.md" \
+    && grep -qx 'Build check: FAILURE' "$PROJECT/.git/review-packet.md" \
     && grep -qx 'Project check: SUCCESS' "$PROJECT/.git/review-packet.md" \
     && pass "brief reports the failed recipe check for type and lint ($check_case)" \
     || fail "brief hid the failed recipe check ($check_case): $out"
@@ -107,7 +108,7 @@ out=$(cd "$PROJECT" && PATH="$WORK/bin:$PATH" CHECK_CASE=project GATE_QUALITY_SC
 [ "$code" -eq 0 ] \
   && grep -qx 'Type: SUCCESS' "$PROJECT/.git/review-packet.md" \
   && grep -qx 'Lint: SUCCESS' "$PROJECT/.git/review-packet.md" \
-  && ! grep -q '^Recipe check:' "$PROJECT/.git/review-packet.md" \
+  && ! grep -q '^Build check:' "$PROJECT/.git/review-packet.md" \
   && pass "brief keeps the project-check fallback when no recipe check is reported" \
   || fail "brief changed the project-check fallback: $out"
 

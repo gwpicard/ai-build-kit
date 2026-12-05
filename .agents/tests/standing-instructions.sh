@@ -51,8 +51,7 @@ if count_passes; then fail "a template of 196 lines passed with no room for foun
 ok "a template of 196 lines no longer passes"
 
 # The founded result. Fill the template the way founding does, with a
-# project line, capability profile and stack section shaped like the recipe
-# campaign's first launch and adding the 23 lines founding measured there,
+# project line, capability profile and stack section for a portable tool,
 # then append the rules block the Next.js starter writes into AGENTS.md. What
 # founding adds has to fit the budget, and the founded file has to stay under
 # the ceiling with the margin to spare.
@@ -73,26 +72,22 @@ cat > "$WORK/profile" <<'PROFILE'
   engine: none; the agent reads imports and callers directly.
 - Hooks: yes. SessionStart runs `.agents/hooks/session-start.sh`; command blocks
   live in `.claude/settings.json`.
-- Online account access: GitHub, signed in. Vercel and Supabase: the person
-  signs in during the first launch. Online authentication: the GitHub command
-  line tool's own sign-in.
+- Online account access: GitHub, signed in. Hosting is decided when the
+  project is ready for its first deployment.
 PROFILE
 cat > "$WORK/stack" <<'STACK'
-Recipe: nextjs-supabase-on-vercel
+Starter: Next.js and PostgreSQL
 
-- Install `npm ci` (Node 22). Run `npm run dev`, then open
-  http://localhost:3000.
-- Test `npm test` (Vitest). Type check `npm run typecheck` (runs `next typegen`
-  first). Lint `npm run lint` (Next.js starter rules). Run all three before
-  hand-over; `project-check` runs the same.
-- Sign-in, the database and the team list use hosted Supabase (managed
-  email-link sign-in). Never hand-build sign-in.
-- Next.js keeps its own agent rules in the block at the end of this file; read
-  them before writing Next.js code.
-- Hosting: Vercel, linked to the GitHub repository, so a merge to `main`
-  deploys. The database runs on hosted Supabase.
-- Launch checks: `/setup-hosting` runs the recipe's nine sections and records the
-  address in the changelog.
+- Install dependencies with `npm ci` on Node 22. Start the development
+  server with `npm run dev` and open http://localhost:3000.
+- Use `npm run check` for the starter checks. The build-check job runs
+  the application's checks. The project-check job checks the kit records.
+- PostgreSQL stores the sign-up list. The web process and background worker
+  have separate entry points. Keep database credentials outside the repo.
+- Next.js keeps its own agent rules in the block at the end of this file.
+  Read them before writing Next.js code.
+- Record the team's access needs, recovery limits and data location in
+  hosting/handover.json before choosing a host.
 - Design tool: none recorded.
 STACK
 founded="$WORK/founded-AGENTS.md"
@@ -116,9 +111,7 @@ awk -v dir="$WORK" '
 ' "$FOUNDATION" > "$founded"
 template_lines=$(awk 'END { print NR }' "$FOUNDATION")
 filled=$(( $(awk 'END { print NR }' "$founded") - template_lines ))
-[ "$filled" -eq 23 ] || \
-  fail "the stand-in founding adds $filled lines, not the 23 measured on the campaign"
-ok "the stand-in founding adds the 23 lines measured on the campaign"
+[ "$filled" -gt 0 ] || fail "founding did not add the project's operating instructions"
 cat >> "$founded" <<'NEXTJS'
 
 <!-- BEGIN:nextjs-agent-rules -->
@@ -131,7 +124,7 @@ This block is written and re-added by `next dev`. Committing it with your work k
 
 <!-- END:nextjs-agent-rules -->
 NEXTJS
-if ! grep -qF 'Recipe: nextjs-supabase-on-vercel' "$founded" || \
+if ! grep -qF 'Starter: Next.js and PostgreSQL' "$founded" || \
    ! grep -qF -- '- Hooks: yes.' "$founded" || \
    ! grep -qF "A sign-up list for the team's weekly football" "$founded" || \
    grep -qF '(Filled in by the setup-ai-build-kit skill:' "$founded"; then

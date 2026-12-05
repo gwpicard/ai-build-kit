@@ -73,6 +73,16 @@ jobs:
           ref: ${{ steps.release-ref.outputs.commit }}
           persist-credentials: false
           path: released-source
+      - name: Confirm the split release's pinned Host proof
+        working-directory: released-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Build v0 and v1 predate the split and have no Host release dependency.
+          case "$VERSION" in
+            v0.*|v1.*) ;;
+            *) python3 .agents/tools/check-host-record-vendor.py --published-release ;;
+          esac
       - name: Validate the released source
         working-directory: released-source
         run: .agents/tools/validate-kit.sh

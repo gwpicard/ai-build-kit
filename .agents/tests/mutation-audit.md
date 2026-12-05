@@ -126,7 +126,7 @@ on what the agent does in a conversation. They now have named replay owners:
 |---|---:|---|
 | `build-nothing-mark` | 45 | A build moves the masterplan mark when its change is `nothing`. |
 | `founding-starter-refusal` | 58 | Founding waits before writing replacement starter files after refusal. |
-| `prelaunch-migration-route` | 59 | A pre-launch migration goes through `/setup-hosting` and waits for yes. |
+| `prelaunch-migration-route` | 59 | Build records the migration intent and requests an isolated Host preview before merge. |
 
 `replay-contract-owners.sh` checks that each named case and its contract still
 exist. `mutate.sh` reports these mutations as owned by their replay cases, not

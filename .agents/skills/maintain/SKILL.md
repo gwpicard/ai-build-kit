@@ -1,14 +1,13 @@
 ---
 name: maintain
-description: Keep project records accurate and the live copy healthy. Every visit checks records and the live copy. Monthly and quarterly work runs only when due. Use after outside work, before a handover, after time away, or when retiring a tool. A session that died part-way goes to what-now first. Do not use for building, repairing or planning.
+description: Keep project records accurate. Every visit checks project records and hosting handover changes. Monthly and quarterly work runs only when due. Use after outside work, before a handover, after time away, or when retiring a tool. A session that died part-way goes to what-now first. Do not use for building, repairing or planning.
 ---
 
 # Maintain
 
 Maintenance never offers queued, parallel, looped building or automatic merging.
 
-Make the records true, compare the live copy with `main`, and finish a kit
-update. Report findings before applying anything beyond routine
+Check the project records and hosting handover against `main`, then finish the kit update. Report findings before applying anything beyond routine
 updates.
 
 In Codex, if a push, fetch or remote check fails with `unable to get password
@@ -22,12 +21,9 @@ its sentence and stop.
    For uncommitted work, follow the `records` skill's `references/unsaved-work.md`
    and explain it now. Say clean-checkpoint steps wait; continue
    read-only checks.
-   Read the recipe with `scripts/recipe-freshness.py`. If stale or superseded,
-   report its finding and offer to open a
-   piece to move to a current recommendation. On a no, change no project files.
-2. Compare the live copy with `main` using the `live-copy` skill. Do not change
-   the live service or changelog. Offer `/setup-hosting` for backups, restores,
-   previews or recipe checks, and name any gap.
+2. Check the project’s ownership record and the handover for changes in
+   runtime requirements. For questions about the live tool, direct the person
+   to AI Host Kit’s `/check-live`.
 3. From the project root run
    `merge/scripts/protect-branch.py --check <origin's owner/repository> main`.
    Exit 0 means required; 3 records the private Free limit, with one notice and
@@ -55,7 +51,7 @@ For quarterly work, also load `references/quarterly.md`.
 
 ## Handover and retirement
 
-For handover or retirement, load `references/handover-retirement.md`.
+For handover or retirement, load `references/ownership-and-retirement.md`.
 
 ## Done when
 

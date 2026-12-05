@@ -39,7 +39,8 @@ on the piece. A service step that could not run is a note, not a warning or
 risk. The first push requires approval, as `merge/references/first-upload.md`
 says. Elsewhere, run the `records` skill's `scripts/piece-labels.sh` with
 `start <number>` before changing files; it replaces `ready` with `building` and
-assigns the piece.
+tries to assign the piece to the signed-in GitHub account. Read the issue to
+confirm its actual assignee.
 
 ## 2. Agree and check the result
 
@@ -75,15 +76,8 @@ Stop if the work grows beyond agreement. Run
 `quality.py tests --base <start commit> --piece <number>` once; report
 strength misses and whether the check could not run.
 
-For outside services, follow AGENTS.md's Secrets rule. A change to a live
-service's settings or data, apart from saving code, requires approval naming
-each change. Say whether it can be undone. Ask before acting. In an
-unattended run leave it unchanged. A live build never applies a migration;
-`/setup-hosting` does that before merge.
-
-Before first launch, `/setup-hosting` applies each piece's migration to the
-chosen database before launch. Use this route for every piece, even if
-`/setup-hosting` has not run before.
+Keep live data and service settings with AI Host Kit. Record migration intent
+with the commit and request an isolated preview before the merge.
 
 For `visual` work or a change to a rendered interface, load `screen-check`
 before the guided check. File new work uncovered during the build through

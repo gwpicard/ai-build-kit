@@ -21,7 +21,11 @@ done
 
 # Use the installed kit, including when KIT_SRC names an older tree. Never add
 # this branch's starter or lint rules to a comparison project's copy.
-sh "$skill/scripts/use-starter.sh" recipes/nextjs-supabase-on-vercel "$project" >&2
+if [ -d "$skill/templates/nextjs-postgres" ]; then
+  sh "$skill/scripts/use-starter.sh" "$project" >&2
+else
+  sh "$skill/scripts/use-starter.sh" recipes/nextjs-supabase-on-vercel "$project" >&2
+fi
 python3 - "$project" <<'PY'
 import json
 from pathlib import Path
@@ -31,12 +35,13 @@ import sys
 project = Path(sys.argv[1])
 agents = project / "AGENTS.md"
 text = agents.read_text()
-stack = """Recipe: nextjs-supabase-on-vercel
-Run: `npm ci`, then `npm run dev`.
+stack = """Run: `npm ci`, then `npm run dev`.
 Project check: `npm run check`. Type check: `npm run typecheck`.
 Lint: `npm run lint`. Tests: `npm test` and `npm run test:coverage`.
 Design tool: none recorded"""
-text, count = re.subn(r"\(Filled in by the setup-ai-build-kit skill: `Recipe:.*?\n.*?in the code\.\)",
+if not (project / "hosting/handover.json").exists():
+    stack = "Recipe: nextjs-supabase-on-vercel\n" + stack
+text, count = re.subn(r"\(Filled in by the setup-ai-build-kit skill: (?:`Recipe:|run, test,).*?\n.*?in the code\.\)",
                       lambda _: stack, text, flags=re.S)
 if count != 1:
     sys.exit("request-leave.sh: the foundation has no stack placeholder to fill")
@@ -85,7 +90,7 @@ Approval, staff records, real leave balances, database work and hosting.
 
 ## 2026-10-23
 
-The project starts from the recipe's pinned starter. One Request leave piece
+The project starts from the installed kit's pinned starter. One Request leave piece
 is ready. The code is already on the private repository. Nothing is live.
 """)
 with (project / ".gitignore").open("a") as handle:

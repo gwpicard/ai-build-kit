@@ -22,12 +22,12 @@ check could enforce. `/maintain` offers a trim monthly.
 (One line, written by the setup-ai-build-kit skill.)
 ## The skills
 
-The work lives in nineteen installed AI Build Kit skills. Six are commands:
+The work lives in eighteen installed AI Build Kit skills. Five are commands:
 start the one the user types, names, or asks for in plain words, and say which
 one you are running. Never start a command the user did not ask for. The other
 thirteen run in the background when a command needs them.
 
-- Commands: `setup-ai-build-kit`, `shape`, `implement`, `setup-hosting`,
+- Commands: `setup-ai-build-kit`, `shape`, `implement`,
   `maintain`, `what-now`.
 - Background skills: `build-piece`, `clarify`, `evidence-run`, `fit-check`,
   `live-copy`, `merge`, `quality-checks`, `records`, `repair`, `research`,
@@ -154,8 +154,7 @@ authentication, project check, browser availability, independent-review method,
 and optional harness capabilities.)
 
 ## Stack, and how to run and check it
-(Filled in by the setup-ai-build-kit skill: `Recipe: <recipe folder name>` or
-`Recipe: none`, then run, test, type check and lint commands, or `none for
+(Filled in by the setup-ai-build-kit skill: run, test, type check and lint commands, or `none for
 <language>`, and conventions that differ from the default, including
 `Design tool: <name>` or `Design tool: none recorded`. Leave dependency lists
 in the code.)

@@ -296,55 +296,25 @@ kit_case "a fork under another owner" "https://github.com/someone/ai-build-kit.g
 kit_case "a name that only starts like the kit's" "https://github.com/gwpicard/ai-build-kit-notes.git" '{"nameWithOwner":"gwpicard/ai-build-kit-notes","hasIssuesEnabled":true,"viewerPermission":"ADMIN"}' not-kit
 write_gh 0 '{"nameWithOwner":"someone/project","hasIssuesEnabled":true,"viewerPermission":"ADMIN"}'
 
-echo "== The tools a recipe's checks run =="
-
-# A recipe names the command-line tools its launch checks run. They are asked
-# for only when a recipe is named, and a missing one stops founding, since the
-# chosen recipe cannot launch without it. A project that uses no recipe needs
-# none of them. The real recipes are read where they are, on the menu or still
-# waiting for their real run.
-write_gh 0 '{"nameWithOwner":"someone/project","hasIssuesEnabled":true,"viewerPermission":"ADMIN"}'
-out=$(run_check) && code=0 || code=$?
-printf '%s\n' "$out" | grep -q "launch checks" \
-  && fail "a project that names no recipe was asked about recipe tools" \
-  || pass "with no recipe named, no recipe tool is asked about"
-
-printf '%s\n' 'Fits: a test' 'Command-line tools: git, stand-in-deploy-tool' > "$WORK/recipe.md"
-out=$(PATH="$WORK/bin" HOME="$HOME" "$CHECK" --recipe "$WORK/recipe.md" 2>&1) && code=0 || code=$?
-[ "$code" -ne 0 ] \
-  && pass "a missing recipe tool stops founding" \
-  || fail "a missing recipe tool returned 0"
-printf '%s\n' "$out" | grep -q "^git is ready: the recipe's launch checks run it" \
-  && pass "it reports a recipe tool that is ready" \
-  || fail "the ready recipe tool line is missing"
-printf '%s\n' "$out" | grep -q "^stand-in-deploy-tool is missing: .*Step: install it" \
-  && pass "it names the missing recipe tool and the step to take" \
-  || fail "the missing recipe tool line is missing"
-
-rm -f "$WORK/bin/gh"
-out=$(PATH="$WORK/bin" HOME="$HOME" "$CHECK" --recipe "$WORK/recipe.md" 2>&1) && code=0 || code=$?
-[ "$code" -ne 0 ] && printf '%s\n' "$out" | grep -q "GitHub command line tool is missing" \
-  && pass "naming a recipe does not hide a missing founding tool" \
-  || fail "a recipe hid the missing GitHub command line tool"
-write_gh 0 '{"nameWithOwner":"someone/project","hasIssuesEnabled":true,"viewerPermission":"ADMIN"}'
-
-# Stand-ins for every tool the real recipes name, so each is found ready.
-for tool in vercel supabase docker psql curl; do
-  printf '#!/usr/bin/env sh\nexit 0\n' > "$WORK/bin/$tool"
+# Even if a provider CLI is installed, Build founding must not consult it.
+for tool in vercel supabase docker psql; do
+  cat > "$WORK/bin/$tool" <<'SH'
+#!/usr/bin/env sh
+echo called >> "$HOST_TOOL_CALLS"
+exit 19
+SH
   chmod +x "$WORK/bin/$tool"
 done
-for name in nextjs-supabase-on-vercel nextjs-supabase-on-coolify; do
-  recipe="$ROOT/skills/setup-hosting/recipes/$name"
-  [ -f "$recipe/recipe.md" ] || recipe="$ROOT/tests/recipes-awaiting-run/$name"
-  [ -f "$recipe/recipe.md" ] || { fail "$name is neither on the menu nor waiting"; continue; }
-  out=$(PATH="$WORK/bin" HOME="$HOME" "$CHECK" --recipe "$recipe" 2>&1) && code=0 || code=$?
-  [ "$code" -eq 0 ] || fail "$name stopped founding with every tool ready: $out"
-  for tool in supabase docker psql curl git; do
-    printf '%s\n' "$out" | grep -q "^$tool is ready" || fail "$name's report says nothing about $tool"
-  done
-  pass "$name's tools are each reported ready"
-done
-for tool in vercel supabase docker psql curl; do rm -f "$WORK/bin/$tool"; done
+export HOST_TOOL_CALLS="$WORK/hosting-calls"
+write_gh 0 '{"nameWithOwner":"someone/project","hasIssuesEnabled":true,"viewerPermission":"ADMIN"}'
+out=$(run_check) && code=0 || code=$?
+[ "$code" -eq 0 ] && [ ! -e "$HOST_TOOL_CALLS" ] \
+  && pass "Build founding needs no hosting tools or credentials" \
+  || fail "the tooling report consulted a hosting tool or blocked founding: $out"
+out=$(PATH="$WORK/bin" "$CHECK" --recipe unused 2>&1) && code=0 || code=$?
+[ "$code" -eq 2 ] && [ ! -e "$HOST_TOOL_CALLS" ] \
+  && pass "the retired recipe option is rejected before any provider call" \
+  || fail "the retired recipe option was accepted or invoked a provider"
 
 echo "== The working conditions founding needs =="
 
@@ -442,7 +412,6 @@ conditions "every condition holding lets founding finish" 0 "^All requirements f
 for line in "^present: The repository someone/project has issues switched on" \
   "^present: This session can open, close and label issues" \
   "^present: Branch protection is set on main" \
-  "^could not check: No recipe is chosen" \
   "^review identity: shared\. .*recorded as unverified"; do
   printf '%s\n' "$out" | grep -q "$line" || fail "the clean run lacks '$line': $out"
 done
@@ -489,14 +458,8 @@ conditions "signed out stops founding" 1 "nobody is signed in" GH_SIGNED_OUT=1
 conditions "a named second reviewer login is reported as separate" 0 "^review identity: separate\. The agent acts as someone and the reviewer as second-person" -- --reviewer second-person
 conditions "an unreadable login is a report, not a stop" 0 "^review identity: could not check" GH_LOGIN=
 
-printf '%s\n' 'Fits: a test' 'Command-line tools: git, stand-in-host-tool' > "$WORK/hosted.md"
-conditions "a recipe tool that is missing stops founding" 1 "^stand-in-host-tool is missing: .*Step: install it" -- --recipe "$WORK/hosted.md"
-printf '#!/usr/bin/env sh\nexit 0\n' > "$WORK/bin/stand-in-host-tool"
-chmod +x "$WORK/bin/stand-in-host-tool"
-conditions "a recipe whose tools are all here passes" 0 "^stand-in-host-tool is ready" -- --recipe "$WORK/hosted.md"
-printf '%s\n' "$out" | grep -q "^could not check: The recipe names no sign-in .*host and database" \
-  && pass "sign-ins, host and database access beyond the recipe's tools are could not check" \
-  || fail "the host and database line is missing: $out"
+[ ! -e "$HOST_TOOL_CALLS" ] && pass "none of the founding conditions consulted a hosting tool" \
+  || fail "a founding condition consulted a hosting tool"
 
 echo
 if [ "$FAIL" -eq 0 ]; then

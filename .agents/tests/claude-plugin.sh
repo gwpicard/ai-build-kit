@@ -16,6 +16,8 @@ fail() {
 
 command -v claude >/dev/null 2>&1 || fail "Claude Code is not installed"
 [ -x "$BUILDER" ] || fail "release builder is missing or not executable"
+python3 "$ROOT/.agents/tests/lib/claude_plugin_validation_checks.py" \
+  || fail "the strict validation report reader failed its fault checks"
 
 SCRATCH=$(mktemp -d)
 CONFIG="$SCRATCH/claude-config"
@@ -38,20 +40,13 @@ mkdir -p "$CONFIG" "$PROJECT"
 # other warning, and any error, still fails the strict check.
 CLAUDE_CONFIG_DIR="$CONFIG" claude plugin validate "$MARKET" >/dev/null \
   || fail "the assembled plugin does not validate"
-if ! CLAUDE_CONFIG_DIR="$CONFIG" claude plugin validate "$MARKET" --strict \
-    > "$SCRATCH/validate.txt" 2>&1; then
-  # Newer Claude Code versions add advisory plugin directory checks, such as a
-  # missing listing icon, after the validation result. They say they do not
-  # change the result, so only the warnings above that section are counted.
-  awk '/^Plugin directory checks/ { exit } /❯|^ *> / { print }' \
-    "$SCRATCH/validate.txt" > "$SCRATCH/warnings.txt"
-  [ -s "$SCRATCH/warnings.txt" ] \
-    || fail "strict validation failed with no warning named"
-  if grep -v 'CLAUDE.md at the plugin root is not loaded as project context' \
-      "$SCRATCH/warnings.txt" >/dev/null; then
-    cat "$SCRATCH/validate.txt" >&2
-    fail "strict validation found a warning other than the root CLAUDE.md"
-  fi
+status=0
+CLAUDE_CONFIG_DIR="$CONFIG" claude plugin validate "$MARKET" --strict --json \
+    > "$SCRATCH/validate.json" 2> "$SCRATCH/validate.stderr" || status=$?
+if ! python3 "$ROOT/.agents/tests/lib/claude_plugin_validation.py" \
+    "$SCRATCH/validate.json" "$status" "$MARKET"; then
+  cat "$SCRATCH/validate.json" "$SCRATCH/validate.stderr" >&2
+  fail "the assembled plugin failed strict validation"
 fi
 # The first release stands in for the last nine-command release: it also
 # offers fix, queue, sync and ship. It also stands in for the last
@@ -114,14 +109,14 @@ INSTALL_PATH=$(sed -n 's/^[[:space:]]*"installPath": "\([^"]*\)",$/\1/p' "$LISTI
 BOOTSTRAP="$INSTALL_PATH/.agents/skills/setup-ai-build-kit/scripts/bootstrap-project.sh"
 [ -x "$BOOTSTRAP" ] || fail "installed Claude plugin has no start bootstrap"
 
-# The six commands are checked where Claude reads them. Its details listing
+# The five commands are checked where Claude reads them. Its details listing
 # counts skills, agents, hooks and servers and says nothing about commands, so
 # the installed manifest and the command files in the plugin cache are the only
-# evidence that Claude offers all six. A command carries no trigger setting,
+# evidence that Claude offers all five. A command carries no trigger setting,
 # because the agent may start one when the person asks for it, so a command
 # file still carrying the retired manual-only setting would put that command
 # back out of reach in silence.
-for word in implement maintain setup-ai-build-kit setup-hosting shape what-now; do
+for word in implement maintain setup-ai-build-kit shape what-now; do
   grep -qF "\"./.claude/commands/$word.md\"" "$INSTALL_PATH/.claude-plugin/plugin.json" || \
     fail "installed Claude plugin manifest does not offer the command: $word"
   [ -f "$INSTALL_PATH/.claude/commands/$word.md" ] || \
@@ -137,21 +132,11 @@ done
 grep -qF '${CLAUDE_PLUGIN_ROOT}/.agents/skills/setup-ai-build-kit/SKILL.md' \
   "$INSTALL_PATH/.claude/commands/setup-ai-build-kit.md" || \
   fail "installed start command does not load the plugin's canonical skill"
-# Founding reads the recipe menu from the setup-hosting skill beside its own folder,
-# which on this route is inside the plugin cache.
-# Each recipe is a folder, and its scripts have to arrive runnable.
-for recipe in "$ROOT"/.agents/skills/setup-hosting/recipes/*/recipe.md; do
-  [ -f "$recipe" ] || continue
-  name=$(basename -- "$(dirname -- "$recipe")")
-  [ -f "$INSTALL_PATH/.agents/skills/setup-hosting/recipes/$name/recipe.md" ] || \
-    fail "installed Claude plugin lost a recipe founding offers: $name"
-  for script in "$(dirname -- "$recipe")"/scripts/*.sh; do
-    [ -x "$INSTALL_PATH/.agents/skills/setup-hosting/recipes/$name/scripts/$(basename -- "$script")" ] || \
-      fail "installed Claude plugin lost a recipe script, or its run permission: $name/scripts/$(basename -- "$script")"
-  done
+# The installed founder has the portable application and all runtime contract readers.
+for asset in hosting/handover.schema.json hosting/host-record.cjs scripts/found-handover.mjs scripts/docker_proxy.py; do
+  [ -f "$INSTALL_PATH/.agents/skills/setup-ai-build-kit/templates/nextjs-postgres/$asset" ] || fail "installed starter lost $asset"
 done
-[ -x "$INSTALL_PATH/.agents/skills/setup-hosting/scripts/run-recipe.sh" ] || \
-  fail "installed Claude plugin lost the recipe runner, or its run permission"
+[ ! -e "$INSTALL_PATH/.agents/skills/setup-hosting" ] || fail "Build still contains Host Kit's command"
 grep -qF 'user-invocable: false' \
   "$INSTALL_PATH/.claude/skills/second-opinion/SKILL.md" || \
   fail "installed internal discipline is visible in Claude's command menu"
@@ -207,7 +192,7 @@ for word in $RETIRED; do
     fail "the plugin update kept a retired command: $word"
   fi
 done
-for word in implement maintain setup-ai-build-kit setup-hosting shape what-now; do
+for word in implement maintain setup-ai-build-kit shape what-now; do
   [ -f "$NEW_PATH/.claude/commands/$word.md" ] || \
     fail "the plugin update lost a command: $word"
 done

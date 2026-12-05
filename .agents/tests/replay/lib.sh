@@ -1,9 +1,8 @@
 #!/usr/bin/env sh
 # lib.sh: shared helpers for the replay harness.
 #
-# The contract lives in .agents/tests/scenarios.md and nowhere else. Everything
-# here reads that file rather than restating it, so a scenario edited there
-# changes what the harness expects without a second file needing to agree.
+# Current runs read .agents/tests/scenarios.md. The old tagged test-bed
+# builders use the separate historical contracts and case files.
 
 # Locating the contract. A caller may set REPLAY_DIR itself. Otherwise this
 # works out where it lives from the running script, and falls back to the
@@ -22,7 +21,11 @@ TESTS_DIR=$(CDPATH= cd -- "$REPLAY_DIR/.." && pwd)
 # This file sits one level deeper than the rest of the suite, so the repository
 # root is two levels above .agents/tests rather than one.
 ROOT=$(CDPATH= cd -- "$TESTS_DIR/../.." && pwd)
-SCENARIOS="$TESTS_DIR/scenarios.md"
+case "${REPLAY_CONTRACT_SET:-current}" in
+  current) SCENARIOS="$TESTS_DIR/scenarios.md"; REPLAY_CASES="$REPLAY_DIR/cases" ;;
+  legacy-hosting) SCENARIOS="$REPLAY_DIR/legacy-hosting/scenarios.md"; REPLAY_CASES="$REPLAY_DIR/legacy-hosting/cases" ;;
+  *) echo "Unknown replay contract set" >&2; exit 1 ;;
+esac
 
 [ -f "$SCENARIOS" ] || {
   echo "FAIL: cannot find the scenario contract; set REPLAY_DIR" >&2
@@ -173,7 +176,7 @@ json_string() {
 
 # Builders are run by number only, so the normal pass keeps its behaviour set.
 default_cases() {
-  for file in "$REPLAY_DIR"/cases/*.txt; do
+  for file in "$REPLAY_CASES"/*.txt; do
     grep -qx '# selection: explicit' "$file" && continue
     basename "$file" .txt
   done | sed 's/^0*//' | sort -n

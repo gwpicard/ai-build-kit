@@ -39,15 +39,14 @@ SKILLS="$ROOT/.agents/skills"
 # either one is a skill somebody installs. This folder is in neither.
 MAINTAINER_SKILLS="$ROOT/.agents/maintainer-skills"
 
-# The six commands are the person's whole view of the kit, so their names are
-# written here as well as in the inventory: a seventh, or a renamed one, is a
+# The five commands are the person's whole view of the kit, so their names are
+# written here as well as in the inventory: a sixth, or a renamed one, is a
 # redesign and fails here first. Everything else is read from the inventory,
 # which build-adapters.sh reads too.
 INVENTORY="$ROOT/.agents/tools/kit-inventory.txt"
 canonical_commands="implement
 maintain
 setup-ai-build-kit
-setup-hosting
 shape
 what-now"
 inventory_names() {
@@ -59,7 +58,7 @@ expected_agents=$(inventory_names agent)
 if [ ! -f "$INVENTORY" ]; then
   fail "$INVENTORY: missing, so nothing below knows which skills to expect"
 elif [ "$expected_commands" != "$canonical_commands" ]; then
-  fail "the inventory's commands are not the six the person types: $(printf '%s' "$expected_commands" | tr '\n' ' ')"
+  fail "the inventory's commands are not the five the person types: $(printf '%s' "$expected_commands" | tr '\n' ' ')"
 fi
 
 # The shape rules for the skills: a command never loads another command's
@@ -208,7 +207,7 @@ if [ "$actual" != "$expected" ]; then
   echo "  found:" >&2
   echo "$actual" | sed 's/^/    /' >&2
 else
-  pass "the six commands and $(printf '%s\n' "$expected_disciplines" | grep -c .) background skills match the inventory, named exactly"
+  pass "the five commands and $(printf '%s\n' "$expected_disciplines" | grep -c .) background skills match the inventory, named exactly"
 fi
 
 # The update scripts a project runs carry their own list of the kit's skills,
@@ -308,7 +307,7 @@ else
 fi
 
 # Claude Code: the two generated background skills are hidden from the user
-# command menu. The six generated commands carry neither setting. A command
+# command menu. The five generated commands carry neither setting. A command
 # used to carry disable-model-invocation, and a regenerate from a stale builder
 # would put it back, so its absence is checked rather than assumed.
 while IFS= read -r name; do
@@ -412,7 +411,7 @@ else
   expected_command_files=$(printf '%s\n' "$expected_commands" | sed 's/$/.md/' | sort)
   actual_command_files=$(find "$ROOT/.claude/commands" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort)
   if [ "$actual_command_files" != "$expected_command_files" ]; then
-    fail ".claude/commands/ must hold exactly the six generated command files"
+    fail ".claude/commands/ must hold exactly the five generated command files"
     echo "  expected:" >&2
     echo "$expected_command_files" | sed 's/^/    /' >&2
     echo "  found:" >&2
@@ -437,7 +436,7 @@ else
   fi
 fi
 
-# The Cursor and Gemini trees carry the same six commands and were covered
+# The Cursor and Gemini trees carry the same five commands and were covered
 # only by the drift comparison, which asks whether the committed adapters match
 # what the source generates. A source mistake that generates a wrong but
 # self-consistent tree satisfies that and reaches a project. These anchor both
@@ -455,7 +454,7 @@ for adapter in ".cursor/commands:.md:Cursor" ".gemini/commands:.toml:Gemini CLI"
   expected_files=$(printf '%s\n' "$expected_commands" | sed "s/\$/$ext/" | sort)
   actual_files=$(find "$ROOT/$dir" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort)
   if [ "$actual_files" != "$expected_files" ]; then
-    fail "$dir/ must hold exactly the six generated $tool command files"
+    fail "$dir/ must hold exactly the five generated $tool command files"
     echo "  expected:" >&2
     echo "$expected_files" | sed 's/^/    /' >&2
     echo "  found:" >&2
@@ -683,96 +682,7 @@ fi
 # ---------------------------------------------------------------------------
 echo "== References =="
 
-# Every local Markdown link resolves.
-mdfiles=$(find "$ROOT" \
-  -path "$ROOT/.git" -prune -o \
-  -path "$ROOT/site/node_modules" -prune -o \
-  -path "$ROOT/site/dist" -prune -o \
-  -path "$ROOT/site/.astro" -prune -o \
-  -path "$ROOT/.agents/tmp" -prune -o \
-  -name '*.md' -print | sort)
-while IFS= read -r mdfile; do
-  [ -n "$mdfile" ] || continue
-  # The public README lives one level down in the maintainer source, then moves
-  # to the release root. Resolve its links where readers will open them.
-  case "$mdfile" in
-    "$ROOT/README.md") dir=$ROOT ;;
-    *) dir=$(dirname "$mdfile") ;;
-  esac
-  matches=$(grep -noE '\[[^]]*\]\([^)]*\)' "$mdfile" || true)
-  [ -n "$matches" ] || continue
-  while IFS=: read -r lineno full; do
-    [ -n "$lineno" ] || continue
-    inside="${full#*(}"
-    path="${inside%)}"
-    case "$path" in
-      http://*|https://*|mailto:*|"#"*|"") continue ;;
-      # Site addresses in source pages and their inputs resolve to a site page.
-      /ai-build-kit/*)
-        case "$mdfile" in
-          "$ROOT"/site/src/content/docs/*) continue ;;
-          "$ROOT"/site/data/*|"$ROOT"/docs/COMPATIBILITY.md)
-            route=${path%%#*}
-            route=${route#/ai-build-kit/}
-            route=${route%/}
-            if [ -f "$ROOT/site/src/content/docs/$route.md" ] ||
-               [ -f "$ROOT/site/src/content/docs/$route.mdx" ]; then
-              continue
-            fi
-            ;;
-        esac
-        ;;
-    esac
-    path_noanchor="${path%%#*}"
-    [ -n "$path_noanchor" ] || continue
-    case "$mdfile:$path_noanchor" in
-      *:/*)
-        target="$ROOT$path_noanchor"
-        ;;
-      *)
-        target="$dir/$path_noanchor"
-        ;;
-    esac
-    # The public README's links resolve from the release root, where the files
-    # it points at sit beside it. They sit beside it here too now, so no detour
-    # is needed; the branch is kept because a link may still be written relative
-    # to the release rather than to this tree.
-    if [ "$mdfile" = "$ROOT/README.md" ] && [ ! -e "$target" ] \
-      && [ -e "$ROOT/$path_noanchor" ]; then
-      target="$ROOT/$path_noanchor"
-    fi
-    if [ ! -e "$target" ]; then
-      fail "$mdfile:$lineno: broken link -> $path"
-    fi
-  done <<MATCHES
-$matches
-MATCHES
-done <<MDFILES
-$mdfiles
-MDFILES
-
-# Every skill/reference/template path named anywhere (including backtick code
-# spans, not just markdown links) resolves.
-pathrefs=$(grep -rnoE --include='*.md' -- \
-  '\.agents/(skills|tests|guard|hooks|tools)/[A-Za-z0-9_./-]+\.(md|sh)' \
-  "$ROOT" 2>/dev/null | grep -v '/\.agents/tmp/' | sort -u || true)
-while IFS=: read -r reffile lineno relpath; do
-  [ -n "$relpath" ] || continue
-  # .agents/hooks/session-start.sh is a project path that start creates from
-  # templates/foundation/session-start.sh. It deliberately does not exist in
-  # this repository, because the kit's own source must never wire a project
-  # session hook into itself. Its real source is asserted separately below.
-  case "$relpath" in
-    .agents/hooks/session-start.sh) continue ;;
-  esac
-  target="$ROOT/$relpath"
-  if [ ! -e "$target" ]; then
-    fail "$reffile:$lineno: referenced path does not exist -> $relpath"
-  fi
-done <<PATHREFS
-$pathrefs
-PATHREFS
-
+. "$ROOT/.agents/tools/markdown-links.sh"
 pass "markdown links and skill/reference/template paths resolve"
 
 # Bare relative references written inside skill files (references/foo.md,
@@ -786,7 +696,7 @@ pass "markdown links and skill/reference/template paths resolve"
 # `references/foo.md`, since the skills folder differs from one installation
 # to the next. That form is read as other-skill/references/foo.md, including
 # when the line breaks between the skill's name and its path.
-skillmdfiles=$(find "$SKILLS" -name '*.md' | sort)
+skillmdfiles=$(printf '%s\n' "$mdfiles" | awk -v prefix="$SKILLS/" 'index($0, prefix) == 1')
 relpat='(references|templates|recipes)/[A-Za-z0-9_./-]+[.]md|[a-z][a-z-]*/(references|templates|recipes)/[A-Za-z0-9_./-]+[.]md'
 qualifiedpat='[.]agents/(skills|tests|guard|hooks|tools)/[A-Za-z0-9_./-]+[.](md|sh)'
 relhits=$(printf '%s\n' "$skillmdfiles" | while IFS= read -r f; do
@@ -833,62 +743,6 @@ done <<RELHITS
 $relhits
 RELHITS
 pass "bare relative skill references (references/*.md, templates/*.md, recipes/*.md, sibling-skill form) resolve"
-
-# Recipes. A recipe is one build stack paired with one place to run it, and
-# docs/RECIPES.md says what one must hold. A recipe is a folder holding
-# recipe.md, its scripts and PROVEN.md, and the recipes folder is the menu, so
-# a folder in it with a recipe.md is offered to somebody founding a project.
-# Each must have the shape the format asks for and carry real dates. Each must
-# also have its own rehearsal that runs the recipe's scripts against the tool
-# stand-ins and names the recipe folder, because a rehearsal that only exits
-# cleanly guards nothing. The blank is held to the same shape so it cannot
-# drift from the format it is copied from. Shared parts sit in recipes/parts/,
-# are held to the lines a section carries, and are never read as menu entries,
-# since the parts folder holds no recipe.md. The folder may be empty, since the
-# format came before the first recipe.
-recipe_checker="$ROOT/.agents/tools/check-recipes.sh"
-recipe_blank="$SKILLS/setup-hosting/templates/recipe.md"
-recipe_ok=1
-if [ ! -x "$recipe_checker" ]; then
-  fail ".agents/tools/check-recipes.sh is missing or not executable"
-  recipe_ok=0
-else
-  if ! "$recipe_checker" --template "$recipe_blank" >&2; then
-    fail "$recipe_blank: the recipe blank does not have the shape the format asks for"
-    recipe_ok=0
-  fi
-  for recipe_part in "$SKILLS"/setup-hosting/recipes/parts/*.md; do
-    [ -f "$recipe_part" ] || continue
-    if ! "$recipe_checker" --part "$recipe_part" >&2; then
-      fail "$recipe_part: the shared part does not carry the lines a section needs"
-      recipe_ok=0
-    fi
-  done
-  for recipe_loose in "$SKILLS"/setup-hosting/recipes/*.md; do
-    [ -f "$recipe_loose" ] || continue
-    fail "$recipe_loose: a recipe is a folder holding recipe.md, not a loose file"
-    recipe_ok=0
-  done
-  for recipe in "$SKILLS"/setup-hosting/recipes/*/; do
-    recipe=${recipe%/}
-    [ "$(basename "$recipe")" != parts ] || continue
-    recipe_name=$(basename "$recipe")
-    if [ ! -f "$recipe/recipe.md" ]; then
-      fail "$recipe: a folder on the menu holds no recipe.md"
-      recipe_ok=0
-      continue
-    fi
-    if ! "$recipe_checker" "$recipe" >&2; then
-      fail "$recipe: the recipe does not have the shape the format asks for"
-      recipe_ok=0
-    fi
-    if ! "$recipe_checker" --rehearsal "$recipe" "$ROOT/.agents/tests/recipe-$recipe_name.sh" >&2; then
-      fail "$recipe: no rehearsal in .agents/tests/recipe-$recipe_name.sh guards it"
-      recipe_ok=0
-    fi
-  done
-fi
-[ "$recipe_ok" -eq 0 ] || pass "every recipe, shared part and the recipe blank have the shape the format asks for"
 
 # team.md must not exist and must not be referenced anywhere tracked.
 if [ -e "$SKILLS/setup-ai-build-kit/templates/team.md" ]; then
@@ -1463,103 +1317,12 @@ done
 [ "$fu_ok" -eq 1 ] && pass "a named tool is explained in one sentence, and a throwaway prototype is not labelled as one"
 
 # ---------------------------------------------------------------------------
-echo "== Setup-hosting control-flow contract =="
-
-# The recipe's checks move work to a live address, so they sit under the launch
-# section, after the evidence run and the review it loads. The anchor is the
-# launch heading, so a rename without a matching change here would let the
-# check pass on nothing.
-hostingfile="$SKILLS/setup-hosting/SKILL.md"
-if [ ! -f "$hostingfile" ]; then
-  fail "$hostingfile: missing"
+echo "== Build and Host ownership =="
+if python3 "$ROOT/.agents/tools/check-host-ownership.py" "$ROOT"; then
+  pass "five Build commands and a separate Host boundary"
 else
-  recipe_at=$(awk '
-    /^## Launch/ { inlaunch=1; next }
-    /^## / { inlaunch=0 }
-    /^#+ On a recipe/ { print (inlaunch ? "inside" : "outside"); exit }
-  ' "$hostingfile")
-  if [ "$recipe_at" = inside ]; then
-    pass "setup-hosting/SKILL.md keeps the recipe's checks inside its launch section"
-  else
-    fail "$hostingfile: the 'On a recipe' checks are ${recipe_at:-missing}, not inside the launch section"
-  fi
+  fail "a Build skill or release route takes ownership of hosting"
 fi
-
-# ---------------------------------------------------------------------------
-echo "== Product names stay in the recipes =="
-
-# A hosting, data or deploy product is named only in a recipe folder or a
-# shared part under setup-hosting/recipes/, scripts included. A skill that
-# learned one service's behaviour would read wrongly on every project that
-# runs somewhere else, with nothing on screen to say so. The names are a fixed
-# list, plus the place each recipe's title names, so a recipe added later
-# adds its own host to the list, a recipe still waiting for its real run
-# included. Two exemptions: the screen rules link Vercel's interface
-# guidelines, a design guide rather than a place a tool runs, and the
-# maintain skill's two records of released copies name old file paths. The
-# founding settings template is a list of rules Claude Code applies, not words
-# a skill learns from. It names the recipes' own commands that change a live
-# service, so a box asks before each one, and push-to-main-rules.sh reads it.
-product_list='coolify|vercel|supabase|netlify|heroku|railway|railpack|fly\.io|hetzner|hostinger|firebase|digitalocean'
-recipe_targets=$(for rf in "$SKILLS"/setup-hosting/recipes/*/recipe.md "$ROOT"/.agents/tests/recipes-awaiting-run/*/recipe.md; do
-  [ -f "$rf" ] || continue
-  sed -n 's/^# Recipe: .* on \(.*\)$/\1/p' "$rf" | head -1
-done | tr '[:upper:]' '[:lower:]' | sed 's/[.]/\\./g' | sort -u | paste -sd'|' -)
-if [ -z "$recipe_targets" ]; then
-  fail "no recipe title names a place to run, so the product-name rule reads nothing from the recipes"
-else
-  product_list="$product_list|$recipe_targets"
-fi
-
-# products_named <skills folder>: each file and line outside the recipes that
-# names a product.
-products_named() {
-  find "$1" -type f ! -path '*/setup-hosting/recipes/*' \
-    ! -path '*/setup-ai-build-kit/templates/foundation/checks.yml' \
-    ! -path '*/maintain/scripts/kit-released-copies.json' \
-    ! -path '*/maintain/scripts/kit-retired-skills.json' \
-    ! -path '*/templates/foundation/claude-settings.json' | sort | while IFS= read -r pn_file; do
-    tr '[:upper:]' '[:lower:]' < "$pn_file" \
-      | sed -e 's#vercel web interface guidelines##g' \
-            -e 's#github\.com/vercel-labs/web-interface-guidelines##g' \
-      | grep -nE "$product_list" | sed "s#^#$pn_file:#" || true
-  done
-}
-
-named=$(products_named "$SKILLS")
-if [ -n "$named" ]; then
-  fail "a skill file outside the recipes names a hosting, data or deploy product:
-$named"
-else
-  pass "no skill file outside the recipes names a hosting, data or deploy product"
-fi
-
-# The rule has to notice a name, keep each exemption narrow, and leave the
-# recipes alone, or it proves nothing. So it is run on a planted folder.
-plant=$(mktemp -d)
-mkdir -p "$plant/setup-hosting/recipes/parts" "$plant/setup-hosting/references" "$plant/screen-check"
-grep -i 'web interface guidelines' "$SKILLS/screen-check/SKILL.md" > "$plant/screen-check/SKILL.md" || true
-mkdir -p "$plant/setup-hosting/recipes/on-vercel/scripts" "$plant/setup-hosting/recipes/parts/scripts"
-printf '%s\n' 'Runs on Vercel with a Supabase database.' > "$plant/setup-hosting/recipes/on-vercel/recipe.md"
-printf '%s\n' 'vercel env ls production' > "$plant/setup-hosting/recipes/on-vercel/scripts/secrets.sh"
-printf '%s\n' 'Backups on Supabase.' > "$plant/setup-hosting/recipes/parts/backup.md"
-printf '%s\n' 'supabase db dump' > "$plant/setup-hosting/recipes/parts/scripts/backup.sh"
-plant_ok=1
-if [ -n "$(products_named "$plant")" ]; then
-  fail "the product-name rule counted the guidelines link, a recipe or a shared part as a product name"
-  plant_ok=0
-fi
-first_target=$(printf '%s' "$recipe_targets" | cut -d'|' -f1 | sed 's/\\//g')
-for planted in "Deploy it to Vercel." "Keep the data in Supabase." "Deploy it with ${first_target:-vercel}." \
-               "$(printf 'Vercel is fast.\nThe Vercel Web Interface Guidelines')"; do
-  printf '%s\n' "$planted" > "$plant/setup-hosting/references/steps.md"
-  if [ -z "$(products_named "$plant")" ]; then
-    fail "the product-name rule missed a planted name: $planted"
-    plant_ok=0
-  fi
-done
-rm -rf "$plant"
-[ "$plant_ok" -eq 1 ] && pass "the product-name rule catches a planted name and leaves the recipes and the guidelines link alone"
 
 # ---------------------------------------------------------------------------
 echo "== Codex adapter claims =="
@@ -1896,7 +1659,7 @@ if [ ! -x "$claude_plugin_check" ]; then
   fail ".agents/tests/claude-plugin.sh is missing or not executable"
 elif command -v claude >/dev/null 2>&1; then
   if "$claude_plugin_check"; then
-    pass "Claude plugin exposes the six commands, prepares a project, recovers, updates, and uninstalls in isolation"
+    pass "Claude plugin exposes the five commands, prepares a project, recovers, updates, and uninstalls in isolation"
   else
     fail "Claude plugin rehearsal failed"
   fi
@@ -1962,7 +1725,6 @@ for literal in \
   '"./.claude/commands/implement.md"' \
   '"./.claude/commands/maintain.md"' \
   '"./.claude/commands/shape.md"' \
-  '"./.claude/commands/setup-hosting.md"' \
   '"./.claude/commands/setup-ai-build-kit.md"' \
   '"./.claude/commands/what-now.md"'; do
   if ! grep -qF "$literal" "$plugin_manifest"; then
@@ -2002,7 +1764,7 @@ maintain_skill="$ROOT/.agents/skills/maintain/references/monthly.md"
 for literal in \
   'claude plugin marketplace update ai-build-kit' \
   'claude plugin update ai-build-kit@ai-build-kit --scope <scope>' \
-  'npx skills add gwpicard/ai-build-kit' \
+  'npx skills@1.10.1 add gwpicard/ai-build-kit' \
   'For an Agent Plugins installation'; do
   if ! grep -qF "$literal" "$maintain_skill"; then
     fail "maintain does not preserve the installation route: $literal"
@@ -2170,7 +1932,7 @@ STRAYKEYS
   pass "no workflow has a stray top-level key from a run block ending early"
 
   # Structural contract: private source validation and the public starter's
-  # deliberately failing project check are separate workflows, and every
+  # project checks are separate workflows, and every
   # rehearsal in .agents/tests/ runs on a pull request here.
   py_script=/tmp/validate-kit-workflow.$$
   cat > "$py_script" <<'PYEOF'
@@ -2273,9 +2035,27 @@ if set(project_jobs.keys()) != {"project-check"}:
 pc = project_jobs.get("project-check") or {}
 if "if" in pc:
     errors.append("starter project-check must not depend on a repository identity")
-pc_runs = " ".join(step.get("run", "") for step in (pc.get("steps") or []) if isinstance(step, dict))
-if "This check is still the placeholder" not in pc_runs:
-    errors.append("project-check no longer carries the deliberately failing placeholder")
+# The foundation refuses a project that lacks its own build check. Exercise
+# its gate with the actual starter workflow and with two unconfigured projects.
+guards = [step for step in (pc.get("steps") or [])
+          if step.get("name") == "Confirm the project has its own build check"]
+if len(guards) != 1 or "if" in guards[0] or not guards[0].get("run"):
+    errors.append("project-check needs an unconditional build-check gate")
+else:
+    import pathlib, subprocess, tempfile
+    starter = pathlib.Path(sys.argv[4])
+    with tempfile.TemporaryDirectory() as scratch:
+        workflow = pathlib.Path(scratch) / ".github/workflows/check.yml"
+        workflow.parent.mkdir(parents=True)
+        for label, content, expected in (("missing", None, False),
+                                         ("unrelated", "jobs:\n  lint:\n", False),
+                                         ("starter", starter.read_text(), True)):
+            if content is not None:
+                workflow.write_text(content)
+            result = subprocess.run(["sh", "-ec", guards[0]["run"]], cwd=scratch,
+                                    capture_output=True)
+            if (result.returncode == 0) != expected:
+                errors.append("project-check gave the wrong result for the %s workflow" % label)
 if errors:
     sys.stderr.write("\n".join(errors) + "\n")
     sys.exit(1)
@@ -2284,6 +2064,7 @@ PYEOF
     "$ROOT/.github/workflows/source-checks.yml" \
     "$ROOT/.agents/skills/setup-ai-build-kit/templates/foundation/checks.yml" \
     "$ROOT/.agents/tests" \
+    "$ROOT/templates/nextjs-postgres/.github/workflows/check.yml" \
     2>/tmp/validate-kit-workflow-out.$$; then
     pass "private source validation and public project checks stay separate"
   else
@@ -2672,7 +2453,6 @@ project_docs="$(
         find "$path" -type f \( -name '*.md' -o -name '*.txt' -o -name '*.yml' -o -name '*.yaml' -o -name '*.json' \) -print
       fi
     done
-  printf '%s\n' "$ROOT/.agents/skills/setup-hosting/recipes/parts/scripts/check-lib.sh"
   for path in "$ROOT/README.md" "$ROOT/llms.txt" \
     "$ROOT/CONTRIBUTING.md" "$ROOT/SECURITY.md"; do
     [ ! -f "$path" ] || printf '%s\n' "$path"

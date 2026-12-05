@@ -54,9 +54,6 @@ for required in \
   .agents/skills/setup-ai-build-kit/scripts/place-plan-helper.sh \
   .agents/skills/setup-ai-build-kit/templates/maintenance-record \
   .agents/skills/screen-check/SKILL.md \
-  .agents/skills/setup-hosting/scripts/run-recipe.sh \
-  .agents/skills/setup-hosting/recipes/parts/scripts/check-lib.sh \
-  .agents/skills/setup-hosting/templates/recipe.md \
   .agents/skills/maintain/VERSION \
   .claude-plugin/plugin.json \
   .claude-plugin/marketplace.json \
@@ -135,7 +132,7 @@ done
 grep -qF '"version": "0.1.0"' "$FIRST/.claude-plugin/plugin.json" || \
   fail "Claude plugin version does not match the release"
 grep -qF '"./.claude/commands/setup-ai-build-kit.md"' "$FIRST/.claude-plugin/plugin.json" || \
-  fail "Claude plugin does not load the six manual commands"
+  fail "Claude plugin does not load the five manual commands"
 grep -qF '"./.claude/skills/second-opinion"' "$FIRST/.claude-plugin/plugin.json" || \
   fail "Claude plugin does not load the internal disciplines"
 if grep -qF 'disable-model-invocation' "$FIRST/.claude/commands/setup-ai-build-kit.md"; then
@@ -172,7 +169,7 @@ grep -qF 'SessionStart' "$FIRST/.claude/settings.json" || \
   fail "released Claude settings do not wire the session hook"
 [ -x "$FIRST/.agents/skills/setup-ai-build-kit/templates/foundation/session-start.sh" ] || \
   fail "released session hook script is not executable"
-grep -qF 'npx skills add gwpicard/ai-build-kit' "$FIRST/README.md" || \
+grep -qF 'npx skills@1.10.1 add gwpicard/ai-build-kit' "$FIRST/README.md" || \
   fail "starter README does not give the shared skills installation command"
 grep -qF 'claude plugin install ai-build-kit@ai-build-kit --scope local' \
   "$FIRST/README.md" || \

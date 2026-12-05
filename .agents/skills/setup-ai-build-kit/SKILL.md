@@ -36,10 +36,7 @@ on.
 3. Follow `references/need-for-software.md`, then run the `clarify` skill. Settle terms,
    facts and visual questions with evidence or a prototype.
    Keep questions visible. Save answers in ignored `.agents/tmp/setup-notes.md`
-   before the next question. Load `references/stand-up.md` before the closing
-   reply and include its menu.
-   Python document-worker and existing-database recipe parts are not offered
-   yet; `Fits:` lists tool shapes.
+   before the next question. Record the runtime requirements in the portable handover.
 4. Run `fit-check`: its three questions, then access, risk areas, cautions
    and recheck triggers. Consider redesigns first. Give the risk notice before
    flagged work and record acceptance. An ownership no becomes a task.

@@ -9,6 +9,10 @@ import tempfile
 import time
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from project_checks import required_jobs
+
 def shared_review_reader():
     """The project's reader when it knows the review record, else the kit's own."""
     candidates = [Path.cwd() / ".agents" / "hooks" / "review_boxes.py",
@@ -34,7 +38,6 @@ def result_names():
     return module
 
 
-sys.dont_write_bytecode = True
 reviews = shared_review_reader()
 open_review_box = reviews.open_review_box
 results = result_names()
@@ -69,18 +72,33 @@ def read_json(result, label):
         stop("merge: GitHub returned unreadable " + label, 2)
 
 
-def check_hold(rows):
-    projects = [row for row in rows if row.get("name") == "project-check"]
-    if not projects:
-        stop("merge: project-check is missing (%s); the pull request stays open" % results.NOT_RUN)
+def committed_jobs(head):
+    path = ".github/workflows/check.yml"
+    entry = git("ls-tree", head, "--", path)
+    if entry.returncode:
+        stop("merge: could not read the approved commit’s workflow tree", 2)
+    if not entry.stdout.strip():
+        return required_jobs("")
+    if not re.fullmatch(r"100(?:644|755) blob [0-9a-f]{40,64}\t" + re.escape(path), entry.stdout.strip()):
+        stop("merge: the application workflow must be a regular file in the approved commit", 2)
+    blob = git("show", head + ":" + path)
+    if blob.returncode:
+        stop("merge: could not read the application workflow in the approved commit", 2)
+    return required_jobs(blob.stdout)
+
+
+def check_hold(rows, required=("project-check",)):
+    for name in required:
+        if not any(row.get("name") == name for row in rows):
+            stop("merge: %s is missing (%s); the pull request stays open" % (name, results.NOT_RUN))
     for row in rows:
         name = str(row.get("name") or "unnamed check")
         state = str(row.get("state") or "unknown")
         result = results.from_github(row)
         if results.blocks(result):
             stop("merge: %s is %s (%s); the pull request stays open" % (name, state, result))
-        if name == "project-check" and result != results.PASS:
-            stop("merge: project-check is %s (%s); the pull request stays open" % (state, result))
+        if name in required and result != results.PASS:
+            stop("merge: %s is %s (%s); the pull request stays open" % (name, state, result))
 
 
 BILLING = re.compile(r"job was not started because .*(payments have failed|spending limit)", re.I)
@@ -248,10 +266,43 @@ def touched_paths(base, head):
     return result.stdout.splitlines()
 
 
+def has_migration(paths):
+    return any(re.search(r"(^|/)(migrations?|alembic|versions?)(/|$)|\.(sql)$", path, re.I) for path in paths)
+
+
+def require_hosted_preview(data, head, exchange):
+    if not has_migration(touched_paths(data["baseRefOid"], head)):
+        return
+    record = "hosting/host-record.json"
+    target = git("ls-tree", "--name-only", head, "--", record)
+    previous = git("ls-tree", "--name-only", data["baseRefOid"], "--", record)
+    if target.returncode or previous.returncode:
+        stop("merge: could not determine the migration target", 2)
+    if not target.stdout.strip() and not previous.stdout.strip():
+        return
+    if not target.stdout.strip() or git("diff", "--quiet", head, "--", record, "hosting/handover.json").returncode:
+        stop("merge: check out the PR's hosting records and obtain a preview for this migration")
+    if not exchange:
+        stop("merge: the hosted migration needs a passed isolated preview; supply --preview-exchange <exchange>")
+    project = git("rev-parse","--show-toplevel")
+    if project.returncode:
+        stop("merge: could not read the tool project",2)
+    try:
+        read = subprocess.run(["node", str(Path(__file__).with_name("request-result.cjs")), "read-preview",
+                               project.stdout.strip(),exchange],capture_output=True,text=True,timeout=10)
+        result = json.loads(read.stdout)
+    except (OSError,ValueError,subprocess.TimeoutExpired):
+        stop("merge: could not read the selected preview",2)
+    if (read.returncode or result.get("status") != "passed" or result.get("rehearsal") != "passed"
+            or result.get("migration") is not True or result.get("commit") != head
+            or not data.get("headRefName") or result.get("branch") != data["headRefName"]):
+        stop("merge: the preview did not verify this PR branch, commit and migration; the pull request stays open")
+
+
 def auto_holds(data, main, head):
     auto_setting(main)
     paths = touched_paths(data["baseRefOid"], head)
-    if any(re.search(r"(^|/)(migrations?|alembic|versions?)(/|$)|\.(sql)$", p, re.I) for p in paths):
+    if has_migration(paths):
         stop("merge: this piece changes a migration; it needs your approval, naming this pull request")
     def is_setting(path):
         name = Path(path).name.casefold()
@@ -392,11 +443,11 @@ def merge_effect(head):
     if paths.returncode:
         stop('merge: could not read the proposed host record', 2)
     if not paths.stdout.strip():
-        print('hosting/host-record.json: absent; use the existing recipe and masterplan merge setting')
+        print('hosting/host-record.json: absent; deployment is unverified; ask AI Host Kit for the current host record')
         return
     record = git('show', head + ':hosting/host-record.json')
     if record.returncode:
-        print('hosting/host-record.json: could not read; use the existing recipe and masterplan merge setting')
+        print('hosting/host-record.json: could not read; deployment is unverified; ask AI Host Kit for the current host record')
         return
     handover = git('show', head + ':hosting/handover.json')
     try:
@@ -405,7 +456,7 @@ def merge_effect(head):
         tool = None
     if not isinstance(tool, str) or not re.fullmatch(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*', tool):
         print('tool: could not read the tool name from the proposed hosting/handover.json; the host record is not used')
-        print('Use the existing recipe and masterplan merge setting.')
+        print('Deployment is unverified. Ask AI Host Kit for the current host record.')
         return
     reader = Path(__file__).with_name('host-record.cjs')
     try:
@@ -414,7 +465,7 @@ def merge_effect(head):
     except OSError:
         result = None
     if result is None or result.returncode not in (0, 1, 2) or not result.stdout.strip():
-        print('hosting/host-record.json: reader could not run; use the existing recipe and masterplan merge setting')
+        print('hosting/host-record.json: reader could not run; deployment is unverified; ask AI Host Kit for the current host record')
     else:
         print(result.stdout.strip())
 
@@ -431,12 +482,16 @@ def main(argv):
         return
     if len(argv) == 1 and argv[0].isdigit():
         stop("merge: your approval naming this pull request is required", 1)
+    exchange = None
+    if len(argv) == 4 and argv[0] == "--approved" and argv[2] == "--preview-exchange":
+        exchange = argv[3]
+        argv = argv[:2]
     mode = argv[0] if len(argv) == 2 else ""
     if len(argv) != 2 or mode not in ("--approved", "--auto") or not argv[1].isdigit():
-        stop("usage: merge.py [--approved|--auto] <pull request number>", 2)
+        stop("usage: merge.py [--approved|--auto] <pull request number> [--preview-exchange <exchange>]", 2)
     number = argv[1]
 
-    fields = "body,headRefOid,baseRefOid"
+    fields = "body,headRefOid,baseRefOid,headRefName"
     if mode == "--auto":
         fields += ",closingIssuesReferences"
     pr = gh("pr", "view", number, "--json", fields)
@@ -470,12 +525,13 @@ def main(argv):
     local = False
     if mode == "--approved":
         rows, local = billing_fallback(rows, head, data["baseRefOid"], number)
-    check_hold(rows)
+    check_hold(rows, committed_jobs(head))
 
     if open_review_box(data.get("body") or ""):
         stop("merge: a finding under Worth stopping for is open; the pull request stays open")
 
     if mode == "--approved":
+        require_hosted_preview(data, head, exchange)
         approved_yes("merge pull request " + number)
     merge_effect(head)
     merged = gh("pr", "merge", number, "--merge", "--match-head-commit", head)

@@ -58,7 +58,7 @@ SIBLING = re.compile(
 # skill has, or one the project keeps, or it points at nothing.
 BARE = re.compile(r"(?<![A-Za-z0-9_./<-])([A-Za-z0-9_-]+\.md)\b")
 PROJECT_FILES = {"plan.md", "DESIGN.md", "WORKFLOW.md", "CLAUDE.md", "GEMINI.md",
-                 "MAINTAINING.md", "setup-notes.md", "team.md"}
+                 "MAINTAINING.md", "STARTER.md", "setup-notes.md", "team.md"}
 CALL = re.compile(r"`([a-z][a-z-]*)`\s+skill\b")
 # Only retired names and explicit kit commands belong to this check.
 SLASH_COMMAND = re.compile(

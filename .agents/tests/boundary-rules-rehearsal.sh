@@ -114,14 +114,22 @@ const config = template[1]
 assert.ok(!/<[a-z ]+>/.test(config), `a placeholder was left in the configuration:\n${config}`);
 put('.dependency-cruiser.cjs', config + '\n');
 
-// The workflow founding writes: the placeholder goes, the boundary step comes in.
-const workflow = fs.readFileSync(path.join(foundation, 'checks.yml'), 'utf8')
-  .replace(/      - name: (?:Locate the recipe project check|Install and test)[\s\S]*$/, [
-    '      - name: Boundary rules',
-    `        run: ${checkCommand}`,
-    '',
-  ].join('\n'));
-put('.github/workflows/checks.yml', workflow);
+// Keep the kit's project checks and put the boundary in the project's build.
+put('.github/workflows/checks.yml', fs.readFileSync(path.join(foundation, 'checks.yml'), 'utf8'));
+put('.github/workflows/check.yml', [
+  'name: Check the project',
+  'on: [push, pull_request]',
+  'jobs:',
+  '  build-check:',
+  '    runs-on: ubuntu-latest',
+  '    steps:',
+  '      - uses: actions/checkout@v4',
+  '      - name: Check JavaScript syntax',
+  "        run: node --input-type=module --check < src/reports/sum.js",
+  '      - name: Boundary rules',
+  `        run: ${checkCommand}`,
+  '',
+].join('\n'));
 put('.agents/hooks/check-sensitive-areas.sh', fs.readFileSync(path.join(foundation, 'check-sensitive-areas.sh'), 'utf8'));
 put('.agents/hooks/check-review.sh', fs.readFileSync(path.join(foundation, 'check-review.sh'), 'utf8'));
 // A settled review record for the head the stand-in reports, sealed by the
@@ -161,14 +169,14 @@ for (const args of [['init', '-q', '-b', 'main'], ['add', '-A'], ['commit', '-q'
 
 // --- running the check the way the hosted runner would ----------------------
 
-function runCheck(eventName = 'pull_request') {
+function runWorkflow(file, eventName) {
   const steps = [];
   let name = null;
   let condition = null;
   let runIndent = null;
   let contentIndent = null;
   let command = '';
-  for (const line of fs.readFileSync(path.join(project, '.github/workflows/checks.yml'), 'utf8').split('\n')) {
+  for (const line of fs.readFileSync(path.join(project, '.github/workflows', file), 'utf8').split('\n')) {
     if (runIndent !== null) {
       if (!line.trim()) {
         command += '\n';
@@ -213,6 +221,11 @@ function runCheck(eventName = 'pull_request') {
     if (result.status !== 0) return { step, output: result.stdout + result.stderr };
   }
   return { step: null, output: '' };
+}
+
+function runCheck(eventName = 'pull_request') {
+  const foundation = runWorkflow('checks.yml', eventName);
+  return foundation.step ? foundation : runWorkflow('check.yml', eventName);
 }
 
 let result = runCheck();

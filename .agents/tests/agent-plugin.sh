@@ -2,7 +2,7 @@
 # agent-plugin.sh: rehearse the Agent Plugins distribution route. It builds a
 # real release, checks the assembled folder against the standard's rules,
 # checks that the one trigger setting marks the two background skills and
-# none of the six commands, and proves that folder can stand a project up on
+# none of the five commands, and proves that folder can stand a project up on
 # its own.
 
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_PREFIX GIT_SHALLOW_FILE GIT_REPLACE_REF_BASE GIT_NO_REPLACE_OBJECTS GIT_CONFIG GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM GIT_CONFIG_NOSYSTEM
@@ -42,7 +42,6 @@ expected_commands="implement
 maintain
 shape
 setup-ai-build-kit
-setup-hosting
 what-now"
 
 expected_disciplines=$(awk '$1 == "background" { print $2 }' "$ROOT/.agents/tools/kit-inventory.txt")
@@ -241,8 +240,6 @@ for supporting in \
   setup-ai-build-kit/templates/foundation/AGENTS.md \
   fit-check/SKILL.md \
   maintain/templates/handover.md \
-  setup-hosting/templates/recipe.md \
-  setup-hosting/scripts/run-recipe.sh \
   implement/references/running-longer.md \
   merge/references/first-upload.md \
   screen-check/SKILL.md \
@@ -251,28 +248,11 @@ for supporting in \
   [ -f "$SKILLS_DIR/$supporting" ] || \
     fail "the agent plugin lost a file one of its skills needs: $supporting"
 done
-# Founding reads the recipe menu from the setup-hosting skill beside its own folder, so
-# every recipe on the menu has to arrive there, and no shared part may be
-# mistaken for a menu entry by arriving loose beside them.
-# Each recipe is a folder, and its scripts have to arrive runnable.
-for recipe in "$ROOT"/.agents/skills/setup-hosting/recipes/*/recipe.md; do
-  [ -f "$recipe" ] || continue
-  name=$(basename -- "$(dirname -- "$recipe")")
-  [ -f "$SKILLS_DIR/setup-hosting/recipes/$name/recipe.md" ] || \
-    fail "the agent plugin lost a recipe founding offers: $name"
-  for script in "$(dirname -- "$recipe")"/scripts/*.sh; do
-    [ -x "$SKILLS_DIR/setup-hosting/recipes/$name/scripts/$(basename -- "$script")" ] || \
-      fail "the agent plugin lost a recipe script, or its run permission: $name/scripts/$(basename -- "$script")"
-  done
+# The installed founder has the portable application and all runtime contract readers.
+for asset in hosting/handover.schema.json hosting/host-record.cjs scripts/found-handover.mjs scripts/docker_proxy.py; do
+  [ -f "$SKILLS_DIR/setup-ai-build-kit/templates/nextjs-postgres/$asset" ] || fail "installed starter lost $asset"
 done
-for part in "$ROOT"/.agents/skills/setup-hosting/recipes/parts/*.md "$ROOT"/.agents/skills/setup-hosting/recipes/parts/scripts/*.sh; do
-  [ -f "$part" ] || continue
-  rel=${part#"$ROOT"/.agents/skills/setup-hosting/recipes/}
-  [ -f "$SKILLS_DIR/setup-hosting/recipes/$rel" ] || \
-    fail "the agent plugin lost a shared recipe part: $rel"
-done
-cmp -s "$SKILLS_DIR/setup-ai-build-kit/SKILL.md" "$PACK/.agents/skills/setup-ai-build-kit/SKILL.md" || \
-  fail "the agent plugin's setup-ai-build-kit skill differs from the released canonical skill"
+[ ! -e "$SKILLS_DIR/setup-hosting" ] || fail "Build still contains Host Kit's command"
 
 # --- nothing new at the release root ------------------------------------
 [ ! -e "$PACK/skills" ] || \
@@ -282,7 +262,7 @@ cmp -s "$SKILLS_DIR/setup-ai-build-kit/SKILL.md" "$PACK/.agents/skills/setup-ai-
 
 # --- the Claude route is untouched and still complete -------------------
 grep -qF '"./.claude/commands/setup-ai-build-kit.md"' "$PACK/.claude-plugin/plugin.json" || \
-  fail "the Claude plugin manifest stopped selecting the six manual commands"
+  fail "the Claude plugin manifest stopped selecting the five manual commands"
 grep -qF '"./.claude/skills/second-opinion"' "$PACK/.claude-plugin/plugin.json" || \
   fail "the Claude plugin manifest stopped selecting the internal disciplines"
 grep -qF '"version": "0.3.0"' "$PACK/.claude-plugin/plugin.json" || \

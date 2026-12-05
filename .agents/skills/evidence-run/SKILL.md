@@ -1,13 +1,12 @@
 ---
 name: evidence-run
-description: "Gather fresh evidence before the tool is relied on: promised behaviour, failure, data and access, operations, review, and an honest report. Used by setup-hosting, maintain and merge."
+description: "Gather fresh evidence before the tool is relied on: promised behaviour, failure, data and access, operations, review, and an honest report. Used by maintain and merge."
 user-invocable: false
 ---
 
 # The evidence run
 
-Used by setup-hosting before anything goes live, by merge for a piece on a live
-project, and by maintain at the quarterly visit. Findings come with fresh output; no claims from memory. Skip a section
+Use at merge and at the quarterly maintenance visit. Findings come with fresh output; no claims from memory. Skip a section
 below only when it genuinely doesn't apply to this tool, and say so rather
 than leaving it silently blank.
 
@@ -37,9 +36,8 @@ restored, and deletion or export behaviour checked.
 
 Where applicable: alerts arrive, the named owner reads them, service and
 billing ownership are known, the manual fallback works, and the rollback or
-disable process works. On a project with a recipe, the rollback, backup,
-restore, secrets, logs and health checks are the recipe's own, and setup-hosting runs
-them as its "On a recipe" steps say rather than repeating them here.
+disable process works. Read the matching operational evidence from AI Host Kit. Report the date, tool,
+commit and outcome when available.
 
 ## 5. Review and flagged work
 

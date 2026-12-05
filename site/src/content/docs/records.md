@@ -29,6 +29,6 @@ The exact caution depends on the tool and its exposure. A risk notice explains w
 
 <a id="live-tool-and-recipe"></a>
 
-## Hosting recipes and recovery
+## Hosting requirements and evidence
 
-See [hosting recipes](/ai-build-kit/recipes/) for deployment and recovery steps, [live data and recovery](/ai-build-kit/live-data/) for what hosting checks read and change, and [project checks](/ai-build-kit/what-it-checks/) for the rules every project follows.
+Build owns `hosting/handover.json`. AI Host Kit writes the host record. The masterplan’s generated hosting section uses these two files. [Hosting and existing projects](/ai-build-kit/recipes/)

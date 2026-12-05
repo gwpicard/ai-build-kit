@@ -25,7 +25,6 @@ const compatibility = await source('docs/COMPATIBILITY.md');
 const sources = await source('docs/SOURCES.md');
 const llms = await source('llms.txt');
 const promises = await source('docs/PROMISES.md');
-const recipes = await source('docs/RECIPES.md');
 
 const grades = section(compatibility, '## How much has been proved on each agent', '### Moving up a grade');
 const gradeRows = grades.split('\n').filter((line) => line.startsWith('|'));
@@ -45,11 +44,8 @@ function linkSourcePaths(markdown) {
   return markdown.replace(/`(\.agents\/[^`]+)`/g, (_, sourcePath) => `[\`${sourcePath}\`](https://github.com/gwpicard/ai-build-kit/blob/stable/${sourcePath})`);
 }
 const linkedPromises = linkSourcePaths(promises.replace(/^# .*\n+/, '').trim());
-const recipeIntro = 'A hosting recipe pairs a software stack with a hosting service. It defines how to preview and publish changes, back up and restore data, and roll back the application. Both recipes use TypeScript, Next.js 16 and Supabase, the stack the kit’s checks are written for. They suit internal dashboards, approval workflows, trackers and portals. Both have run in real deployments, but not every procedure has been tested.';
-const recipeMenu = section(recipes, '## Site menu', '## A recipe is a folder');
-const recipeDetails = await source('site/data/recipes-explanation.md');
-const recipesBody = `${recipeIntro}\n\n## The recipes today\n\n${recipeMenu}\n\n${recipeDetails.trim()}`;
-await writeFile(path.join(generatedDir, 'recipes.md'), `---\ntitle: Hosting recipes\nslug: recipes\ndescription: Choose a hosting recipe, understand its checks, and see what remains untested.\ndraft: false\n${tocFrontmatter(recipesBody)}---\n\n${recipesBody}\n`);
+const hostingBody = await source('docs/HOSTING.md');
+await writeFile(path.join(generatedDir, 'recipes.md'), `---\ntitle: Hosting and existing projects\nslug: recipes\n---\n\n${hostingBody}\n`);
 
 const checksIntro = 'These rules apply across projects. The table names each safeguard, its enforcement or test, and known limits.';
 const checksDetails = await source('site/data/what-it-checks-explanation.md');

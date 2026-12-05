@@ -32,7 +32,7 @@ done
 # --- the script, run ----------------------------------------------------------
 
 # A shared install of the last nine-command release, for Claude Code and
-# Codex, after the update: the add command brought setup-hosting and kept the
+# Codex, after the update: the shared installer kept the
 # four old skills listed, as the real installer did in a rehearsal. The update
 # from the last eleven-skill release keeps the two renamed background skills
 # listed the same way, so they are here too; screen-check came back, so it is
@@ -89,14 +89,14 @@ cp "$P/AGENTS.md" "$work/before-agents"
 listed=$(python3 "$LEFTOVERS" "$P")
 report "each old skill the lockfile lists is named for the installer to remove" \
   "$([ "$(printf '%s\n' "$listed" | grep -c '^installer	')" = 6 ] \
-     && printf '%s\n' "$listed" | grep -qF 'installer	ship	npx skills remove ship' \
-     && printf '%s\n' "$listed" | grep -qF 'installer	section-builder	npx skills remove section-builder' && echo yes || echo no)"
+     && printf '%s\n' "$listed" | grep -qF 'installer	ship	npx skills@1.10.1 remove ship' \
+     && printf '%s\n' "$listed" | grep -qF 'installer	section-builder	npx skills@1.10.1 remove section-builder' && echo yes || echo no)"
 report "the person's own skill, listed from elsewhere, is never named" \
   "$(printf '%s\n' "$listed" | grep -q 'my-notes' && echo no || echo yes)"
-report "the command list is offered as the six" \
-  "$(printf '%s\n' "$listed" | grep -qF -- '- Commands: `setup-ai-build-kit`, `shape`, `implement`, `setup-hosting`, `maintain`, `what-now`.' && echo yes || echo no)"
+report "the command list is offered as the five" \
+  "$(printf '%s\n' "$listed" | grep -qF -- '- Commands: `setup-ai-build-kit`, `shape`, `implement`, `maintain`, `what-now`.' && echo yes || echo no)"
 report "and the counts as the template's" \
-  "$(printf '%s\n' "$listed" | grep -qF "	fourteen	$count_skills" && printf '%s\n' "$listed" | grep -qF '	Nine	Six' \
+  "$(printf '%s\n' "$listed" | grep -qF "	fourteen	$count_skills" && printf '%s\n' "$listed" | grep -qF '	Nine	Five' \
      && printf '%s\n' "$listed" | grep -qF "	five	$count_background" && echo yes || echo no)"
 report "the background line is offered as the template's" \
   "$(printf '%s\n' "$listed" | tr -s ' ' | grep -qF -- "$background_line" && echo yes || echo no)"
@@ -111,10 +111,10 @@ report "the person's own build skill, listed nowhere, is named as left and kept"
 python3 "$LEFTOVERS" --rewrite-commands "$P"
 diff "$work/before-agents" "$P/AGENTS.md" > "$work/agents.diff" || true
 report "the rewrite gives the template's command line" \
-  "$(grep -qF -- '- Commands: `setup-ai-build-kit`, `shape`, `implement`, `setup-hosting`,' "$P/AGENTS.md" \
+  "$(grep -qF -- '- Commands: `setup-ai-build-kit`, `shape`, `implement`,' "$P/AGENTS.md" \
      && grep -qF '  `maintain`, `what-now`.' "$P/AGENTS.md" && echo yes || echo no)"
 report "and the template's counts" \
-  "$(grep -qF "The work lives in $count_skills installed AI Build Kit skills. Six are commands:" "$P/AGENTS.md" \
+  "$(grep -qF "The work lives in $count_skills installed AI Build Kit skills. Five are commands:" "$P/AGENTS.md" \
      && grep -qF "$count_background run in the background when a command needs them." "$P/AGENTS.md" \
      && tr '\n' ' ' < "$P/AGENTS.md" | tr -s ' ' | grep -qF -- "$background_line" && echo yes || echo no)"
 report "and changes nothing else in the file, the person's own line included" \
@@ -147,7 +147,7 @@ python3 "$LEFTOVERS" --rewrite-commands "$P"
 python3 "$LEFTOVERS" --remove "$P"
 report "and a second rewrite and removal change nothing, the person's ship skill included" \
   "$(cmp -s "$P/AGENTS.md" "$work/after-agents" && diff -r "$P/.agents/skills/ship" "$work/own-ship" >/dev/null && echo yes || echo no)"
-report "the six commands and every background skill are all still installed" \
+report "the five commands and every background skill are all still installed" \
   "$(for n in $kit; do [ -f "$P/.agents/skills/$n/SKILL.md" ] && [ -e "$P/.claude/skills/$n" ] || echo gone; done | grep -q gone && echo no || echo yes)"
 report "the person's records, their skill and their command file are untouched" \
   "$(cmp -s "$P/masterplan.md" "$work/before-masterplan.md" && cmp -s "$P/CHANGELOG.md" "$work/before-CHANGELOG.md" \
@@ -159,7 +159,7 @@ printf '{"version": 1, "skills": {"maintain": {"source": "gwpicard/ai-build-kit"
 mkdir -p "$work/short/.agents/skills/maintain"
 printf -- '---\nname: maintain\n---\n' > "$work/short/.agents/skills/maintain/SKILL.md"
 report "a missing new skill is named" \
-  "$(python3 "$LEFTOVERS" "$work/short" | grep -qx 'missing	setup-hosting' && echo yes || echo no)"
+  "$(python3 "$LEFTOVERS" "$work/short" | grep -qx 'missing	shape' && echo yes || echo no)"
 
 # The lockfile's source names the kit only when it is the kit's repository.
 mkdir -p "$work/src/.agents/skills/fix"
@@ -169,7 +169,7 @@ report "a source that only starts like the kit's is not the kit" \
   "$(python3 "$LEFTOVERS" "$work/src" | grep -q '^installer' && echo no || echo yes)"
 printf '{"version": 1, "skills": {"fix": {"source": "https://github.com/GWPicard/ai-build-kit.git"}}}\n' > "$work/src/skills-lock.json"
 report "the kit's address in another form is still the kit" \
-  "$(python3 "$LEFTOVERS" "$work/src" | grep -qx 'installer	fix	npx skills remove fix' && echo yes || echo no)"
+  "$(python3 "$LEFTOVERS" "$work/src" | grep -qx 'installer	fix	npx skills@1.10.1 remove fix' && echo yes || echo no)"
 
 # A list in the person's own words, or one naming a command of their own, is
 # named and left alone.
@@ -199,7 +199,7 @@ cp "$work/extra/AGENTS.md" "$work/extra-before"
 extra=$(python3 "$LEFTOVERS" "$work/extra")
 python3 "$LEFTOVERS" --rewrite-commands "$work/extra"
 report "a bullet holding the person's own sentence is left as written, with the suggested line" \
-  "$(printf '%s\n' "$extra" | grep -q 'left as written: it holds words of its own besides the kit.s names; suggested: - Commands: `setup-ai-build-kit`, `shape`, `implement`, `setup-hosting`, `maintain`, `what-now`.' \
+  "$(printf '%s\n' "$extra" | grep -q 'left as written: it holds words of its own besides the kit.s names; suggested: - Commands: `setup-ai-build-kit`, `shape`, `implement`, `maintain`, `what-now`.' \
      && cmp -s "$work/extra/AGENTS.md" "$work/extra-before" && echo yes || echo no)"
 report "and the counts above a list left as written are not offered" \
   "$(printf '%s\n' "$extra" | grep -qE '	(fourteen|Nine)	' && echo no || echo yes)"
@@ -211,7 +211,7 @@ nine_list | sed 's/$/\r/' > "$work/crlf/AGENTS.md"
 python3 "$LEFTOVERS" --rewrite-commands "$work/crlf"
 report "a file with Windows line endings keeps them on every line" \
   "$([ "$(grep -c "$(printf '\r')\$" "$work/crlf/AGENTS.md")" = "$(wc -l < "$work/crlf/AGENTS.md" | tr -d ' ')" ] \
-     && grep -q 'setup-hosting' "$work/crlf/AGENTS.md" && echo yes || echo no)"
+     && grep -qF '  `maintain`, `what-now`.' "$work/crlf/AGENTS.md" && echo yes || echo no)"
 nine_list | sed '1s/$/\r/' | python3 -c 'import sys; sys.stdout.write(sys.stdin.read().rstrip("\n"))' > "$work/mixed/AGENTS.md"
 python3 "$LEFTOVERS" --rewrite-commands "$work/mixed"
 report "a file with one Windows ending and no final newline keeps both" \

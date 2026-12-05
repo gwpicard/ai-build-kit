@@ -8,10 +8,9 @@ need, so a missing one is caught early:
   GitHub issues.
 - python3, which reads the issue list to print the pieces.
 
-A recipe's launch checks need more tools, named on its `Command-line tools:`
-line. `check-tooling.sh --recipe <recipe folder>` reports each as ready or
-missing. A missing one stops founding. The line saying `origin` is still the
-kit's own repository stops only the closing `--conditions` run.
+The portable starter's prerequisites are listed in `stand-up.md` and its
+README. Hosting tools belong to AI Host Kit. The line saying `origin` is still
+the kit's own repository stops only the closing `--conditions` run.
 
 A missing tool is installed step by step by `manual-setup.md`. Keep this list
 and the script in step.

@@ -26,7 +26,9 @@ Each decides by its exit code, and changes only what it names.
   missing, or `## Decided` after a `needs-` label, and says which; write it, then run it again. It
   refreshes the printout.
 - `scripts/piece-labels.sh start <number>` swaps `ready` for `building` and
-  assigns the piece; `merged <number>` takes both off after the merge.
+  tries to assign the piece to the signed-in GitHub account. The label can
+  change even when assignment is unavailable. `merged <number>` removes both
+  labels after the merge.
 - `scripts/trued-mark.sh` says whether the masterplan's mark can be used: exit
   0 prints its commit, any other exit says why not.
 
