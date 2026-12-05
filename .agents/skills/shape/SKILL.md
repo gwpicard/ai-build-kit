@@ -27,7 +27,7 @@ line, or `none`.
 
 label it `ready` with `records/scripts/mark-ready.sh`. A clear,
 sized request is ready at once; a note without `Done when` remains a request.
-New issues start unassigned. `/implement` marks work as building and attempts
+Each new issue starts unassigned. `/implement` marks work as building and attempts
 assignment. Check the issue's assignee.
 
 ## Settle what the piece waits on

@@ -16,6 +16,8 @@ fail() {
 
 command -v claude >/dev/null 2>&1 || fail "Claude Code is not installed"
 [ -x "$BUILDER" ] || fail "release builder is missing or not executable"
+python3 "$ROOT/.agents/tests/lib/claude_plugin_validation_checks.py" \
+  || fail "the strict validation report reader failed its fault checks"
 
 SCRATCH=$(mktemp -d)
 CONFIG="$SCRATCH/claude-config"
@@ -38,20 +40,13 @@ mkdir -p "$CONFIG" "$PROJECT"
 # other warning, and any error, still fails the strict check.
 CLAUDE_CONFIG_DIR="$CONFIG" claude plugin validate "$MARKET" >/dev/null \
   || fail "the assembled plugin does not validate"
-if ! CLAUDE_CONFIG_DIR="$CONFIG" claude plugin validate "$MARKET" --strict \
-    > "$SCRATCH/validate.txt" 2>&1; then
-  # Newer Claude Code versions add advisory plugin directory checks, such as a
-  # missing listing icon, after the validation result. They say they do not
-  # change the result, so only the warnings above that section are counted.
-  awk '/^Plugin directory checks/ { exit } /❯|^ *> / { print }' \
-    "$SCRATCH/validate.txt" > "$SCRATCH/warnings.txt"
-  [ -s "$SCRATCH/warnings.txt" ] \
-    || fail "strict validation failed with no warning named"
-  if grep -v 'CLAUDE.md at the plugin root is not loaded as project context' \
-      "$SCRATCH/warnings.txt" >/dev/null; then
-    cat "$SCRATCH/validate.txt" >&2
-    fail "strict validation found a warning other than the root CLAUDE.md"
-  fi
+status=0
+CLAUDE_CONFIG_DIR="$CONFIG" claude plugin validate "$MARKET" --strict --json \
+    > "$SCRATCH/validate.json" 2> "$SCRATCH/validate.stderr" || status=$?
+if ! python3 "$ROOT/.agents/tests/lib/claude_plugin_validation.py" \
+    "$SCRATCH/validate.json" "$status" "$MARKET"; then
+  cat "$SCRATCH/validate.json" "$SCRATCH/validate.stderr" >&2
+  fail "the assembled plugin failed strict validation"
 fi
 # The first release stands in for the last nine-command release: it also
 # offers fix, queue, sync and ship. It also stands in for the last
