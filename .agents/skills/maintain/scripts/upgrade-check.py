@@ -823,8 +823,13 @@ RENAMED = (
      "/shape is the command that turns an idea into a ready piece. It does everything /plan "
      "did. A saved note or shortcut that types /plan still needs changing by hand."),
 )
-SPLIT = ("AI Build Kit now has five commands. AI Host Kit owns /setup-hosting. "
-         "Before updating an existing host, retain its project files and review the hosting handover.")
+SPLIT = "AI Build Kit now has five commands. "
+
+
+def host_route():
+    with open(os.path.join(os.path.dirname(__file__), "../../live-copy/references/host-route.md"),
+              encoding="utf-8") as source:
+        return " ".join(source.read().splitlines())
 
 
 def joined(items):
@@ -884,7 +889,7 @@ def sentences(out, project):
                for f in out):
             said.append(("renamed", words))
     if legacy or retired(("setup-hosting",)):
-        words = SPLIT
+        words = SPLIT + host_route()
         if legacy:
             words += " /fix and /queue use /shape or /implement, and /sync uses /maintain."
         said.append(("kit", words))

@@ -33,7 +33,8 @@ Follow the walkthrough for [building a new tool](https://gwpicard.github.io/ai-b
 
 Existing projects can keep their current hosting. The former Build command
 `/setup-hosting` belongs to Host Kit. Use the update report to identify
-old Build copies before removing one.
+old Build copies before removing one. Host Kit is beta; follow the
+[Host Kit installation routes](.agents/skills/live-copy/references/host-route.md).
 
 ## Install
 
