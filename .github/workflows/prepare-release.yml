@@ -43,6 +43,10 @@ jobs:
               exit 1
               ;;
           esac
+      - name: Confirm the previous published release is recognised
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .agents/tools/check-released-copies.py "$VERSION"
       - name: Confirm the pinned Host release has its real-run proof
         env:
           GH_TOKEN: ${{ github.token }}

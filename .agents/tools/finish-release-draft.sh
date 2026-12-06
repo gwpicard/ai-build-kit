@@ -22,6 +22,10 @@ expected_asset="ai-build-kit-$VERSION.tar.gz"
 [ "$(basename "$ARCHIVE")" = "$expected_asset" ] || \
   fail "the starter archive name does not match $VERSION"
 
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+GH_COMMAND="$GH_COMMAND" python3 "$ROOT/.agents/tools/check-released-copies.py" "$VERSION" || \
+  fail "the previous published release is not confirmed in the released-copies record"
+
 draft_tags=$("$GH_COMMAND" release list --limit 100 --json tagName,isDraft \
   --jq '.[] | select(.isDraft) | .tagName') || \
   fail "the existing draft Releases could not be checked"
