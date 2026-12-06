@@ -1,6 +1,7 @@
 """Check which kit owns commands and detect deployment instructions in active Build skills."""
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 COMMANDS = {'setup-ai-build-kit','shape','implement','maintain','what-now'}
@@ -12,17 +13,37 @@ errors=[]
 inventory=(root/'.agents/tools/kit-inventory.txt').read_text().splitlines()
 if {x.split()[1] for x in inventory if x.startswith('command ')} != COMMANDS or (skills/'setup-hosting').exists():
     errors.append('Build command inventory or command folder differs')
-for path in skills.rglob('*'):
-    if not path.is_file() or path.suffix not in {'.md','.sh','.py','.cjs','.yml','.json'}:
+# Match the release builder's source boundary, including new source files but
+# excluding ignored dependency and build folders. Staged ignored files count.
+try:
+    listed=subprocess.run(['git','-C',str(root),'ls-files','-z','--cached','--others','--exclude-standard','--','.agents/skills','templates'],capture_output=True,check=False)
+except OSError:
+    listed=None
+if listed is not None and listed.returncode == 0:
+    paths=[root/entry.decode() for entry in listed.stdout.split(b'\0') if entry]
+else:
+    paths=list(skills.rglob('*')) + list((root/'templates').rglob('*'))
+for path in paths:
+    is_template=path.is_relative_to(root/'templates')
+    if not path.is_file() or (not is_template and path.suffix not in {'.md','.mdx','.sh','.py','.cjs','.mjs','.js','.jsx','.ts','.tsx','.yml','.yaml','.json','.toml'}):
         continue
-    rel=path.relative_to(skills).as_posix()
+    rel=path.relative_to(skills).as_posix() if path.is_relative_to(skills) else path.relative_to(root).as_posix()
     if rel in {'maintain/scripts/kit-released-copies.json','maintain/scripts/kit-retired-skills.json',
                'setup-ai-build-kit/templates/foundation/claude-settings.json'}:
         continue
-    content=path.read_text()
+    if is_template:
+        data=path.read_bytes()
+        if b'\0' in data:
+            if path.suffix in {'.md','.sh','.py','.mjs','.js','.ts','.tsx','.sql','.json','.yml','.yaml','.toml','.css'} or path.name in {'Dockerfile','.env.example'}:
+                errors.append(rel + ': text template contains a null byte')
+            continue
+        content=data.decode('utf-8', errors='replace')
+    else:
+        content=path.read_text()
     # Only the legacy application's data-folder name is allowed in this reader.
     if rel=='maintain/scripts/draft-handover.cjs':
         content=content.replace("const legacyDataFolder = 'supabase';", '')
+
     if rel=='screen-check/SKILL.md':
         content=content.replace('Vercel Web Interface Guidelines','').replace('github.com/vercel-labs/web-interface-guidelines','')
     if VENDORS.search(content) or (path.suffix=='.md' and OPERATIONS.search(content)):

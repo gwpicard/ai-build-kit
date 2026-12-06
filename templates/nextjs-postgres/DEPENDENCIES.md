@@ -102,18 +102,3 @@ Additional entries reported with the pre-existing local cache:
 | --- | --- | --- | --- |
 | `@vitest/mocker` | High | `vite` | P |
 | `better-auth` | High | Optional peer `vitest` | P |
-
-### Supabase starter
-
-The shared Supabase starter uses the same patched Hono versions and the same
-`shadcn` development dependency. Its application also imports only the
-build-time CSS. Its Dockerfile builds with development dependencies and copies
-the standalone application into the runtime image.
-
-With the isolated cache, its audit reports the same 23 entries in the main
-table above, down from 25 in the original manifest and lockfile. With the
-pre-existing cache it reports 24 entries (seven moderate and 17 high), down
-from 27 (10 moderate and 17 high). The additional entry is `@vitest/mocker`,
-with reason P. It has no Better Auth dependency or corresponding audit entry.
-All remaining entries have the reasons recorded above; shared direct pins and
-patched transitive versions match the Postgres starter.

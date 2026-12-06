@@ -30,6 +30,27 @@ with tempfile.TemporaryDirectory() as work:
     assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 1
     reader.unlink()
 
+    for name in ('src/lib/requirements.ts', 'Dockerfile', 'db/migrations/change.sql', 'NOTES'):
+        template=root/'templates/nextjs-postgres'/name
+        template.parent.mkdir(parents=True, exist_ok=True)
+        template.write_text('Coolify owns this application.\n')
+        outcome=subprocess.run(['python3',str(check),str(root)],capture_output=True)
+        assert outcome.returncode == 1 and b'templates/nextjs-postgres' in outcome.stderr
+        template.write_text('Portable application requirements.\n')
+        assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 0
+    # Installed dependencies are outside the source boundary. A deliberately
+    # staged dependency still reaches the release and must be checked.
+    source=root/'source'
+    (source/'.agents/tools').mkdir(parents=True)
+    (source/'.agents/tools/kit-inventory.txt').write_bytes(inventory.read_bytes())
+    (source/'templates/app/node_modules/dependency').mkdir(parents=True)
+    (source/'.gitignore').write_text('node_modules/\n')
+    dependency=source/'templates/app/node_modules/dependency/host.js'
+    dependency.write_text('Vercel owns this service.\n')
+    subprocess.run(['git','init','-q',str(source)],check=True)
+    assert subprocess.run(['python3',str(check),str(source)],capture_output=True).returncode == 0
+    subprocess.run(['git','-C',str(source),'add','-f',str(dependency)],check=True)
+    assert subprocess.run(['python3',str(check),str(source)],capture_output=True).returncode == 1
     adapter=root/'.claude/commands/setup-hosting.md'
     adapter.parent.mkdir(parents=True)
     adapter.write_text('<!-- GENERATED from .agents/skills/setup-hosting/. Do not edit; run .agents/tools/build-adapters.sh -->\nCurrent Host Kit copy\n')
@@ -124,4 +145,4 @@ with tempfile.TemporaryDirectory() as work:
     for text in rejected:
         record.write_text(text)
         assert not proof(record), text
-    print('Five commands, foreign and edited adapter retention, both planted hosting faults and scoped proof refusals passed.')
+    print('Five commands, foreign and edited adapter retention, planted skill and template faults, and scoped proof refusals passed.')
