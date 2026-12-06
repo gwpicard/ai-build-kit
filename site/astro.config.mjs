@@ -7,21 +7,24 @@ export default defineConfig({
   redirects: { '/concepts/': '/ai-build-kit/records/' },
   integrations: [starlight({
     title: 'AI Build Kit',
+    logo: { dark: './src/assets/mark-line-dark.svg', light: './src/assets/mark-line-light.svg', alt: 'SmartAI Labs' },
     description: 'A guide to building and running tools with AI Build Kit.',
     components: {
       PageSidebar: './src/components/PageSidebar.astro',
       PageTitle: './src/components/PageTitle.astro',
       MobileTableOfContents: './src/components/MobileTableOfContents.astro',
     },
-    customCss: ['@fontsource-variable/plus-jakarta-sans/wght.css', './src/styles/palette.css', './src/styles/site.css'],
+    customCss: ['@fontsource-variable/host-grotesk/wght.css', './src/styles/palette.css', './src/styles/site.css'],
     expressiveCode: {
       themes: ['gruvbox-dark-medium', 'gruvbox-light-soft'],
-      styleOverrides: { borderColor: '#373228' },
+      styleOverrides: { borderColor: '#3B3934' },
     },
     head: [
-      { tag: 'meta', attrs: { property: 'og:image', content: 'https://gwpicard.github.io/ai-build-kit/og.jpg' } },
+      { tag: 'meta', attrs: { property: 'og:image', content: 'https://gwpicard.github.io/ai-build-kit/og.png' } },
       { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
-      { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://gwpicard.github.io/ai-build-kit/og.jpg' } },
+      { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://gwpicard.github.io/ai-build-kit/og.png' } },
+      { tag: 'link', attrs: { rel: 'icon', href: '/ai-build-kit/favicon.ico', sizes: '32x32' } },
+      { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/ai-build-kit/apple-touch-icon.png' } },
     ],
     sidebar: [
       { label: 'Get started', items: ['index', 'install', 'new-tool', 'existing-tool'] },

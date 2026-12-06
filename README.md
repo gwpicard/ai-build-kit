@@ -1,6 +1,6 @@
 # AI Build Kit
 
-<p align="center"><img src="https://gwpicard.github.io/ai-build-kit/hero.jpg" alt="AI Build Kit: build tools you can maintain without reading code" width="100%"></p>
+<p align="center"><img src="https://gwpicard.github.io/ai-build-kit/hero.png" alt="AI Build Kit: build tools you can maintain without reading code" width="100%"></p>
 
 [![Licence: MIT](https://img.shields.io/github/license/gwpicard/ai-build-kit)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/gwpicard/ai-build-kit)](https://github.com/gwpicard/ai-build-kit/releases/latest)
