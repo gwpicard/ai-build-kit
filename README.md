@@ -1,6 +1,6 @@
 # AI Build Kit
 
-<p align="center"><img src="https://gwpicard.github.io/ai-build-kit/hero.jpg" alt="AI Build Kit: build tools you can maintain without reading code" width="100%"></p>
+<p align="center"><img src="https://gwpicard.github.io/ai-build-kit/hero.png" alt="AI Build Kit: build tools you can maintain without reading code" width="100%"></p>
 
 [![Licence: MIT](https://img.shields.io/github/license/gwpicard/ai-build-kit)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/gwpicard/ai-build-kit)](https://github.com/gwpicard/ai-build-kit/releases/latest)
@@ -76,3 +76,5 @@ The kit cannot replace a professional developer or provide legal, medical, finan
 ## More information
 
 [AI Build Kit site](https://gwpicard.github.io/ai-build-kit/) · [How it differs](https://gwpicard.github.io/ai-build-kit/how-it-differs/) · [Compatibility and installation](docs/COMPATIBILITY.md) · [Releases](https://github.com/gwpicard/ai-build-kit/releases) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+<sub>Made by [SmartAI Labs](https://smartailabs.io)</sub>

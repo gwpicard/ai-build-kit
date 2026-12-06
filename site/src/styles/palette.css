@@ -1,89 +1,99 @@
-/* Warm Spectrum: warm neutrals with clay as the one strong accent. Clay is
-   too dark to read as text on the dark background, so links use coral there
-   and a deeper clay on the light background. In-between neutrals are mixes of
-   two palette colours, so no cool grey appears. */
+/* SmartAI Labs palette B (Brand/tokens.json): warm neutrals on a flat ground,
+   clay as the one accent. No gradients. In-between greys are mixes of two
+   token values, so no cool grey appears. */
 
 :root {
-	--sl-color-white: #ece6d7;
-	--sl-color-gray-1: #d8d1c1;
-	--sl-color-gray-2: #c3bcaa;
-	--sl-color-gray-3: #9a927e;
-	--sl-color-gray-4: #5a5548;
-	--sl-color-gray-5: #373228;
-	--sl-color-gray-6: #1e1a12;
-	--sl-color-black: #0c0a06;
+	--sl-color-white: #edebe6; /* ink */
+	--sl-color-gray-1: #cdc9c1;
+	--sl-color-gray-2: #aba69c; /* muted */
+	--sl-color-gray-3: #99948a; /* faint */
+	--sl-color-gray-4: #6a665f;
+	--sl-color-gray-5: #3b3934; /* hairline */
+	--sl-color-gray-6: #252421; /* surface */
+	--sl-color-black: #1c1b19; /* paper */
 
-	--sl-color-accent-low: #472417;
-	--sl-color-accent: #c34327;
-	--sl-color-accent-high: #ff6e52;
+	--sl-color-accent-low: #3a1912; /* accentSoft */
+	--sl-color-accent: #d9714f; /* accent */
+	--sl-color-accent-high: #e08462; /* accentText */
 
-	--sl-color-text: #ece6d7;
-	--sl-color-text-accent: #ff6e52;
-	--sl-color-text-invert: #faf7f0;
-	--sl-color-bg: #0c0a06;
-	--sl-color-bg-nav: #1e1a12;
-	--sl-color-bg-sidebar: #1e1a12;
-	--sl-color-bg-inline-code: #373228;
-	--sl-color-bg-accent: #c34327;
-	--sl-color-hairline-light: #373228;
-	--sl-color-hairline: #2a241a;
-	--sl-color-hairline-shade: #0c0a06;
-	--sl-color-backdrop-overlay: hsla(35, 30%, 5%, 0.66);
+	--sl-color-text: #edebe6;
+	--sl-color-text-accent: #e08462;
+	--sl-color-text-invert: #1c1b19;
+	--sl-color-bg: #1c1b19;
+	--sl-color-bg-nav: #1c1b19;
+	--sl-color-bg-sidebar: #1c1b19;
+	--sl-color-bg-inline-code: #252421;
+	--sl-color-bg-accent: #d9714f;
+	--sl-color-hairline-light: #3b3934;
+	--sl-color-hairline: #3b3934;
+	--sl-color-hairline-shade: #1c1b19;
+	--sl-color-backdrop-overlay: hsla(40, 6%, 10%, 0.7);
 }
 
 :root[data-theme='light'] {
-	--sl-color-white: #1b1813;
-	--sl-color-gray-1: #302c24;
-	--sl-color-gray-2: #444036;
-	--sl-color-gray-3: #6e6759;
-	--sl-color-gray-4: #9c9688;
-	--sl-color-gray-5: #cac4b8;
-	--sl-color-gray-6: #e9dfcf;
-	--sl-color-gray-7: #f6f2e8;
-	--sl-color-black: #faf7f0;
+	--sl-color-white: #1a1917; /* ink */
+	--sl-color-gray-1: #3b3935;
+	--sl-color-gray-2: #5d5950; /* muted */
+	--sl-color-gray-3: #857f72; /* faint */
+	--sl-color-gray-4: #ada89c;
+	--sl-color-gray-5: #d6d1c6; /* hairline */
+	--sl-color-gray-6: #e8e5de;
+	--sl-color-gray-7: #fbfaf7; /* surface */
+	--sl-color-black: #f3f1ec; /* paper */
 
-	--sl-color-accent-low: #f3e1d8;
-	--sl-color-accent: #c34327;
-	--sl-color-accent-high: #a93a20;
+	--sl-color-accent-low: #eedcd3; /* accentSoft */
+	--sl-color-accent: #b23e1e; /* accent */
+	--sl-color-accent-high: #8f2f16; /* accentText */
 
-	--sl-color-text: #1b1813;
-	--sl-color-text-accent: #a93a20;
-	--sl-color-text-invert: #faf7f0;
-	--sl-color-bg: #faf7f0;
-	--sl-color-bg-nav: #fcfaf4;
-	--sl-color-bg-sidebar: #faf7f0;
-	--sl-color-bg-inline-code: #f1ece0;
-	--sl-color-bg-accent: #c34327;
-	--sl-color-hairline-light: #e4d8c6;
-	--sl-color-hairline: #e4d8c6;
-	--sl-color-hairline-shade: #cac4b8;
-	--sl-color-backdrop-overlay: hsla(40, 30%, 90%, 0.66);
+	--sl-color-text: #1a1917;
+	--sl-color-text-accent: #8f2f16;
+	--sl-color-text-invert: #fbfaf7;
+	--sl-color-bg: #f3f1ec;
+	--sl-color-bg-nav: #f3f1ec;
+	--sl-color-bg-sidebar: #f3f1ec;
+	--sl-color-bg-inline-code: #e8e5de;
+	--sl-color-bg-accent: #b23e1e;
+	--sl-color-hairline-light: #d6d1c6;
+	--sl-color-hairline: #d6d1c6;
+	--sl-color-hairline-shade: #ada89c;
+	--sl-color-backdrop-overlay: hsla(40, 15%, 93%, 0.7);
 }
 
-body {
-	background: linear-gradient(160deg, #0c0a06 0%, #241c12 100%) fixed;
+/* One typeface for headings and text, as in the brand: 500 for headings,
+   400 for text. Host Grotesk is a free stand-in for the brand's licensed
+   PP Neue Montreal, which cannot ship in a public repository. */
+:root {
+	--sl-font: 'Host Grotesk Variable', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
 }
 
-:root[data-theme='light'] body {
-	background: linear-gradient(160deg, #faf7f0 0%, #f1ece0 100%) fixed;
-}
-
-/* Headings in the brand typeface; body text keeps the system stack. */
 h1,
 h2,
 h3,
 h4,
 .site-title {
-	font-family: 'Plus Jakarta Sans Variable', var(--sl-font-system);
+	font-weight: 500;
+	letter-spacing: -0.02em;
 }
 
 .sl-markdown-content img {
 	border-radius: 0.75rem;
 }
 
-/* The current page in the sidebar sits on the link colour. Coral is too light
-   behind light text, so dark mode uses clay there instead. */
-:root[data-theme='dark'] .sidebar-content a[aria-current='page'] {
-	background-color: var(--sl-color-accent);
-	color: #faf7f0;
+.site-title img {
+	height: 1.6rem;
+	width: auto;
+}
+
+/* The wordmark is ink, as in the brand lockup; clay stays for links. */
+.site-title {
+	color: var(--sl-color-white);
+}
+
+/* The current page is marked quietly: a soft clay field, clay text. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+	background-color: var(--sl-color-accent-low);
+	color: var(--sl-color-text-accent);
+	font-weight: 500;
 }
