@@ -30,7 +30,9 @@ Use `/setup-ai-build-kit` and choose to adopt the existing work. Walk through a 
 
 ## Review the existing host
 
-Use Host Kit's `/setup-hosting` to inspect the current deployment on a supported route. Confirm the repository, running commit and whether merging a change deploys it. Keep unknown settings open. If adoption is unsupported or the provider cannot verify the running app, keep its existing configuration and record what needs checking.
+Host Kit is beta, and taking over existing hosting is not finished. Host Kit's `/setup-hosting` can inspect a current deployment only on a supported route, and it only reads it. Confirm the repository, running commit and whether merging a change deploys it. Keep unknown settings open. If the route is unsupported or the provider cannot verify the running app, keep its existing configuration and record what needs checking.
+
+To move to a new deployment instead, keep the current one running and follow the [older-tool move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md). It covers application compatibility, the data transfer and verification before users switch.
 
 Review the proposed host record and its gaps. For example, a successful database dump still leaves the private files and the ability to restore them to check. Use `/change-live` to plan one change, review its effect and verify the result. Entering the tool, reading a recovered file as its owner and refusing an outsider are checks you can observe. Keep the evidence with the date and the tool revision.
 

@@ -21,6 +21,15 @@ with tempfile.TemporaryDirectory() as work:
         skill.write_text(line)
         outcome=subprocess.run(['python3',str(check),str(root)],capture_output=True)
         assert outcome.returncode==expected
+    skill.write_text('Review the Host Kit response.')
+    reader=root/'.agents/skills/maintain/scripts/draft-handover.cjs'
+    reader.parent.mkdir(parents=True)
+    reader.write_text("const legacyDataFolder = 'supabase';\n")
+    assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 0
+    reader.write_text(reader.read_text()+'// Supabase deployment instructions.\n')
+    assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 1
+    reader.unlink()
+
     adapter=root/'.claude/commands/setup-hosting.md'
     adapter.parent.mkdir(parents=True)
     adapter.write_text('<!-- GENERATED from .agents/skills/setup-hosting/. Do not edit; run .agents/tools/build-adapters.sh -->\nCurrent Host Kit copy\n')

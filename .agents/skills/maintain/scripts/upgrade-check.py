@@ -170,7 +170,7 @@ STEP_OF = {
     "adapter": "remove", "kitcopy": "remove", "hook": "remove",
     "commands": "commands", "pointer": "pointers", "helper": "helper",
     "settings": "settings", "template": "template", "fitcheck": "fitcheck",
-    "ready": "ready", "access": "access",
+    "ready": "ready", "access": "access", "handover": "handover",
     "gate": "gates",
 }
 
@@ -216,9 +216,9 @@ WORKFLOW_GATES = (
     "Check changes against the pull request base",
 )
 DECLINABLE = ("installer", "missing", "remove", "commands", "pointers", "settings", "template",
-              "fitcheck", "access", *GATE_FILES)
+              "fitcheck", "access", "handover", *GATE_FILES)
 APPLIABLE = ("helper", "ready", "remove", "commands", "pointers", "settings", "template",
-             "fitcheck", *GATE_FILES)
+             "fitcheck", "handover", *GATE_FILES)
 
 # The label /implement builds from, as founding creates it. A project founded
 # before the kit split /build into /shape and /implement never had it, so none
@@ -686,6 +686,8 @@ def findings(project):
     found.extend(fitcheck_findings(project))
     found.extend(access_findings(project))
     found.extend(gate_findings(project))
+    if not os.path.lexists(os.path.join(project, "hosting/handover.json")) and os.path.isfile(os.path.join(project, "package.json")):
+        found.append(("handover", "hosting/handover.json", "no application handover recorded"))
     found = ready_findings(project) + found
     # A line another step already names is not a mention as well.
     skip = {f[1] for f in found if f[0] in ("commands", "pointer", "template")}
@@ -1004,6 +1006,8 @@ def sentences(out, project):
                      "the new record are shown side by side. Every risk area, acceptance date and "
                      "word of yours is kept, and I name risk areas on your open pieces. Nothing "
                      "changes until you say yes. Shall I move it?"))
+    if "handover" in by:
+        said.append(("handover", "This older application has no hosting handover. I can draft its requirements from the project records, application configuration, migrations and a names-only environment inventory. Unknown answers stay open for review. The existing schema must accept the draft before it is saved; an unsupported sign-in or storage arrangement stops the move with its exact gap. This does not adopt or change the current host. Shall I prepare the draft?"))
     if "access" in by:
         said.append(("access", ACCESS_WORDS))
     if "mention" in by:
@@ -1135,6 +1139,8 @@ def apply(project, step):
                     print("say\thelper\t%s" % sentence)
                     break
         return result.returncode
+    if step == "handover":
+        return subprocess.run(["node", os.path.join(HERE, "draft-handover.cjs"), "--apply", project]).returncode
     if step == "ready":
         return apply_ready(project)
     if step == "remove":

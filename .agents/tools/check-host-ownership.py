@@ -20,6 +20,9 @@ for path in skills.rglob('*'):
                'setup-ai-build-kit/templates/foundation/claude-settings.json'}:
         continue
     content=path.read_text()
+    # Only the legacy application's data-folder name is allowed in this reader.
+    if rel=='maintain/scripts/draft-handover.cjs':
+        content=content.replace("const legacyDataFolder = 'supabase';", '')
     if rel=='screen-check/SKILL.md':
         content=content.replace('Vercel Web Interface Guidelines','').replace('github.com/vercel-labs/web-interface-guidelines','')
     if VENDORS.search(content) or (path.suffix=='.md' and OPERATIONS.search(content)):
