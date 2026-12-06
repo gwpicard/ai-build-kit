@@ -43,7 +43,8 @@
   "v1.2.4",
   "v1.2.5",
   "v1.2.6",
-  "v1.3.0"
+  "v1.3.0",
+  "v2.0.0"
  ],
  "skill_paths": {
   "v1.2.4": [
@@ -1063,6 +1064,290 @@
    "shape/SKILL.md",
    "triage/SKILL.md",
    "what-now/SKILL.md"
+  ],
+  "v2.0.0": [
+   "build-piece/SKILL.md",
+   "build-piece/references/build-limits.md",
+   "clarify/SKILL.md",
+   "clarify/references/decision-prototype.md",
+   "clarify/references/existing-artifact.md",
+   "clarify/references/prototype-behaviour.md",
+   "clarify/references/prototype-structure.md",
+   "evidence-run/SKILL.md",
+   "fit-check/SKILL.md",
+   "fit-check/references/own-run.md",
+   "fit-check/references/risk-acceptance.md",
+   "fit-check/references/risk-notice.md",
+   "fit-check/references/risk-record.md",
+   "implement/SKILL.md",
+   "implement/references/running-longer.md",
+   "implement/scripts/attempt.sh",
+   "live-copy/SKILL.md",
+   "maintain/SKILL.md",
+   "maintain/VERSION",
+   "maintain/references/kit-update.md",
+   "maintain/references/latest-release.md",
+   "maintain/references/monthly.md",
+   "maintain/references/ownership-and-retirement.md",
+   "maintain/references/project-checks.md",
+   "maintain/references/quarterly.md",
+   "maintain/references/risk-move.md",
+   "maintain/references/truing.md",
+   "maintain/scripts/docker-resources.py",
+   "maintain/scripts/docker-run.sh",
+   "maintain/scripts/docker_proxy.py",
+   "maintain/scripts/kit-leftovers.py",
+   "maintain/scripts/kit-local-edits.py",
+   "maintain/scripts/kit-released-copies.json",
+   "maintain/scripts/kit-retired-skills.json",
+   "maintain/scripts/old-skill-pointers.py",
+   "maintain/scripts/risk_move.py",
+   "maintain/scripts/settings-rules.py",
+   "maintain/scripts/standing-lines.sh",
+   "maintain/scripts/upgrade-check.py",
+   "maintain/templates/handover.md",
+   "merge/SKILL.md",
+   "merge/contracts/ai-host-kit/README.md",
+   "merge/contracts/ai-host-kit/host-record.schema.json",
+   "merge/contracts/ai-host-kit/upstream.json",
+   "merge/references/after-merge.md",
+   "merge/references/automatic-merge.md",
+   "merge/references/billing-fallback.md",
+   "merge/references/first-upload.md",
+   "merge/references/health-request.md",
+   "merge/scripts/env-names-added.sh",
+   "merge/scripts/first-upload.py",
+   "merge/scripts/host-record-validator.cjs",
+   "merge/scripts/host-record.cjs",
+   "merge/scripts/local-check.py",
+   "merge/scripts/merge.py",
+   "merge/scripts/project_checks.py",
+   "merge/scripts/protect-branch.py",
+   "merge/scripts/request-result-validator.cjs",
+   "merge/scripts/request-result.cjs",
+   "merge/scripts/review_boxes.py",
+   "merge/scripts/save-records.sh",
+   "merge/scripts/tool-exchange.cjs",
+   "merge/scripts/upload-piece.py",
+   "quality-checks/SKILL.md",
+   "quality-checks/references/adoption-safety-net.md",
+   "quality-checks/references/boundary-rules.md",
+   "quality-checks/references/check-floor.md",
+   "quality-checks/references/document-bloat.md",
+   "quality-checks/references/document-read.md",
+   "quality-checks/references/reach-check.md",
+   "quality-checks/references/stale-branches.md",
+   "quality-checks/references/structure-read.md",
+   "quality-checks/references/test-strength.md",
+   "quality-checks/references/tests-prove-change.md",
+   "quality-checks/references/trim.md",
+   "quality-checks/references/waste-read.md",
+   "quality-checks/scripts/adoption-safety-net.py",
+   "quality-checks/scripts/document-bloat.py",
+   "quality-checks/scripts/document-claims.py",
+   "quality-checks/scripts/gate.py",
+   "quality-checks/scripts/quality.py",
+   "quality-checks/scripts/reaches_line.py",
+   "quality-checks/scripts/results.py",
+   "quality-checks/scripts/stale-branches.py",
+   "quality-checks/scripts/trim-commit.sh",
+   "records/SKILL.md",
+   "records/references/coverage-read.md",
+   "records/references/masterplan-changes.md",
+   "records/references/pieces.md",
+   "records/references/unsaved-work.md",
+   "records/scripts/approval.py",
+   "records/scripts/mark-ready.sh",
+   "records/scripts/piece-labels.sh",
+   "records/scripts/trued-mark.sh",
+   "repair/SKILL.md",
+   "repair/references/escalation.md",
+   "repair/references/fixing.md",
+   "repair/references/reproduce.md",
+   "repair/scripts/reset-attempt.sh",
+   "research/SKILL.md",
+   "screen-check/SKILL.md",
+   "second-opinion/SKILL.md",
+   "second-opinion/scripts/review-guard.sh",
+   "setup-ai-build-kit/SKILL.md",
+   "setup-ai-build-kit/references/adopting.md",
+   "setup-ai-build-kit/references/blocked-commands.md",
+   "setup-ai-build-kit/references/capability-check.md",
+   "setup-ai-build-kit/references/codex-github.md",
+   "setup-ai-build-kit/references/completion-report.md",
+   "setup-ai-build-kit/references/cut-the-plan.md",
+   "setup-ai-build-kit/references/manual-setup.md",
+   "setup-ai-build-kit/references/need-for-software.md",
+   "setup-ai-build-kit/references/plain-postgres-handover.md",
+   "setup-ai-build-kit/references/required-tools.md",
+   "setup-ai-build-kit/references/resume.md",
+   "setup-ai-build-kit/references/stand-up.md",
+   "setup-ai-build-kit/references/write-the-masterplan.md",
+   "setup-ai-build-kit/scripts/bootstrap-project.sh",
+   "setup-ai-build-kit/scripts/check-tooling.sh",
+   "setup-ai-build-kit/scripts/codex-with-github.py",
+   "setup-ai-build-kit/scripts/found-issues.sh",
+   "setup-ai-build-kit/scripts/found-save.sh",
+   "setup-ai-build-kit/scripts/place-plan-helper.sh",
+   "setup-ai-build-kit/scripts/place-trim-check.py",
+   "setup-ai-build-kit/scripts/setup-codex.py",
+   "setup-ai-build-kit/scripts/use-push-guard.sh",
+   "setup-ai-build-kit/scripts/use-starter.sh",
+   "setup-ai-build-kit/scripts/workflow-upload-check.py",
+   "setup-ai-build-kit/templates/CHANGELOG.md",
+   "setup-ai-build-kit/templates/foundation/AGENTS.md",
+   "setup-ai-build-kit/templates/foundation/CLAUDE.md",
+   "setup-ai-build-kit/templates/foundation/GEMINI.md",
+   "setup-ai-build-kit/templates/foundation/README.md",
+   "setup-ai-build-kit/templates/foundation/check-review.sh",
+   "setup-ai-build-kit/templates/foundation/check-sensitive-areas.sh",
+   "setup-ai-build-kit/templates/foundation/check-tests.sh",
+   "setup-ai-build-kit/templates/foundation/checks.yml",
+   "setup-ai-build-kit/templates/foundation/claude-settings.json",
+   "setup-ai-build-kit/templates/foundation/codex-github-check.py",
+   "setup-ai-build-kit/templates/foundation/copilot-instructions.md",
+   "setup-ai-build-kit/templates/foundation/env.example",
+   "setup-ai-build-kit/templates/foundation/gitignore",
+   "setup-ai-build-kit/templates/foundation/guard-secrets.py",
+   "setup-ai-build-kit/templates/foundation/guard-secrets.sh",
+   "setup-ai-build-kit/templates/foundation/piece-issue.yml",
+   "setup-ai-build-kit/templates/foundation/plan-refresh.sh",
+   "setup-ai-build-kit/templates/foundation/pre-push",
+   "setup-ai-build-kit/templates/foundation/redact-secrets.py",
+   "setup-ai-build-kit/templates/foundation/redact-secrets.sh",
+   "setup-ai-build-kit/templates/foundation/review_boxes.py",
+   "setup-ai-build-kit/templates/foundation/scan-secrets.py",
+   "setup-ai-build-kit/templates/foundation/scan-secrets.sh",
+   "setup-ai-build-kit/templates/foundation/session-end-sync.sh",
+   "setup-ai-build-kit/templates/foundation/session-start.sh",
+   "setup-ai-build-kit/templates/maintenance-record",
+   "setup-ai-build-kit/templates/masterplan.md",
+   "setup-ai-build-kit/templates/nextjs-postgres/.dockerignore",
+   "setup-ai-build-kit/templates/nextjs-postgres/.env.example",
+   "setup-ai-build-kit/templates/nextjs-postgres/.github/dependabot.yml",
+   "setup-ai-build-kit/templates/nextjs-postgres/.github/workflows/check.yml",
+   "setup-ai-build-kit/templates/nextjs-postgres/.gitignore",
+   "setup-ai-build-kit/templates/nextjs-postgres/DEPENDENCIES.md",
+   "setup-ai-build-kit/templates/nextjs-postgres/Dockerfile",
+   "setup-ai-build-kit/templates/nextjs-postgres/JOBS.md",
+   "setup-ai-build-kit/templates/nextjs-postgres/README.md",
+   "setup-ai-build-kit/templates/nextjs-postgres/SIGN-IN.md",
+   "setup-ai-build-kit/templates/nextjs-postgres/components.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/compose.files.yml",
+   "setup-ai-build-kit/templates/nextjs-postgres/compose.yml",
+   "setup-ai-build-kit/templates/nextjs-postgres/db/bootstrap.sql",
+   "setup-ai-build-kit/templates/nextjs-postgres/db/migrations/001_records.sql",
+   "setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_files.sql",
+   "setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_jobs.sql",
+   "setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_sign_in.sql",
+   "setup-ai-build-kit/templates/nextjs-postgres/e2e/health.spec.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/eslint.config.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/hosting/handover.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/hosting/handover.schema.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record-validator.cjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record.cjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record.schema.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/masterplan.md",
+   "setup-ai-build-kit/templates/nextjs-postgres/next-env.d.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/next.config.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/package-lock.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/package.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/playwright.config.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/postcss.config.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/public/.keep",
+   "setup-ai-build-kit/templates/nextjs-postgres/reviews/sign-in.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/bootstrap.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/build-worker.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/check.sh",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/database-boundary.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/docker-resources.py",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/docker-run.sh",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/docker_proxy.py",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/entrypoint.sh",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/found-handover.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/handover.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/local-database.d.mts",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/local-database.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/migrate-jobs.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/migrate.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/prove-policy.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/prove-privileges.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/sign-in-review.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/startup.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/storage-boundary.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/test-database.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/test-files.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/scripts/test-image.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/app/api/auth/[...all]/route.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/app/api/health/route.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/app/api/identity/route.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/app/api/jobs/tick/route.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/app/globals.css",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/app/layout.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/app/page.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/button.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/card.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/dialog.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/field.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/input.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/label.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/select.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/separator.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/sonner.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/table.tsx",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/config.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/identity.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/schema.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/with-database.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/adapters/azure-blob.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/adapters/s3.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/config.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/index.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/port.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/config.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/heartbeat.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/identity.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/queue.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/runner.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/schedules.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/tasks.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/worker.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/mail.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/config.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/directory.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/index.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/mail.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/service.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/storage.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/src/lib/utils.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/boundaries.test.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/files.integration.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/fixtures/request-results.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/handover.test.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/host-record.test.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/image-diagnostics.test.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/jobs.test.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/lint-boundary.test.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/mail.test.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/role-matrix.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/roles.test.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in-permissions.test.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in-review.test.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in.test.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/startup.test.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/storage-config.test.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/storage-lint.test.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/support/database.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/support/identity.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/support/oidc.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/support/server-only.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/tests/support/trace-queue.mjs",
+   "setup-ai-build-kit/templates/nextjs-postgres/tsconfig.json",
+   "setup-ai-build-kit/templates/nextjs-postgres/vitest.config.ts",
+   "setup-ai-build-kit/templates/nextjs-postgres/vitest.files.config.ts",
+   "shape/SKILL.md",
+   "triage/SKILL.md",
+   "what-now/SKILL.md"
   ]
  },
  "hosting_trees": [
@@ -1140,7 +1425,8 @@
    "3f31d469c5128102",
    "44b07ec375d397c3",
    "57acb5c853403a20",
-   "6ae33c4a92ede2be"
+   "6ae33c4a92ede2be",
+   "beea88573ba823d7"
   ],
   ".agents/skills/build-piece/references/build-limits.md": [
    "09c2bca7681d9bd0",
@@ -1218,12 +1504,14 @@
    "e2c88f707febffb3"
   ],
   ".agents/skills/evidence-run/SKILL.md": [
+   "0b5e0c3ff4965585",
    "9d9f915332f29fbe",
    "fad3fe58da0c04ae"
   ],
   ".agents/skills/fit-check/SKILL.md": [
    "002d066c4df1f4f3",
-   "7c8ca94844865cb4"
+   "7c8ca94844865cb4",
+   "9db2d85fa681097a"
   ],
   ".agents/skills/fit-check/references/own-run.md": [
    "03fcf6fa0576dfdb",
@@ -1276,6 +1564,7 @@
    "7373bb44d91d902a",
    "7ff25ca0329d1fc3",
    "83798af0339a7341",
+   "8b6d76f748ed1d2a",
    "8df5e193ba132a75",
    "bca8e7808a3b80e1",
    "c18efed0881c6dd1",
@@ -1302,7 +1591,8 @@
    "425ff40efa660ca6",
    "43b31a51421ce4b7",
    "50ca77994091b9ac",
-   "695ff1a21f906c03"
+   "695ff1a21f906c03",
+   "ce407880de51f41d"
   ],
   ".agents/skills/maintain/SKILL.md": [
    "31013fe4ac635e56",
@@ -1318,6 +1608,7 @@
    "793d2921b08d8812",
    "92a6ab16b02fcd25",
    "9386e5e1b6f5c78b",
+   "9894424db54440ed",
    "aa6248e8a210bb6f",
    "ae7182f2a85fb51d",
    "b213a81a17a766fe",
@@ -1370,6 +1661,7 @@
    "dea1553c86a7d48c",
    "e1aa68fa2f395e3f",
    "eb8d59c0680eb3f8",
+   "f236e6393995b5a6",
    "f736d3ac40f8dc59",
    "f9a397ab92ada617",
    "fb31663e843d506f"
@@ -1392,6 +1684,7 @@
   ".agents/skills/maintain/references/kit-update.md": [
    "002d916c302de212",
    "3967117222bd3f8e",
+   "51dc2f4fd8753e1b",
    "70000052812096a5",
    "c522a3bf4f1d88d6"
   ],
@@ -1404,17 +1697,23 @@
   ],
   ".agents/skills/maintain/references/monthly.md": [
    "0b90286496a10dc6",
+   "2bcc19250df0c6e3",
    "59cbf4d10af359b8",
    "b834dca7fe31afe3"
+  ],
+  ".agents/skills/maintain/references/ownership-and-retirement.md": [
+   "a520977e0e9f2ce4"
   ],
   ".agents/skills/maintain/references/project-checks.md": [
    "53f5ca03d114bf3f",
    "8e392d623b686e67",
+   "ac4d64013e574c5b",
    "ee03f9a5e8021cd9"
   ],
   ".agents/skills/maintain/references/quarterly.md": [
    "29b6a5060a66934a",
    "5fa9dc571aaffc3e",
+   "d44d7f5ec218575f",
    "e636636189a3049f"
   ],
   ".agents/skills/maintain/references/recipe-move.md": [
@@ -1439,6 +1738,7 @@
    "3d9053bee2416a0b",
    "79d7439f14193ea3",
    "9fae3468c2eb7e25",
+   "daab8cfa83a88559",
    "e5d3f72977859f83"
   ],
   ".agents/skills/maintain/references/waste-read.md": [
@@ -1449,7 +1749,8 @@
    "48f539b482f8cd01"
   ],
   ".agents/skills/maintain/scripts/docker-run.sh": [
-   "1a3f151d9012b8af"
+   "1a3f151d9012b8af",
+   "5972b186d47a8c38"
   ],
   ".agents/skills/maintain/scripts/docker_proxy.py": [
    "619b438ae7756bfb"
@@ -1466,6 +1767,7 @@
    "0b33c91c8b99dc02",
    "141e83f47e04c62f",
    "153b528a7e53b7a5",
+   "17f7958bf7295880",
    "7d81a9086ac91839"
   ],
   ".agents/skills/maintain/scripts/kit-local-edits.py": [
@@ -1480,6 +1782,7 @@
    "50f41d06a065881e",
    "656f9b3a61b66abb",
    "747b13b63a8d2ba8",
+   "8a1a9ef11c94c439",
    "b4e1e161038b40a3",
    "bc349132a5635ebf",
    "c5d172f2aa25417c",
@@ -1488,11 +1791,13 @@
   ],
   ".agents/skills/maintain/scripts/kit-retired-skills.json": [
    "6ea0e7e221fbd15b",
+   "db35d11a8ad1673e",
    "f846c79fdc89f309"
   ],
   ".agents/skills/maintain/scripts/old-skill-pointers.py": [
    "387e4d1c9b0eb3bc",
    "3c6a5a306de84ced",
+   "3d8867126ff31ea0",
    "5acccd2fd3298d84",
    "eb888b0932ee39a7"
   ],
@@ -1517,6 +1822,7 @@
    "5d02be8119ac0820",
    "a0fc8df57575714a",
    "ce3834285ed64234",
+   "cf07cfcf71a58ebd",
    "d157bb941992b6b9",
    "df7404ca7eae33d9",
    "e78b669e3c13ee49",
@@ -1532,21 +1838,25 @@
    "ae8a72eeb4e11e8d",
    "b458b99db4280f55",
    "c99d23ef9d6d65ac",
+   "d731cb758c867432",
    "f139d5c11d0211bd",
    "fd5a3c4435ad2fdd"
   ],
   ".agents/skills/merge/contracts/ai-host-kit/README.md": [
+   "0a56317c032b09f6",
    "8f23850e7ce3b3e9"
   ],
   ".agents/skills/merge/contracts/ai-host-kit/host-record.schema.json": [
    "7bed0414619dd883"
   ],
   ".agents/skills/merge/contracts/ai-host-kit/upstream.json": [
+   "288529bf53ccc1bc",
    "b682062be3cef3e8"
   ],
   ".agents/skills/merge/references/after-merge.md": [
    "74e976dcebb64f7e",
-   "7af0bf3dcbcf7aa2"
+   "7af0bf3dcbcf7aa2",
+   "f531d002069faf5e"
   ],
   ".agents/skills/merge/references/automatic-merge.md": [
    "116dbf64e2118af5",
@@ -1561,6 +1871,9 @@
    "24a77295150f1ab8",
    "9dbe9456b36bfc47"
   ],
+  ".agents/skills/merge/references/health-request.md": [
+   "6052fe3f89a6af21"
+  ],
   ".agents/skills/merge/scripts/env-names-added.sh": [
    "4f6a6ea128ed01dd"
   ],
@@ -1572,7 +1885,8 @@
    "9861f0ca2c9beb3b"
   ],
   ".agents/skills/merge/scripts/host-record.cjs": [
-   "91a0fdda370ac44b"
+   "91a0fdda370ac44b",
+   "b932c001c687c1ff"
   ],
   ".agents/skills/merge/scripts/local-check.py": [
    "31c7ae2e10028041",
@@ -1581,19 +1895,33 @@
   ".agents/skills/merge/scripts/merge.py": [
    "2feab6d9fcda4542",
    "466f8ac3b76b45c3",
+   "893a5587027a6404",
    "9fa1ac3091359fd8",
    "eb8269e9a0dcc7b9",
    "f641d65958ff4f9b"
   ],
+  ".agents/skills/merge/scripts/project_checks.py": [
+   "a10855fc14d11b3a"
+  ],
   ".agents/skills/merge/scripts/protect-branch.py": [
    "731f197b84fd0a7f",
+   "90e6263add85dc57",
    "bdb58f6aa350e5f8"
+  ],
+  ".agents/skills/merge/scripts/request-result-validator.cjs": [
+   "c8b5d9e721bea997"
+  ],
+  ".agents/skills/merge/scripts/request-result.cjs": [
+   "e0480c50445687ab"
   ],
   ".agents/skills/merge/scripts/review_boxes.py": [
    "87cfb306331cbdf1"
   ],
   ".agents/skills/merge/scripts/save-records.sh": [
    "79ff41f988c9f454"
+  ],
+  ".agents/skills/merge/scripts/tool-exchange.cjs": [
+   "13672b2251199a7c"
   ],
   ".agents/skills/merge/scripts/upload-piece.py": [
    "e03627ada23f130f"
@@ -1623,6 +1951,7 @@
    "537e7b193fec66a5"
   ],
   ".agents/skills/quality-checks/references/check-floor.md": [
+   "8f9552d8a3e3a4f0",
    "aae15633e7a87129",
    "e03a75e4e41dc028"
   ],
@@ -1644,6 +1973,7 @@
    "a89b3c6c3581ce48"
   ],
   ".agents/skills/quality-checks/references/test-strength.md": [
+   "7c3d74298a1ee74d",
    "8dc50bc3d70cea3b"
   ],
   ".agents/skills/quality-checks/references/tests-prove-change.md": [
@@ -1660,17 +1990,21 @@
    "b7930d9edc7584c5"
   ],
   ".agents/skills/quality-checks/scripts/document-bloat.py": [
-   "3400f485e18744ab"
+   "3400f485e18744ab",
+   "c3e89cde4c5d56a3"
   ],
   ".agents/skills/quality-checks/scripts/document-claims.py": [
+   "165417453c2d665d",
    "7b2e14985852c2fb"
   ],
   ".agents/skills/quality-checks/scripts/gate.py": [
    "6477f611f792a114",
    "675253ec766d1239",
-   "9bc28fa55fa2131e"
+   "9bc28fa55fa2131e",
+   "f06cda8bea4153b1"
   ],
   ".agents/skills/quality-checks/scripts/quality.py": [
+   "0dfdffa52d93f68d",
    "d8715b2912a4fd73"
   ],
   ".agents/skills/quality-checks/scripts/reaches_line.py": [
@@ -1698,7 +2032,8 @@
   ".agents/skills/records/SKILL.md": [
    "17ebb69fd404aedc",
    "5852ced19751d772",
-   "b7dfd449cab2e5c2"
+   "b7dfd449cab2e5c2",
+   "c81930ed4e74ada4"
   ],
   ".agents/skills/records/references/coverage-read.md": [
    "2213bfda28f03059",
@@ -1752,6 +2087,7 @@
    "461021a000a725b1"
   ],
   ".agents/skills/screen-check/SKILL.md": [
+   "0de4c5f8e0e44a46",
    "15cd400be2cf4f67",
    "9c288828035416c1",
    "f73d58e62d8bef3e"
@@ -1826,6 +2162,7 @@
    "653fed05de9eea58",
    "719b6bc5dc09ddb4",
    "7c302af73bb2ec0d",
+   "9671598cc220cc63",
    "9f6195e966455b16",
    "a45c41465f2e68c6",
    "abf53d8ca0a4f5d0",
@@ -1883,6 +2220,7 @@
    "3940b0138cb49b7d",
    "46f6ce1547367b72",
    "4afc1e39762529e1",
+   "4ca8bea4cca2def9",
    "50bda1d9359f610f",
    "75adf46799c729f1",
    "83abe3f80857ac0a",
@@ -1938,12 +2276,14 @@
    "cc06af542ec956e2"
   ],
   ".agents/skills/setup-ai-build-kit/references/plain-postgres-handover.md": [
+   "ac4292b4ec03945a",
    "bd6ad20ff45942b6"
   ],
   ".agents/skills/setup-ai-build-kit/references/required-tools.md": [
    "4d29bf15e4782f91",
    "6a02adf128cb2235",
    "91f9f73da6897ecf",
+   "abee5cd6855320e3",
    "d168855b60becca3",
    "eedc47ee7ff57aca",
    "ff448fe0731b73df"
@@ -1957,6 +2297,7 @@
    "2ec2cbdadc9b784e",
    "3406163e00996195",
    "698d079bdec518e5",
+   "d5bc7c382c15fe5f",
    "e38859f406d401ef",
    "f3c527dda0504b95"
   ],
@@ -1981,6 +2322,7 @@
    "16386cc06779f226",
    "2618b9484ed85b59",
    "3d38e369e602ea48",
+   "60e6ad7ba9cefceb",
    "ae0c5befa060a41c",
    "bdd9199af7bfca22",
    "f3915949664a1cce",
@@ -2023,6 +2365,7 @@
   ".agents/skills/setup-ai-build-kit/scripts/use-starter.sh": [
    "018eacd065efd124",
    "160ce8d6f159e17c",
+   "2e4b211ec65fd4f1",
    "4928c3a6d4a7a428",
    "cb59c1236b3ac3c4"
   ],
@@ -2040,6 +2383,7 @@
    "3c0425b8949bcdf3",
    "4994551bf2a51a6c",
    "50b92c617cc0a3e0",
+   "5d07c2cd7f5fdabb",
    "7e22bee85fcb374b",
    "a575279cefbc627d",
    "a985bfdfab095711",
@@ -2079,6 +2423,7 @@
    "2b5319e826d294ec",
    "3d0c1763d7553b2a",
    "4bcafbd1f6f112f0",
+   "4f2bd47336505b13",
    "d9ce8983fc068afc",
    "e8d964b9c4159f32"
   ],
@@ -2150,7 +2495,8 @@
    "077d3ea032eec651",
    "20cfe72b345d4ad1",
    "2ac0acedcc0d4c39",
-   "c56b1867eea58d17"
+   "c56b1867eea58d17",
+   "f201268169ef01c5"
   ],
   ".agents/skills/setup-ai-build-kit/templates/masterplan.md": [
    "63b62a2e8d82056c",
@@ -2160,8 +2506,378 @@
    "793ea7c740c0b383",
    "9fd567012f1c7a09",
    "daac52436d1f387c",
+   "e19ac22dad08596e",
    "e5fb65df82f943df",
    "ebd5ab7ac003a153"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/.dockerignore": [
+   "84b433ddb02deedd"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/.env.example": [
+   "a5f05074d26c1f4b"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/.github/dependabot.yml": [
+   "d69a77feb3a97a46"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/.github/workflows/check.yml": [
+   "1c58d0c8ebb108a4"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/.gitignore": [
+   "fcfaf1524ba2c35a"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/DEPENDENCIES.md": [
+   "f55d3f4327246027"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/Dockerfile": [
+   "a1e193680c0d5008"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/JOBS.md": [
+   "68bb2676f9ab7511"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/README.md": [
+   "5a01439fb3137b7c"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/SIGN-IN.md": [
+   "927bea581e851d9c"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/components.json": [
+   "563f11324fdadcdb"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/compose.files.yml": [
+   "708c87ed9fdecbd5"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/compose.yml": [
+   "03977f47bf10c62d"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/db/bootstrap.sql": [
+   "1d741db49cfc1279"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/db/migrations/001_records.sql": [
+   "ec261acac3ec8982"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_files.sql": [
+   "13b923936ac10bdc"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_jobs.sql": [
+   "f5354bc24a163f3d"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_sign_in.sql": [
+   "c8b906987153b1f8"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/e2e/health.spec.ts": [
+   "2368b1ecf64327c9"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/eslint.config.mjs": [
+   "2f5b583f946a6358"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/handover.json": [
+   "5b606c2d34ccc728"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/handover.schema.json": [
+   "3252aeec8f4ab73e"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record-validator.cjs": [
+   "9861f0ca2c9beb3b"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record.cjs": [
+   "b932c001c687c1ff"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record.schema.json": [
+   "7bed0414619dd883"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/masterplan.md": [
+   "7e90566383b6898f"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/next-env.d.ts": [
+   "1862ac4bbbc5192d"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/next.config.ts": [
+   "496898063c834c66"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/package-lock.json": [
+   "68217e01d9ccb7c9"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/package.json": [
+   "6653b179b182cf45"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/playwright.config.ts": [
+   "ff55c0f8373a6172"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/postcss.config.mjs": [
+   "dfac7ac2d86d326a"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/public/.keep": [
+   "01ba4719c80b6fe9"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/reviews/sign-in.json": [
+   "c7e666cbff7b9e42"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/bootstrap.mjs": [
+   "01cd6a6d7b36983e"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/build-worker.mjs": [
+   "3ae2b0ed86d69d30"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/check.sh": [
+   "3685c52abbcea568"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/database-boundary.mjs": [
+   "b6109aa2363c4140"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/docker-resources.py": [
+   "48f539b482f8cd01"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/docker-run.sh": [
+   "5972b186d47a8c38"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/docker_proxy.py": [
+   "619b438ae7756bfb"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/entrypoint.sh": [
+   "335d3d9704309dfc"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/found-handover.mjs": [
+   "322353cef03e660e"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/handover.mjs": [
+   "44fd6075bb21368f"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/local-database.d.mts": [
+   "35dabe9db297b988"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/local-database.mjs": [
+   "df7a7d4e00fc5258"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/migrate-jobs.mjs": [
+   "18c97eae443df631"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/migrate.mjs": [
+   "2258f79cd17bfa20"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/prove-policy.mjs": [
+   "52645dd09674ac68"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/prove-privileges.mjs": [
+   "d096ba3872454647"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/sign-in-review.mjs": [
+   "124a4e906bbce68b"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/startup.mjs": [
+   "d8a8e996416f92ac"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/storage-boundary.mjs": [
+   "32623377cfdb121b"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/test-database.mjs": [
+   "399924783622c515"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/test-files.mjs": [
+   "465e4f112e81e063"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/test-image.mjs": [
+   "241247d54219664d"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/api/auth/[...all]/route.ts": [
+   "ec68deff39fdc9d6"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/api/health/route.ts": [
+   "594dbed8ada036b4"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/api/identity/route.ts": [
+   "6aad2de580bdcf02"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/api/jobs/tick/route.ts": [
+   "efff174cbaa0ea4e"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/globals.css": [
+   "63360c69032959ed"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/layout.tsx": [
+   "1a63489164052e51"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/page.tsx": [
+   "4fc310a2dc8aa1f8"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/button.tsx": [
+   "08e5f87833c5db84"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/card.tsx": [
+   "8ad3a18d36bda059"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/dialog.tsx": [
+   "77a618a32ecbd932"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/field.tsx": [
+   "8e54d2838051eeb7"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/input.tsx": [
+   "75418e030b2a54dd"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/label.tsx": [
+   "344bde38b8531615"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/select.tsx": [
+   "81ec673cb09a8f75"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/separator.tsx": [
+   "b5b5460e5337c2d5"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/sonner.tsx": [
+   "2dd975ad2170ba25"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/table.tsx": [
+   "749b0501e97591f8"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/config.ts": [
+   "623f97806395cd1a"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/identity.ts": [
+   "e0e7fbc3485b472a"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/schema.ts": [
+   "aaa1d116de48ec7e"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/with-database.ts": [
+   "2d52421610053b69"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/adapters/azure-blob.ts": [
+   "59535c11087cceb8"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/adapters/s3.ts": [
+   "e45942c56687ceeb"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/config.ts": [
+   "aee1d913308062d0"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/index.ts": [
+   "35604a274554e208"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/port.ts": [
+   "b4562c2776c7f6af"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/config.ts": [
+   "4c6b77f245883cee"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/heartbeat.ts": [
+   "e7e7d4b64f78ddf0"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/identity.ts": [
+   "566e1b33565b847e"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/queue.ts": [
+   "d1a64d1b6e6d090f"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/runner.ts": [
+   "cbfafb7cbdf40e3c"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/schedules.ts": [
+   "e1475340b897a39e"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/tasks.ts": [
+   "183fd2b1ee975114"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/worker.ts": [
+   "c8f842c1510761dd"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/mail.ts": [
+   "3a0496e8dacdf88d"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/config.ts": [
+   "06dd4c351b4abce4"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/directory.ts": [
+   "60eccde4d6791a64"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/index.ts": [
+   "8cb4097d950951fa"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/mail.ts": [
+   "6f45512dee3c6bc9"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/service.ts": [
+   "9e02e33afac81f6d"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/storage.ts": [
+   "3101c2eb6f8a2f49"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/utils.ts": [
+   "14300d758170c270"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/boundaries.test.ts": [
+   "b6568db89979a033"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/files.integration.ts": [
+   "5aa2f18a52437d51"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/fixtures/request-results.json": [
+   "eeb11a84c93d82c0"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/handover.test.mjs": [
+   "ec6683904dafe9e8"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/host-record.test.mjs": [
+   "b030587761627727"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/image-diagnostics.test.mjs": [
+   "93f9010f941145cd"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/jobs.test.ts": [
+   "54c85a4edcdb49da"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/lint-boundary.test.mjs": [
+   "fdf8ef56f8197a84"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/mail.test.mjs": [
+   "84169fbe6310e8a3"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/role-matrix.ts": [
+   "b7442e82575e33cc"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/roles.test.ts": [
+   "77eb8faae3b81a88"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in-permissions.test.ts": [
+   "01cc8d9dd4c3fe16"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in-review.test.mjs": [
+   "29e542dacb42bc5d"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in.test.ts": [
+   "8750283cb3303cf1"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/startup.test.mjs": [
+   "1c492ac6500022b7"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/storage-config.test.ts": [
+   "825bb3634595d0c9"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/storage-lint.test.mjs": [
+   "4a87aa1989609cc8"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/database.ts": [
+   "fe132120d0627c6c"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/identity.ts": [
+   "a9b5c0403f47c39f"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/oidc.ts": [
+   "f1d8ef272690a5d2"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/server-only.ts": [
+   "8e609bb71c20b858"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/trace-queue.mjs": [
+   "8ca0864b967668cc"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/tsconfig.json": [
+   "115dd8b6404e73ca"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/vitest.config.ts": [
+   "7ea8f03d5b796451"
+  ],
+  ".agents/skills/setup-ai-build-kit/templates/nextjs-postgres/vitest.files.config.ts": [
+   "f4cdd3ab34f97b56"
   ],
   ".agents/skills/setup-hosting/SKILL.md": [
    "27d67b04589d4382",
@@ -2581,6 +3297,7 @@
    "9ed08466a5280bb3",
    "b9c710025e734db4",
    "c3e217145cd4cdf6",
+   "c5fff668ced1d328",
    "ed35cdff5a78bc28"
   ],
   ".agents/skills/shape/agents/openai.yaml": [
@@ -2798,6 +3515,7 @@
    "1bf3c3686e84b2aa",
    "27dd46acbec4fc63",
    "307ad52cc01a8a52",
+   "3e2003fe85a3e40f",
    "4a23237a4bef6f35",
    "4b6bb07b9664befa",
    "63fd824029d618e6",
@@ -2817,6 +3535,7 @@
   ],
   ".agents/tools/build-adapters.sh": [
    "04e2c210ada31617",
+   "275b00aaeaa59b72",
    "73554304c2a5eab0",
    "832e2f31a69821ba",
    "8aef8448e759c263",
@@ -2830,6 +3549,7 @@
    "fbd8b2ce330c92ba"
   ],
   ".agents/tools/kit-inventory.txt": [
+   "3186bca2fb4330d2",
    "ae7b06629832b93e"
   ],
   ".agents/tools/plan-refresh.sh": [
@@ -2895,9 +3615,13 @@
    "dea1553c86a7d48c",
    "e1aa68fa2f395e3f",
    "eb8d59c0680eb3f8",
+   "f236e6393995b5a6",
    "f736d3ac40f8dc59",
    "f9a397ab92ada617",
    "fb31663e843d506f"
+  ],
+  ".claude-plugin/icon.png": [
+   "bdb680b74186a3c1"
   ],
   ".claude-plugin/marketplace.json": [
    "0b86f26db22874f7",
@@ -2946,6 +3670,7 @@
    "e8fa91e9d7905a68",
    "eaa2f57b2e8ff31e",
    "fca383e753e4707f",
+   "fcba78f87229bb34",
    "fdc97b2dda754e43"
   ],
   ".claude/agents/builder.md": [
@@ -2982,6 +3707,7 @@
    "792e382702f5bda3",
    "c0e1fbcfdf359abc",
    "efcc69f53a04c196",
+   "f6db90e43ccc2b3e",
    "fedf1f4ae4746a3e"
   ],
   ".claude/commands/plan.md": [
@@ -3053,6 +3779,7 @@
   ],
   ".claude/skills/evidence-run/SKILL.md": [
    "179bce1996a1bc78",
+   "73fa1fd21a915372",
    "f901be15b44fa3ef"
   ],
   ".claude/skills/fit-check/SKILL.md": [
@@ -3064,10 +3791,12 @@
   ],
   ".claude/skills/live-copy/SKILL.md": [
    "4128b5b835325724",
+   "5676477669474450",
    "c726b9aba87fdc60"
   ],
   ".claude/skills/merge/SKILL.md": [
    "2ae8ccb0489829c6",
+   "53cc666936f07c64",
    "557ed9cf42b9cf9c",
    "c6bad6dde7a579a5"
   ],
@@ -3183,6 +3912,7 @@
    "4cdc3af575f74a62"
   ],
   ".gemini/commands/maintain.toml": [
+   "30e96b5153da8276",
    "3ee9784f58ed4995",
    "68e7bcbad5bd56d2",
    "e91eaff4324dce64",
@@ -3252,6 +3982,7 @@
    "2b5319e826d294ec",
    "3d0c1763d7553b2a",
    "4bcafbd1f6f112f0",
+   "4f2bd47336505b13",
    "71c6d74b44893d07",
    "8bb9b9c3a909c3cd",
    "d9ce8983fc068afc",
@@ -3270,6 +4001,7 @@
    "3c0425b8949bcdf3",
    "4994551bf2a51a6c",
    "50b92c617cc0a3e0",
+   "5d07c2cd7f5fdabb",
    "60a89134ab750bb7",
    "7e22bee85fcb374b",
    "86e3d3f98f5ea276",
@@ -3311,6 +4043,7 @@
    "2648029fdfbd75ca",
    "2823f98c259be7b4",
    "35aa4445931c0649",
+   "45f53cce865e25b0",
    "502b720bbee9bd0b",
    "5972f0ebdf63cd5e",
    "5be57a11ea4d6ebd",
@@ -3376,6 +4109,7 @@
   ],
   "agent-plugin/plugin.json": [
    "0233241ceb33299f",
+   "02aa167b772055ab",
    "07be8387a0ed1c66",
    "2038b30009e02224",
    "28539385fc51f921",
@@ -3420,7 +4154,8 @@
    "3f31d469c5128102",
    "44b07ec375d397c3",
    "57acb5c853403a20",
-   "6ae33c4a92ede2be"
+   "6ae33c4a92ede2be",
+   "beea88573ba823d7"
   ],
   "agent-plugin/skills/build-piece/references/build-limits.md": [
    "09c2bca7681d9bd0",
@@ -3496,12 +4231,14 @@
    "e2c88f707febffb3"
   ],
   "agent-plugin/skills/evidence-run/SKILL.md": [
+   "0b5e0c3ff4965585",
    "9d9f915332f29fbe",
    "fad3fe58da0c04ae"
   ],
   "agent-plugin/skills/fit-check/SKILL.md": [
    "002d066c4df1f4f3",
-   "7c8ca94844865cb4"
+   "7c8ca94844865cb4",
+   "9db2d85fa681097a"
   ],
   "agent-plugin/skills/fit-check/references/own-run.md": [
    "03fcf6fa0576dfdb",
@@ -3552,6 +4289,7 @@
    "7373bb44d91d902a",
    "7ff25ca0329d1fc3",
    "83798af0339a7341",
+   "8b6d76f748ed1d2a",
    "8df5e193ba132a75",
    "bca8e7808a3b80e1",
    "c18efed0881c6dd1",
@@ -3578,7 +4316,8 @@
    "425ff40efa660ca6",
    "43b31a51421ce4b7",
    "50ca77994091b9ac",
-   "695ff1a21f906c03"
+   "695ff1a21f906c03",
+   "ce407880de51f41d"
   ],
   "agent-plugin/skills/maintain/SKILL.md": [
    "31013fe4ac635e56",
@@ -3593,6 +4332,7 @@
    "74716a4dfc7a2de0",
    "92a6ab16b02fcd25",
    "9386e5e1b6f5c78b",
+   "9894424db54440ed",
    "aa6248e8a210bb6f",
    "ae7182f2a85fb51d",
    "b213a81a17a766fe",
@@ -3643,6 +4383,7 @@
    "de468f4b3bb0f6df",
    "dea1553c86a7d48c",
    "eb8d59c0680eb3f8",
+   "f236e6393995b5a6",
    "f736d3ac40f8dc59",
    "f9a397ab92ada617"
   ],
@@ -3664,6 +4405,7 @@
   "agent-plugin/skills/maintain/references/kit-update.md": [
    "002d916c302de212",
    "3967117222bd3f8e",
+   "51dc2f4fd8753e1b",
    "70000052812096a5",
    "c522a3bf4f1d88d6"
   ],
@@ -3676,17 +4418,23 @@
   ],
   "agent-plugin/skills/maintain/references/monthly.md": [
    "0b90286496a10dc6",
+   "2bcc19250df0c6e3",
    "59cbf4d10af359b8",
    "b834dca7fe31afe3"
+  ],
+  "agent-plugin/skills/maintain/references/ownership-and-retirement.md": [
+   "a520977e0e9f2ce4"
   ],
   "agent-plugin/skills/maintain/references/project-checks.md": [
    "53f5ca03d114bf3f",
    "8e392d623b686e67",
+   "ac4d64013e574c5b",
    "ee03f9a5e8021cd9"
   ],
   "agent-plugin/skills/maintain/references/quarterly.md": [
    "29b6a5060a66934a",
    "5fa9dc571aaffc3e",
+   "d44d7f5ec218575f",
    "e636636189a3049f"
   ],
   "agent-plugin/skills/maintain/references/recipe-move.md": [
@@ -3711,6 +4459,7 @@
    "3d9053bee2416a0b",
    "79d7439f14193ea3",
    "9fae3468c2eb7e25",
+   "daab8cfa83a88559",
    "e5d3f72977859f83"
   ],
   "agent-plugin/skills/maintain/references/waste-read.md": [
@@ -3721,7 +4470,8 @@
    "48f539b482f8cd01"
   ],
   "agent-plugin/skills/maintain/scripts/docker-run.sh": [
-   "1a3f151d9012b8af"
+   "1a3f151d9012b8af",
+   "5972b186d47a8c38"
   ],
   "agent-plugin/skills/maintain/scripts/docker_proxy.py": [
    "619b438ae7756bfb"
@@ -3738,6 +4488,7 @@
    "0b33c91c8b99dc02",
    "141e83f47e04c62f",
    "153b528a7e53b7a5",
+   "17f7958bf7295880",
    "7d81a9086ac91839"
   ],
   "agent-plugin/skills/maintain/scripts/kit-local-edits.py": [
@@ -3752,6 +4503,7 @@
    "50f41d06a065881e",
    "656f9b3a61b66abb",
    "747b13b63a8d2ba8",
+   "8a1a9ef11c94c439",
    "b4e1e161038b40a3",
    "bc349132a5635ebf",
    "c5d172f2aa25417c",
@@ -3760,11 +4512,13 @@
   ],
   "agent-plugin/skills/maintain/scripts/kit-retired-skills.json": [
    "6ea0e7e221fbd15b",
+   "db35d11a8ad1673e",
    "f846c79fdc89f309"
   ],
   "agent-plugin/skills/maintain/scripts/old-skill-pointers.py": [
    "387e4d1c9b0eb3bc",
    "3c6a5a306de84ced",
+   "3d8867126ff31ea0",
    "5acccd2fd3298d84",
    "eb888b0932ee39a7"
   ],
@@ -3789,6 +4543,7 @@
    "5d02be8119ac0820",
    "a0fc8df57575714a",
    "ce3834285ed64234",
+   "cf07cfcf71a58ebd",
    "d157bb941992b6b9",
    "df7404ca7eae33d9",
    "e78b669e3c13ee49",
@@ -3804,21 +4559,25 @@
    "ae8a72eeb4e11e8d",
    "b458b99db4280f55",
    "c99d23ef9d6d65ac",
+   "d731cb758c867432",
    "f139d5c11d0211bd",
    "fd5a3c4435ad2fdd"
   ],
   "agent-plugin/skills/merge/contracts/ai-host-kit/README.md": [
+   "0a56317c032b09f6",
    "8f23850e7ce3b3e9"
   ],
   "agent-plugin/skills/merge/contracts/ai-host-kit/host-record.schema.json": [
    "7bed0414619dd883"
   ],
   "agent-plugin/skills/merge/contracts/ai-host-kit/upstream.json": [
+   "288529bf53ccc1bc",
    "b682062be3cef3e8"
   ],
   "agent-plugin/skills/merge/references/after-merge.md": [
    "74e976dcebb64f7e",
-   "7af0bf3dcbcf7aa2"
+   "7af0bf3dcbcf7aa2",
+   "f531d002069faf5e"
   ],
   "agent-plugin/skills/merge/references/automatic-merge.md": [
    "116dbf64e2118af5",
@@ -3833,6 +4592,9 @@
    "24a77295150f1ab8",
    "9dbe9456b36bfc47"
   ],
+  "agent-plugin/skills/merge/references/health-request.md": [
+   "6052fe3f89a6af21"
+  ],
   "agent-plugin/skills/merge/scripts/env-names-added.sh": [
    "4f6a6ea128ed01dd"
   ],
@@ -3844,7 +4606,8 @@
    "9861f0ca2c9beb3b"
   ],
   "agent-plugin/skills/merge/scripts/host-record.cjs": [
-   "91a0fdda370ac44b"
+   "91a0fdda370ac44b",
+   "b932c001c687c1ff"
   ],
   "agent-plugin/skills/merge/scripts/local-check.py": [
    "31c7ae2e10028041",
@@ -3853,19 +4616,33 @@
   "agent-plugin/skills/merge/scripts/merge.py": [
    "2feab6d9fcda4542",
    "466f8ac3b76b45c3",
+   "893a5587027a6404",
    "9fa1ac3091359fd8",
    "eb8269e9a0dcc7b9",
    "f641d65958ff4f9b"
   ],
+  "agent-plugin/skills/merge/scripts/project_checks.py": [
+   "a10855fc14d11b3a"
+  ],
   "agent-plugin/skills/merge/scripts/protect-branch.py": [
    "731f197b84fd0a7f",
+   "90e6263add85dc57",
    "bdb58f6aa350e5f8"
+  ],
+  "agent-plugin/skills/merge/scripts/request-result-validator.cjs": [
+   "c8b5d9e721bea997"
+  ],
+  "agent-plugin/skills/merge/scripts/request-result.cjs": [
+   "e0480c50445687ab"
   ],
   "agent-plugin/skills/merge/scripts/review_boxes.py": [
    "87cfb306331cbdf1"
   ],
   "agent-plugin/skills/merge/scripts/save-records.sh": [
    "79ff41f988c9f454"
+  ],
+  "agent-plugin/skills/merge/scripts/tool-exchange.cjs": [
+   "13672b2251199a7c"
   ],
   "agent-plugin/skills/merge/scripts/upload-piece.py": [
    "e03627ada23f130f"
@@ -3895,6 +4672,7 @@
    "537e7b193fec66a5"
   ],
   "agent-plugin/skills/quality-checks/references/check-floor.md": [
+   "8f9552d8a3e3a4f0",
    "aae15633e7a87129",
    "e03a75e4e41dc028"
   ],
@@ -3916,6 +4694,7 @@
    "a89b3c6c3581ce48"
   ],
   "agent-plugin/skills/quality-checks/references/test-strength.md": [
+   "7c3d74298a1ee74d",
    "8dc50bc3d70cea3b"
   ],
   "agent-plugin/skills/quality-checks/references/tests-prove-change.md": [
@@ -3932,17 +4711,21 @@
    "b7930d9edc7584c5"
   ],
   "agent-plugin/skills/quality-checks/scripts/document-bloat.py": [
-   "3400f485e18744ab"
+   "3400f485e18744ab",
+   "c3e89cde4c5d56a3"
   ],
   "agent-plugin/skills/quality-checks/scripts/document-claims.py": [
+   "165417453c2d665d",
    "7b2e14985852c2fb"
   ],
   "agent-plugin/skills/quality-checks/scripts/gate.py": [
    "6477f611f792a114",
    "675253ec766d1239",
-   "9bc28fa55fa2131e"
+   "9bc28fa55fa2131e",
+   "f06cda8bea4153b1"
   ],
   "agent-plugin/skills/quality-checks/scripts/quality.py": [
+   "0dfdffa52d93f68d",
    "d8715b2912a4fd73"
   ],
   "agent-plugin/skills/quality-checks/scripts/reaches_line.py": [
@@ -3970,7 +4753,8 @@
   "agent-plugin/skills/records/SKILL.md": [
    "17ebb69fd404aedc",
    "5852ced19751d772",
-   "b7dfd449cab2e5c2"
+   "b7dfd449cab2e5c2",
+   "c81930ed4e74ada4"
   ],
   "agent-plugin/skills/records/references/coverage-read.md": [
    "2213bfda28f03059",
@@ -4024,6 +4808,7 @@
    "461021a000a725b1"
   ],
   "agent-plugin/skills/screen-check/SKILL.md": [
+   "0de4c5f8e0e44a46",
    "15cd400be2cf4f67",
    "9c288828035416c1",
    "f73d58e62d8bef3e"
@@ -4096,6 +4881,7 @@
    "653fed05de9eea58",
    "719b6bc5dc09ddb4",
    "7c302af73bb2ec0d",
+   "9671598cc220cc63",
    "9f6195e966455b16",
    "a45c41465f2e68c6",
    "abf53d8ca0a4f5d0",
@@ -4153,6 +4939,7 @@
    "3940b0138cb49b7d",
    "46f6ce1547367b72",
    "4afc1e39762529e1",
+   "4ca8bea4cca2def9",
    "50bda1d9359f610f",
    "75adf46799c729f1",
    "83abe3f80857ac0a",
@@ -4208,12 +4995,14 @@
    "cc06af542ec956e2"
   ],
   "agent-plugin/skills/setup-ai-build-kit/references/plain-postgres-handover.md": [
+   "ac4292b4ec03945a",
    "bd6ad20ff45942b6"
   ],
   "agent-plugin/skills/setup-ai-build-kit/references/required-tools.md": [
    "4d29bf15e4782f91",
    "6a02adf128cb2235",
    "91f9f73da6897ecf",
+   "abee5cd6855320e3",
    "d168855b60becca3",
    "eedc47ee7ff57aca",
    "ff448fe0731b73df"
@@ -4227,6 +5016,7 @@
    "2ec2cbdadc9b784e",
    "3406163e00996195",
    "698d079bdec518e5",
+   "d5bc7c382c15fe5f",
    "e38859f406d401ef",
    "f3c527dda0504b95"
   ],
@@ -4251,6 +5041,7 @@
    "16386cc06779f226",
    "2618b9484ed85b59",
    "3d38e369e602ea48",
+   "60e6ad7ba9cefceb",
    "ae0c5befa060a41c",
    "bdd9199af7bfca22",
    "f3915949664a1cce",
@@ -4293,6 +5084,7 @@
   "agent-plugin/skills/setup-ai-build-kit/scripts/use-starter.sh": [
    "018eacd065efd124",
    "160ce8d6f159e17c",
+   "2e4b211ec65fd4f1",
    "4928c3a6d4a7a428",
    "cb59c1236b3ac3c4"
   ],
@@ -4310,6 +5102,7 @@
    "3c0425b8949bcdf3",
    "4994551bf2a51a6c",
    "50b92c617cc0a3e0",
+   "5d07c2cd7f5fdabb",
    "7e22bee85fcb374b",
    "a575279cefbc627d",
    "a985bfdfab095711",
@@ -4349,6 +5142,7 @@
    "2b5319e826d294ec",
    "3d0c1763d7553b2a",
    "4bcafbd1f6f112f0",
+   "4f2bd47336505b13",
    "d9ce8983fc068afc",
    "e8d964b9c4159f32"
   ],
@@ -4420,7 +5214,8 @@
    "077d3ea032eec651",
    "20cfe72b345d4ad1",
    "2ac0acedcc0d4c39",
-   "c56b1867eea58d17"
+   "c56b1867eea58d17",
+   "f201268169ef01c5"
   ],
   "agent-plugin/skills/setup-ai-build-kit/templates/masterplan.md": [
    "63b62a2e8d82056c",
@@ -4430,8 +5225,378 @@
    "793ea7c740c0b383",
    "9fd567012f1c7a09",
    "daac52436d1f387c",
+   "e19ac22dad08596e",
    "e5fb65df82f943df",
    "ebd5ab7ac003a153"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/.dockerignore": [
+   "84b433ddb02deedd"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/.env.example": [
+   "a5f05074d26c1f4b"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/.github/dependabot.yml": [
+   "d69a77feb3a97a46"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/.github/workflows/check.yml": [
+   "1c58d0c8ebb108a4"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/.gitignore": [
+   "fcfaf1524ba2c35a"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/DEPENDENCIES.md": [
+   "f55d3f4327246027"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/Dockerfile": [
+   "a1e193680c0d5008"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/JOBS.md": [
+   "68bb2676f9ab7511"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/README.md": [
+   "5a01439fb3137b7c"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/SIGN-IN.md": [
+   "927bea581e851d9c"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/components.json": [
+   "563f11324fdadcdb"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/compose.files.yml": [
+   "708c87ed9fdecbd5"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/compose.yml": [
+   "03977f47bf10c62d"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/db/bootstrap.sql": [
+   "1d741db49cfc1279"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/db/migrations/001_records.sql": [
+   "ec261acac3ec8982"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_files.sql": [
+   "13b923936ac10bdc"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_jobs.sql": [
+   "f5354bc24a163f3d"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/db/migrations/002_sign_in.sql": [
+   "c8b906987153b1f8"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/e2e/health.spec.ts": [
+   "2368b1ecf64327c9"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/eslint.config.mjs": [
+   "2f5b583f946a6358"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/handover.json": [
+   "5b606c2d34ccc728"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/handover.schema.json": [
+   "3252aeec8f4ab73e"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record-validator.cjs": [
+   "9861f0ca2c9beb3b"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record.cjs": [
+   "b932c001c687c1ff"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/host-record.schema.json": [
+   "7bed0414619dd883"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/masterplan.md": [
+   "7e90566383b6898f"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/next-env.d.ts": [
+   "1862ac4bbbc5192d"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/next.config.ts": [
+   "496898063c834c66"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/package-lock.json": [
+   "68217e01d9ccb7c9"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/package.json": [
+   "6653b179b182cf45"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/playwright.config.ts": [
+   "ff55c0f8373a6172"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/postcss.config.mjs": [
+   "dfac7ac2d86d326a"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/public/.keep": [
+   "01ba4719c80b6fe9"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/reviews/sign-in.json": [
+   "c7e666cbff7b9e42"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/bootstrap.mjs": [
+   "01cd6a6d7b36983e"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/build-worker.mjs": [
+   "3ae2b0ed86d69d30"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/check.sh": [
+   "3685c52abbcea568"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/database-boundary.mjs": [
+   "b6109aa2363c4140"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/docker-resources.py": [
+   "48f539b482f8cd01"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/docker-run.sh": [
+   "5972b186d47a8c38"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/docker_proxy.py": [
+   "619b438ae7756bfb"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/entrypoint.sh": [
+   "335d3d9704309dfc"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/found-handover.mjs": [
+   "322353cef03e660e"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/handover.mjs": [
+   "44fd6075bb21368f"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/local-database.d.mts": [
+   "35dabe9db297b988"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/local-database.mjs": [
+   "df7a7d4e00fc5258"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/migrate-jobs.mjs": [
+   "18c97eae443df631"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/migrate.mjs": [
+   "2258f79cd17bfa20"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/prove-policy.mjs": [
+   "52645dd09674ac68"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/prove-privileges.mjs": [
+   "d096ba3872454647"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/sign-in-review.mjs": [
+   "124a4e906bbce68b"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/startup.mjs": [
+   "d8a8e996416f92ac"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/storage-boundary.mjs": [
+   "32623377cfdb121b"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/test-database.mjs": [
+   "399924783622c515"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/test-files.mjs": [
+   "465e4f112e81e063"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/test-image.mjs": [
+   "241247d54219664d"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/api/auth/[...all]/route.ts": [
+   "ec68deff39fdc9d6"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/api/health/route.ts": [
+   "594dbed8ada036b4"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/api/identity/route.ts": [
+   "6aad2de580bdcf02"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/api/jobs/tick/route.ts": [
+   "efff174cbaa0ea4e"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/globals.css": [
+   "63360c69032959ed"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/layout.tsx": [
+   "1a63489164052e51"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/app/page.tsx": [
+   "4fc310a2dc8aa1f8"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/button.tsx": [
+   "08e5f87833c5db84"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/card.tsx": [
+   "8ad3a18d36bda059"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/dialog.tsx": [
+   "77a618a32ecbd932"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/field.tsx": [
+   "8e54d2838051eeb7"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/input.tsx": [
+   "75418e030b2a54dd"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/label.tsx": [
+   "344bde38b8531615"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/select.tsx": [
+   "81ec673cb09a8f75"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/separator.tsx": [
+   "b5b5460e5337c2d5"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/sonner.tsx": [
+   "2dd975ad2170ba25"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/components/ui/table.tsx": [
+   "749b0501e97591f8"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/config.ts": [
+   "623f97806395cd1a"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/identity.ts": [
+   "e0e7fbc3485b472a"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/schema.ts": [
+   "aaa1d116de48ec7e"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/db/with-database.ts": [
+   "2d52421610053b69"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/adapters/azure-blob.ts": [
+   "59535c11087cceb8"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/adapters/s3.ts": [
+   "e45942c56687ceeb"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/config.ts": [
+   "aee1d913308062d0"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/index.ts": [
+   "35604a274554e208"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/files/port.ts": [
+   "b4562c2776c7f6af"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/config.ts": [
+   "4c6b77f245883cee"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/heartbeat.ts": [
+   "e7e7d4b64f78ddf0"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/identity.ts": [
+   "566e1b33565b847e"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/queue.ts": [
+   "d1a64d1b6e6d090f"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/runner.ts": [
+   "cbfafb7cbdf40e3c"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/schedules.ts": [
+   "e1475340b897a39e"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/tasks.ts": [
+   "183fd2b1ee975114"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/jobs/worker.ts": [
+   "c8f842c1510761dd"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/mail.ts": [
+   "3a0496e8dacdf88d"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/config.ts": [
+   "06dd4c351b4abce4"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/directory.ts": [
+   "60eccde4d6791a64"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/index.ts": [
+   "8cb4097d950951fa"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/mail.ts": [
+   "6f45512dee3c6bc9"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/service.ts": [
+   "9e02e33afac81f6d"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/sign-in/storage.ts": [
+   "3101c2eb6f8a2f49"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/src/lib/utils.ts": [
+   "14300d758170c270"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/boundaries.test.ts": [
+   "b6568db89979a033"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/files.integration.ts": [
+   "5aa2f18a52437d51"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/fixtures/request-results.json": [
+   "eeb11a84c93d82c0"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/handover.test.mjs": [
+   "ec6683904dafe9e8"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/host-record.test.mjs": [
+   "b030587761627727"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/image-diagnostics.test.mjs": [
+   "93f9010f941145cd"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/jobs.test.ts": [
+   "54c85a4edcdb49da"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/lint-boundary.test.mjs": [
+   "fdf8ef56f8197a84"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/mail.test.mjs": [
+   "84169fbe6310e8a3"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/role-matrix.ts": [
+   "b7442e82575e33cc"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/roles.test.ts": [
+   "77eb8faae3b81a88"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in-permissions.test.ts": [
+   "01cc8d9dd4c3fe16"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in-review.test.mjs": [
+   "29e542dacb42bc5d"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/sign-in.test.ts": [
+   "8750283cb3303cf1"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/startup.test.mjs": [
+   "1c492ac6500022b7"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/storage-config.test.ts": [
+   "825bb3634595d0c9"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/storage-lint.test.mjs": [
+   "4a87aa1989609cc8"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/database.ts": [
+   "fe132120d0627c6c"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/identity.ts": [
+   "a9b5c0403f47c39f"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/oidc.ts": [
+   "f1d8ef272690a5d2"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/server-only.ts": [
+   "8e609bb71c20b858"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tests/support/trace-queue.mjs": [
+   "8ca0864b967668cc"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/tsconfig.json": [
+   "115dd8b6404e73ca"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/vitest.config.ts": [
+   "7ea8f03d5b796451"
+  ],
+  "agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/vitest.files.config.ts": [
+   "f4cdd3ab34f97b56"
   ],
   "agent-plugin/skills/setup-hosting/SKILL.md": [
    "27d67b04589d4382",
@@ -4848,6 +6013,7 @@
    "9ed08466a5280bb3",
    "b9c710025e734db4",
    "c3e217145cd4cdf6",
+   "c5fff668ced1d328",
    "ed35cdff5a78bc28"
   ],
   "agent-plugin/skills/shape/agents/openai.yaml": [
@@ -5054,6 +6220,7 @@
    "1bf3c3686e84b2aa",
    "27dd46acbec4fc63",
    "307ad52cc01a8a52",
+   "3e2003fe85a3e40f",
    "4b6bb07b9664befa",
    "63fd824029d618e6",
    "6e49f0e5a923ef93",
@@ -5089,6 +6256,7 @@
    "71bbc9b8f108880a",
    "869c9ac54c36f6cf",
    "946e6278e2172150",
+   "9a1528e951b20820",
    "9d1892a2e7b33bd5",
    "a0c79ab698d8cd8c",
    "b14841ff8a999aa2",
@@ -5116,6 +6284,7 @@
    "ac37770a34ef3c48",
    "b5fe919ad8dd29bb",
    "b8276f25433bb97f",
+   "ce95b0a54befe948",
    "d3d64b59f2cd0a43",
    "d6a04fa348f49ace",
    "dbc0897d896f24a0",
@@ -5136,6 +6305,7 @@
    "73ab945d5ec62250",
    "7d48cc0a69aa6d0a",
    "87fb12f2c00210b3",
+   "9482d6b53528338c",
    "a2f26865afbbb571",
    "a7822636e61d2231",
    "b4d425258d38b619",
@@ -5149,6 +6319,375 @@
   ],
   "hosting/handover.schema.json": [
    "3252aeec8f4ab73e"
+  ],
+  "templates/nextjs-postgres/.dockerignore": [
+   "84b433ddb02deedd"
+  ],
+  "templates/nextjs-postgres/.env.example": [
+   "a5f05074d26c1f4b"
+  ],
+  "templates/nextjs-postgres/.github/dependabot.yml": [
+   "d69a77feb3a97a46"
+  ],
+  "templates/nextjs-postgres/.github/workflows/check.yml": [
+   "1c58d0c8ebb108a4"
+  ],
+  "templates/nextjs-postgres/.gitignore": [
+   "fcfaf1524ba2c35a"
+  ],
+  "templates/nextjs-postgres/DEPENDENCIES.md": [
+   "f55d3f4327246027"
+  ],
+  "templates/nextjs-postgres/Dockerfile": [
+   "a1e193680c0d5008"
+  ],
+  "templates/nextjs-postgres/JOBS.md": [
+   "68bb2676f9ab7511"
+  ],
+  "templates/nextjs-postgres/README.md": [
+   "5a01439fb3137b7c"
+  ],
+  "templates/nextjs-postgres/SIGN-IN.md": [
+   "927bea581e851d9c"
+  ],
+  "templates/nextjs-postgres/components.json": [
+   "563f11324fdadcdb"
+  ],
+  "templates/nextjs-postgres/compose.files.yml": [
+   "708c87ed9fdecbd5"
+  ],
+  "templates/nextjs-postgres/compose.yml": [
+   "03977f47bf10c62d"
+  ],
+  "templates/nextjs-postgres/db/bootstrap.sql": [
+   "1d741db49cfc1279"
+  ],
+  "templates/nextjs-postgres/db/migrations/001_records.sql": [
+   "ec261acac3ec8982"
+  ],
+  "templates/nextjs-postgres/db/migrations/002_files.sql": [
+   "13b923936ac10bdc"
+  ],
+  "templates/nextjs-postgres/db/migrations/002_jobs.sql": [
+   "f5354bc24a163f3d"
+  ],
+  "templates/nextjs-postgres/db/migrations/002_sign_in.sql": [
+   "c8b906987153b1f8"
+  ],
+  "templates/nextjs-postgres/e2e/health.spec.ts": [
+   "2368b1ecf64327c9"
+  ],
+  "templates/nextjs-postgres/eslint.config.mjs": [
+   "2f5b583f946a6358"
+  ],
+  "templates/nextjs-postgres/hosting/handover.json": [
+   "5b606c2d34ccc728"
+  ],
+  "templates/nextjs-postgres/hosting/handover.schema.json": [
+   "3252aeec8f4ab73e"
+  ],
+  "templates/nextjs-postgres/hosting/host-record-validator.cjs": [
+   "9861f0ca2c9beb3b"
+  ],
+  "templates/nextjs-postgres/hosting/host-record.cjs": [
+   "b932c001c687c1ff"
+  ],
+  "templates/nextjs-postgres/hosting/host-record.schema.json": [
+   "7bed0414619dd883"
+  ],
+  "templates/nextjs-postgres/masterplan.md": [
+   "7e90566383b6898f"
+  ],
+  "templates/nextjs-postgres/next-env.d.ts": [
+   "1862ac4bbbc5192d"
+  ],
+  "templates/nextjs-postgres/next.config.ts": [
+   "496898063c834c66"
+  ],
+  "templates/nextjs-postgres/package-lock.json": [
+   "68217e01d9ccb7c9"
+  ],
+  "templates/nextjs-postgres/package.json": [
+   "6653b179b182cf45"
+  ],
+  "templates/nextjs-postgres/playwright.config.ts": [
+   "ff55c0f8373a6172"
+  ],
+  "templates/nextjs-postgres/postcss.config.mjs": [
+   "dfac7ac2d86d326a"
+  ],
+  "templates/nextjs-postgres/public/.keep": [
+   "01ba4719c80b6fe9"
+  ],
+  "templates/nextjs-postgres/reviews/sign-in.json": [
+   "c7e666cbff7b9e42"
+  ],
+  "templates/nextjs-postgres/scripts/bootstrap.mjs": [
+   "01cd6a6d7b36983e"
+  ],
+  "templates/nextjs-postgres/scripts/build-worker.mjs": [
+   "3ae2b0ed86d69d30"
+  ],
+  "templates/nextjs-postgres/scripts/check.sh": [
+   "3685c52abbcea568"
+  ],
+  "templates/nextjs-postgres/scripts/database-boundary.mjs": [
+   "b6109aa2363c4140"
+  ],
+  "templates/nextjs-postgres/scripts/docker-resources.py": [
+   "48f539b482f8cd01"
+  ],
+  "templates/nextjs-postgres/scripts/docker-run.sh": [
+   "5972b186d47a8c38"
+  ],
+  "templates/nextjs-postgres/scripts/docker_proxy.py": [
+   "619b438ae7756bfb"
+  ],
+  "templates/nextjs-postgres/scripts/entrypoint.sh": [
+   "335d3d9704309dfc"
+  ],
+  "templates/nextjs-postgres/scripts/found-handover.mjs": [
+   "322353cef03e660e"
+  ],
+  "templates/nextjs-postgres/scripts/handover.mjs": [
+   "44fd6075bb21368f"
+  ],
+  "templates/nextjs-postgres/scripts/local-database.d.mts": [
+   "35dabe9db297b988"
+  ],
+  "templates/nextjs-postgres/scripts/local-database.mjs": [
+   "df7a7d4e00fc5258"
+  ],
+  "templates/nextjs-postgres/scripts/migrate-jobs.mjs": [
+   "18c97eae443df631"
+  ],
+  "templates/nextjs-postgres/scripts/migrate.mjs": [
+   "2258f79cd17bfa20"
+  ],
+  "templates/nextjs-postgres/scripts/prove-policy.mjs": [
+   "52645dd09674ac68"
+  ],
+  "templates/nextjs-postgres/scripts/prove-privileges.mjs": [
+   "d096ba3872454647"
+  ],
+  "templates/nextjs-postgres/scripts/sign-in-review.mjs": [
+   "124a4e906bbce68b"
+  ],
+  "templates/nextjs-postgres/scripts/startup.mjs": [
+   "d8a8e996416f92ac"
+  ],
+  "templates/nextjs-postgres/scripts/storage-boundary.mjs": [
+   "32623377cfdb121b"
+  ],
+  "templates/nextjs-postgres/scripts/test-database.mjs": [
+   "399924783622c515"
+  ],
+  "templates/nextjs-postgres/scripts/test-files.mjs": [
+   "465e4f112e81e063"
+  ],
+  "templates/nextjs-postgres/scripts/test-image.mjs": [
+   "241247d54219664d"
+  ],
+  "templates/nextjs-postgres/src/app/api/auth/[...all]/route.ts": [
+   "ec68deff39fdc9d6"
+  ],
+  "templates/nextjs-postgres/src/app/api/health/route.ts": [
+   "594dbed8ada036b4"
+  ],
+  "templates/nextjs-postgres/src/app/api/identity/route.ts": [
+   "6aad2de580bdcf02"
+  ],
+  "templates/nextjs-postgres/src/app/api/jobs/tick/route.ts": [
+   "efff174cbaa0ea4e"
+  ],
+  "templates/nextjs-postgres/src/app/globals.css": [
+   "63360c69032959ed"
+  ],
+  "templates/nextjs-postgres/src/app/layout.tsx": [
+   "1a63489164052e51"
+  ],
+  "templates/nextjs-postgres/src/app/page.tsx": [
+   "4fc310a2dc8aa1f8"
+  ],
+  "templates/nextjs-postgres/src/components/ui/button.tsx": [
+   "08e5f87833c5db84"
+  ],
+  "templates/nextjs-postgres/src/components/ui/card.tsx": [
+   "8ad3a18d36bda059"
+  ],
+  "templates/nextjs-postgres/src/components/ui/dialog.tsx": [
+   "77a618a32ecbd932"
+  ],
+  "templates/nextjs-postgres/src/components/ui/field.tsx": [
+   "8e54d2838051eeb7"
+  ],
+  "templates/nextjs-postgres/src/components/ui/input.tsx": [
+   "75418e030b2a54dd"
+  ],
+  "templates/nextjs-postgres/src/components/ui/label.tsx": [
+   "344bde38b8531615"
+  ],
+  "templates/nextjs-postgres/src/components/ui/select.tsx": [
+   "81ec673cb09a8f75"
+  ],
+  "templates/nextjs-postgres/src/components/ui/separator.tsx": [
+   "b5b5460e5337c2d5"
+  ],
+  "templates/nextjs-postgres/src/components/ui/sonner.tsx": [
+   "2dd975ad2170ba25"
+  ],
+  "templates/nextjs-postgres/src/components/ui/table.tsx": [
+   "749b0501e97591f8"
+  ],
+  "templates/nextjs-postgres/src/lib/config.ts": [
+   "623f97806395cd1a"
+  ],
+  "templates/nextjs-postgres/src/lib/db/identity.ts": [
+   "e0e7fbc3485b472a"
+  ],
+  "templates/nextjs-postgres/src/lib/db/schema.ts": [
+   "aaa1d116de48ec7e"
+  ],
+  "templates/nextjs-postgres/src/lib/db/with-database.ts": [
+   "2d52421610053b69"
+  ],
+  "templates/nextjs-postgres/src/lib/files/adapters/azure-blob.ts": [
+   "59535c11087cceb8"
+  ],
+  "templates/nextjs-postgres/src/lib/files/adapters/s3.ts": [
+   "e45942c56687ceeb"
+  ],
+  "templates/nextjs-postgres/src/lib/files/config.ts": [
+   "aee1d913308062d0"
+  ],
+  "templates/nextjs-postgres/src/lib/files/index.ts": [
+   "35604a274554e208"
+  ],
+  "templates/nextjs-postgres/src/lib/files/port.ts": [
+   "b4562c2776c7f6af"
+  ],
+  "templates/nextjs-postgres/src/lib/jobs/config.ts": [
+   "4c6b77f245883cee"
+  ],
+  "templates/nextjs-postgres/src/lib/jobs/heartbeat.ts": [
+   "e7e7d4b64f78ddf0"
+  ],
+  "templates/nextjs-postgres/src/lib/jobs/identity.ts": [
+   "566e1b33565b847e"
+  ],
+  "templates/nextjs-postgres/src/lib/jobs/queue.ts": [
+   "d1a64d1b6e6d090f"
+  ],
+  "templates/nextjs-postgres/src/lib/jobs/runner.ts": [
+   "cbfafb7cbdf40e3c"
+  ],
+  "templates/nextjs-postgres/src/lib/jobs/schedules.ts": [
+   "e1475340b897a39e"
+  ],
+  "templates/nextjs-postgres/src/lib/jobs/tasks.ts": [
+   "183fd2b1ee975114"
+  ],
+  "templates/nextjs-postgres/src/lib/jobs/worker.ts": [
+   "c8f842c1510761dd"
+  ],
+  "templates/nextjs-postgres/src/lib/mail.ts": [
+   "3a0496e8dacdf88d"
+  ],
+  "templates/nextjs-postgres/src/lib/sign-in/config.ts": [
+   "06dd4c351b4abce4"
+  ],
+  "templates/nextjs-postgres/src/lib/sign-in/directory.ts": [
+   "60eccde4d6791a64"
+  ],
+  "templates/nextjs-postgres/src/lib/sign-in/index.ts": [
+   "8cb4097d950951fa"
+  ],
+  "templates/nextjs-postgres/src/lib/sign-in/mail.ts": [
+   "6f45512dee3c6bc9"
+  ],
+  "templates/nextjs-postgres/src/lib/sign-in/service.ts": [
+   "9e02e33afac81f6d"
+  ],
+  "templates/nextjs-postgres/src/lib/sign-in/storage.ts": [
+   "3101c2eb6f8a2f49"
+  ],
+  "templates/nextjs-postgres/src/lib/utils.ts": [
+   "14300d758170c270"
+  ],
+  "templates/nextjs-postgres/tests/boundaries.test.ts": [
+   "b6568db89979a033"
+  ],
+  "templates/nextjs-postgres/tests/files.integration.ts": [
+   "5aa2f18a52437d51"
+  ],
+  "templates/nextjs-postgres/tests/fixtures/request-results.json": [
+   "eeb11a84c93d82c0"
+  ],
+  "templates/nextjs-postgres/tests/handover.test.mjs": [
+   "ec6683904dafe9e8"
+  ],
+  "templates/nextjs-postgres/tests/host-record.test.mjs": [
+   "b030587761627727"
+  ],
+  "templates/nextjs-postgres/tests/image-diagnostics.test.mjs": [
+   "93f9010f941145cd"
+  ],
+  "templates/nextjs-postgres/tests/jobs.test.ts": [
+   "54c85a4edcdb49da"
+  ],
+  "templates/nextjs-postgres/tests/lint-boundary.test.mjs": [
+   "fdf8ef56f8197a84"
+  ],
+  "templates/nextjs-postgres/tests/mail.test.mjs": [
+   "84169fbe6310e8a3"
+  ],
+  "templates/nextjs-postgres/tests/role-matrix.ts": [
+   "b7442e82575e33cc"
+  ],
+  "templates/nextjs-postgres/tests/roles.test.ts": [
+   "77eb8faae3b81a88"
+  ],
+  "templates/nextjs-postgres/tests/sign-in-permissions.test.ts": [
+   "01cc8d9dd4c3fe16"
+  ],
+  "templates/nextjs-postgres/tests/sign-in-review.test.mjs": [
+   "29e542dacb42bc5d"
+  ],
+  "templates/nextjs-postgres/tests/sign-in.test.ts": [
+   "8750283cb3303cf1"
+  ],
+  "templates/nextjs-postgres/tests/startup.test.mjs": [
+   "1c492ac6500022b7"
+  ],
+  "templates/nextjs-postgres/tests/storage-config.test.ts": [
+   "825bb3634595d0c9"
+  ],
+  "templates/nextjs-postgres/tests/storage-lint.test.mjs": [
+   "4a87aa1989609cc8"
+  ],
+  "templates/nextjs-postgres/tests/support/database.ts": [
+   "fe132120d0627c6c"
+  ],
+  "templates/nextjs-postgres/tests/support/identity.ts": [
+   "a9b5c0403f47c39f"
+  ],
+  "templates/nextjs-postgres/tests/support/oidc.ts": [
+   "f1d8ef272690a5d2"
+  ],
+  "templates/nextjs-postgres/tests/support/server-only.ts": [
+   "8e609bb71c20b858"
+  ],
+  "templates/nextjs-postgres/tests/support/trace-queue.mjs": [
+   "8ca0864b967668cc"
+  ],
+  "templates/nextjs-postgres/tsconfig.json": [
+   "115dd8b6404e73ca"
+  ],
+  "templates/nextjs-postgres/vitest.config.ts": [
+   "7ea8f03d5b796451"
+  ],
+  "templates/nextjs-postgres/vitest.files.config.ts": [
+   "f4cdd3ab34f97b56"
   ]
  }
 }
