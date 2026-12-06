@@ -1,0 +1,22 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default {...Astro.props}><slot /></Default>
+<p class="made-by">Made by <a href="https://smartailabs.io">SmartAI Labs</a></p>
+
+<style>
+	.made-by {
+		margin-top: 2.5rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-2);
+	}
+	.made-by a {
+		color: inherit;
+		text-decoration-color: var(--sl-color-gray-5);
+		text-underline-offset: 0.2em;
+	}
+	.made-by a:hover {
+		color: var(--sl-color-white);
+	}
+</style>

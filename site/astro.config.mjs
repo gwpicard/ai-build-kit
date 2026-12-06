@@ -13,6 +13,7 @@ export default defineConfig({
       PageSidebar: './src/components/PageSidebar.astro',
       PageTitle: './src/components/PageTitle.astro',
       MobileTableOfContents: './src/components/MobileTableOfContents.astro',
+      Footer: './src/components/Footer.astro',
     },
     customCss: ['@fontsource-variable/host-grotesk/wght.css', './src/styles/palette.css', './src/styles/site.css'],
     expressiveCode: {

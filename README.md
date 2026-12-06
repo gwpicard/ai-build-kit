@@ -76,3 +76,5 @@ The kit cannot replace a professional developer or provide legal, medical, finan
 ## More information
 
 [AI Build Kit site](https://gwpicard.github.io/ai-build-kit/) · [How it differs](https://gwpicard.github.io/ai-build-kit/how-it-differs/) · [Compatibility and installation](docs/COMPATIBILITY.md) · [Releases](https://github.com/gwpicard/ai-build-kit/releases) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+<sub>Made by [SmartAI Labs](https://smartailabs.io)</sub>
