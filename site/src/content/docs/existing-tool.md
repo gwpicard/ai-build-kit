@@ -5,16 +5,13 @@ description: Keep the current app working while you adopt its code, understand i
 
 Start in the existing project folder. If people use the tool today, write down one task they rely on and who should be refused access. Those are the first behaviours to protect.
 
-```text
-Earlier Build Kit project         Project new to Build Kit
-/maintain → review the update     /setup-ai-build-kit → adopt existing work
-                  ↓               ↓
-Build Kit     Test current permissions and the main user task
-Host Kit      /setup-hosting → inspect the existing host and record gaps
-              /change-live → review and verify one change at a time
-Build Kit     /shape → /implement → try and review the change
-Host Kit      /check-live → confirm what is actually running
-```
+![Review the existing application, resolve its gaps, then verify a new deployment. The text below gives each step.](/ai-build-kit/journeys/existing-tool.svg)
+
+Text alternative: An older Build project starts with `/maintain`; a project new
+to Build starts with `/setup-ai-build-kit` and adopts its existing work. Protect
+current behaviour, settle application and data gaps, then use Host Kit for a new
+deployment. Keep the old host running until the new one and its restored data
+have been verified. Existing-host adoption remains deferred.
 
 ## If the project already uses Build Kit
 
