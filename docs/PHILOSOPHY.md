@@ -43,6 +43,8 @@ that still works next quarter. A developer new to agent-led work fits too.
 
 They learn these ideas, at the moment each one first appears:
 
+AI Host Kit is beta.
+
 1. Accounts: GitHub, a host, and a database service, created once.
 2. A repository: where the project and its history live.
 3. Issues: tasks they agree to do, kept with the project on GitHub.

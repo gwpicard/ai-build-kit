@@ -32,4 +32,6 @@ Commands:
 - [Licence](https://github.com/gwpicard/ai-build-kit/blob/stable/LICENSE): MIT.
 - [Releases](https://github.com/gwpicard/ai-build-kit/releases): numbered versions with notes.
 
+AI Host Kit is beta.
+
 AI Host Kit owns hosting setup and live operations. The older Build Kit hosted recipes remain in the history of the released kit.

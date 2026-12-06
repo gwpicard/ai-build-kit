@@ -4,6 +4,9 @@ description: Update the kit, review the project and retire a tool.
 draft: false
 ---
 
+AI Host Kit is beta.
+
+
 ## Update the kit
 
 `/maintain` checks for a published kit update and asks before installing it. The update refreshes the kit's skills and leaves your application, records and project checks in place. Updating replaces installed skill files, so keep project-specific rules in `AGENTS.md` rather than editing a kit skill.

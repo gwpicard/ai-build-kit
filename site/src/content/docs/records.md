@@ -4,6 +4,9 @@ description: What the project records and how the kit handles risk and hosting.
 draft: false
 ---
 
+AI Host Kit is beta.
+
+
 ## Project records
 
 The agent keeps project records in your repository. During setup, it creates a masterplan describing the tool’s purpose and risks; each piece records its result, decisions and risk areas. Approval records retain your words and the date in a local file in the repository’s shared Git directory. Git does not commit that file.

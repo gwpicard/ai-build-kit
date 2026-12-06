@@ -3,6 +3,9 @@ title: From a new tool to its first users
 description: See which kit handles each step, what you approve and what to check before sharing the tool.
 ---
 
+AI Host Kit is beta.
+
+
 Suppose your team needs a shared notes app. You want staff to sign in, write a note and find it again tomorrow. Start in an empty project folder with [Build Kit installed](/ai-build-kit/install/).
 
 ```text

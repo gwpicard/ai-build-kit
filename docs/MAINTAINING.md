@@ -410,6 +410,8 @@ suite is excluded because it needs a model and costs money.
 
 ## Keep it generic
 
+AI Host Kit is beta.
+
 Build owns application code, its portable handover and the merge decision.
 AI Host Kit owns the host, operational actions and their evidence. Run
 `.agents/tools/check-host-ownership.py .` to check the command boundary.

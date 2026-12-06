@@ -1,4 +1,4 @@
-AI Host Kit owns /setup-hosting and is beta. Keep the older project's files and running services while reviewing its handover.
+Build Kit 2 needs AI Host Kit 1.1.1 or later. The integration pin is the exact `v1.1.1` release. AI Host Kit owns /setup-hosting and is beta. Keep the older project's files and running services while reviewing its handover.
 
 For Claude Code, run `claude plugin marketplace add gwpicard/ai-host-kit`, then `claude plugin install ai-host-kit@ai-host-kit --scope local`. Reload plugins or start a new session, then use `/ai-host-kit:setup-hosting`.
 

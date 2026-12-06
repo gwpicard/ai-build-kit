@@ -27,5 +27,6 @@ for output in (orientation, update):
     ):
         assert command in output, command
     assert 'beta' in output
+    assert 'Build Kit 2 needs AI Host Kit 1.1.1 or later' in output
 print('Both retired-command routes resolve the complete beta installation instructions.')
 PY

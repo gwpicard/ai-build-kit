@@ -36,6 +36,9 @@ Existing projects can keep their current hosting. The former Build command
 old Build copies before removing one. Host Kit is beta; follow the
 [Host Kit installation routes](.agents/skills/live-copy/references/host-route.md).
 
+Build Kit 2 needs AI Host Kit 1.1.1 or later. The integration pin is the exact
+`v1.1.1` release.
+
 ## Install
 
 Choose one route for each project.
