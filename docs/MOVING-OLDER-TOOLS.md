@@ -50,7 +50,7 @@ chosen database specialist carry out the reviewed transfer by hand.
 
 ## Verify before switching users
 
-Use Host's `/setup-hosting` for the new deployment, then `/go-live` only after
+Use Host Kit's `/setup-hosting` for the new deployment, then `/go-live` only after
 reviewing its proposed actions and checks. Use `/check-live` to check the running
 revision, entry and refusal of access, and the recovery evidence. Keep the old
 host running until the new deployment and restored data have been verified.
