@@ -14,7 +14,7 @@ The update command depends on how you installed the kit. For the shared installe
 
 ## Visit the project
 
-Use `/maintain` after work outside the kit, before a handover or after time away. It checks the code and project records. AI Host Kit checks the live service.
+Use `/maintain` after work outside the kit, before a handover or after time away. It checks the code and project records. [AI Host Kit](/ai-build-kit/host-kit/) checks the live service.
 
 `/maintain` records the date of each monthly and quarterly pass in `.ai-build-kit-maintenance`, so you can see when the project was last checked.
 
