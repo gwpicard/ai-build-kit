@@ -2,7 +2,7 @@ AI Build Kit records what the application needs in `hosting/handover.json`.
 AI Host Kit chooses a hosting arrangement with the owner and records what it
 can verify. The Build merge flow uses that record to explain whether a merge
 can put a change live. The former Build command `/setup-hosting` belongs to
-AI Host Kit. [AI Host Kit](https://github.com/gwpicard/ai-host-kit)
+[AI Host Kit](https://github.com/gwpicard/ai-host-kit).
 
 For an existing tool, keep the application, database, authentication settings,
 storage and deployment configuration in place. Review the old Recipe line and

@@ -4,8 +4,6 @@ description: Compare AI Build Kit with hosted app builders, coding-agent skills 
 draft: false
 ---
 
-AI Host Kit is beta.
-
 This comparison uses each tool’s public documentation and repository, read on 20 October 2026.
 
 ## At a glance
@@ -18,7 +16,7 @@ This page compares AI Build Kit with three kinds of tool:
 
 AI Build Kit belongs to the skills group. It is designed for people who do not read code and includes steps for setting up and maintaining a live copy.
 
-AI Build Kit combines project records, application checks and a reviewed merge. [AI Host Kit](/ai-build-kit/host-kit/) owns choosing a host and running the application. [Hosting and existing projects](/ai-build-kit/recipes/)
+AI Build Kit combines project records, application checks and a reviewed merge. [AI Host Kit](/ai-build-kit/host-kit/), which is beta, owns choosing a host and running the application. [Hosting and existing projects](/ai-build-kit/recipes/)
 
 ## Hosted app builders
 
