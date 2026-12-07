@@ -5,7 +5,8 @@ import subprocess
 import sys
 
 COMMANDS = {'setup-ai-build-kit','shape','implement','maintain','what-now'}
-VENDORS = re.compile(r'\b(?:coolify|vercel|supabase|netlify|heroku|railpack|railway|hetzner|hostinger|firebase|digitalocean)\b|\bfly\.io\b',re.I)
+# Render is also an ordinary code operation; match its service name, domain or hosting context.
+VENDORS = re.compile(r'\b(?:coolify|vercel|supabase|netlify|heroku|railpack|railway|hetzner|hostinger|firebase|digitalocean|cloudflare|(?-i:Render))\b|\bfly\.io\b|\brender\.com\b|\b(?:to|on|using|via)\s+render\b',re.I)
 OPERATIONS = re.compile(r'(?im)^\s*(?:[-*]\s+|\d+\.\s+)?(?:run\s+`?(?:docker\s+stack\s+deploy|terraform\s+apply|tofu\s+apply)|deploy\s+(?:the\s+)?(?:app(?:lication)?|tool|service|release)\s+to\s+(?:the\s+)?(?:live|production)|(?:restore|back up)\s+(?:the\s+)?(?:live|production)\s+database|roll\s+back\s+(?:the\s+)?(?:production|live)\s+(?:app|release))')
 root=Path(sys.argv[1])
 skills=root/'.agents/skills'
@@ -40,6 +41,9 @@ for path in paths:
         content=data.decode('utf-8', errors='replace')
     else:
         content=path.read_text()
+    # PostgreSQL's optional adapter is a dependency, not a hosting instruction.
+    if is_template and path.name == 'package-lock.json':
+        content=re.sub(r'"(?:pg-cloudflare|node_modules/pg-cloudflare)"(?=\s*:)|https://registry\.npmjs\.org/pg-cloudflare/-/pg-cloudflare-[0-9.]+\.tgz', '', content)
     # Only the legacy application's data-folder name is allowed in this reader.
     if rel=='maintain/scripts/draft-handover.cjs':
         content=content.replace("const legacyDataFolder = 'supabase';", '')

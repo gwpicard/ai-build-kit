@@ -17,11 +17,18 @@ with tempfile.TemporaryDirectory() as work:
     inventory.write_bytes((ROOT/'.agents/tools/kit-inventory.txt').read_bytes())
     skill=root/'.agents/skills/build-piece/SKILL.md'
     skill.parent.mkdir(parents=True)
-    for line,expected in [('Review the Host Kit response.',0),('Deploy the app to production.',1),('Run a Coolify migration.',1)]:
+    for line,expected in [('Review the Host Kit response.',0),('Deploy the app to production.',1),('Run a Coolify migration.',1),
+                          ('Deploy the app to Cloudflare Workers.',1),('Deploy the app to Render.',1),
+                          ('Deploy the app to render.',1),('Read render.com deployment steps.',1),
+                          ('The changed files render a screen.',0),('Run hosting:render.',0)]:
         skill.write_text(line)
         outcome=subprocess.run(['python3',str(check),str(root)],capture_output=True)
-        assert outcome.returncode==expected
+        assert outcome.returncode==expected, line
     skill.write_text('Review the Host Kit response.')
+    screen=root/'.agents/skills/screen-check/SKILL.md'
+    screen.parent.mkdir(parents=True)
+    screen.write_text('Vercel Web Interface Guidelines\ngithub.com/vercel-labs/web-interface-guidelines\n')
+    assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 0
     reader=root/'.agents/skills/maintain/scripts/draft-handover.cjs'
     reader.parent.mkdir(parents=True)
     reader.write_text("const legacyDataFolder = 'supabase';\n")
@@ -38,6 +45,18 @@ with tempfile.TemporaryDirectory() as work:
         assert outcome.returncode == 1 and b'templates/nextjs-postgres' in outcome.stderr
         template.write_text('Portable application requirements.\n')
         assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 0
+    for vendor in ('Cloudflare Workers', 'Render'):
+        template.write_text(f'Deploy the app to {vendor}.\n')
+        outcome=subprocess.run(['python3',str(check),str(root)],capture_output=True)
+        assert outcome.returncode == 1 and b'templates/nextjs-postgres' in outcome.stderr, vendor
+    template.write_text('Portable application requirements.\n')
+    lock_template=root/'templates/nextjs-postgres/package-lock.json'
+    lock_template.write_text(json.dumps({'dependencies':{'pg-cloudflare':'^1.4.1'},'packages':{
+        'node_modules/pg-cloudflare':{'resolved':'https://registry.npmjs.org/pg-cloudflare/-/pg-cloudflare-1.4.1.tgz'}}}))
+    assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 0
+    lock_template.write_text(lock_template.read_text()+'\nDeploy the app to Cloudflare Workers.\n')
+    assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 1
+    lock_template.unlink()
     # Installed dependencies are outside the source boundary. A deliberately
     # staged dependency still reaches the release and must be checked.
     source=root/'source'
