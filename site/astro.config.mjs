@@ -7,7 +7,7 @@ export default defineConfig({
   redirects: { '/concepts/': '/ai-build-kit/records/' },
   integrations: [starlight({
     title: 'AI Build Kit',
-    logo: { dark: './src/assets/mark-line-dark.svg', light: './src/assets/mark-line-light.svg', alt: 'SmartAI Labs' },
+    logo: { dark: './src/assets/mark-line-dark.svg', light: './src/assets/mark-line-light.svg', alt: '' },
     description: 'A guide to building and running tools with AI Build Kit.',
     components: {
       PageSidebar: './src/components/PageSidebar.astro',
