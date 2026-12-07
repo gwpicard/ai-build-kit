@@ -57,6 +57,16 @@ try {
     assert.equal(validate(JSON.parse(draft.stdout).draft),true,JSON.stringify(validate.errors));
     assert.equal(JSON.parse(draft.stdout).answers.postgres.explanation.includes('database'),true);
     assert.equal(fs.existsSync(path.join(project, 'hosting/handover.json')),false);
+    for (const limit of ['max_data_loss_hours','max_restore_hours']) {
+      const overflowing = structuredClone(candidate);
+      overflowing.recovery[limit] = 'overflow';
+      fs.writeFileSync(answers,JSON.stringify(overflowing).replace('"overflow"','1e999'));
+      const refused = run('--apply','--answers',answers);
+      assert.equal(refused.status,1,`${limit}: non-finite numbers must not be saved`);
+      assert.equal(JSON.parse(refused.stdout).status,'review-needed');
+      assert.equal(fs.existsSync(path.join(project,'hosting/handover.json')),false);
+    }
+    fs.writeFileSync(answers,JSON.stringify(candidate));
     const capabilities = {
       email: {transport:'smtp',sender_domain:'example.org',inbound:false},
       files: {port:'s3',buckets:[{name:'uploads',private:true,link_minutes:5}]},

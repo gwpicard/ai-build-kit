@@ -34,7 +34,7 @@ function bundle(compiler, validate, name) {
 bundle(ajv, ajv.compile(schema), 'host-record');
 const handover = JSON.parse(readFileSync(resolve(root, 'hosting/handover.schema.json'), 'utf8'));
 const pairs = new Ajv2020({ strict: false, strictNumbers: true, code: { source: true } });
-const handovers = new Ajv2020({ strict: false, allErrors: true, code: { source: true } });
+const handovers = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true, code: { source: true } });
 bundle(handovers, handovers.compile(handover), 'handover');
 bundle(pairs, pairs.compile({
   $defs: handover.$defs,

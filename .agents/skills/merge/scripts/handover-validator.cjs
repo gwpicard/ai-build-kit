@@ -348,7 +348,7 @@ function validate21(data, { instancePath = "", parentData, parentDataProperty, r
     var items2 = true;
   }
   const _errs22 = errors;
-  if (!(typeof data == "number") && typeof data !== "boolean" && data !== null) {
+  if (!(typeof data == "number" && isFinite(data)) && typeof data !== "boolean" && data !== null) {
     const err12 = { instancePath, schemaPath: "#/anyOf/3/type", keyword: "type", params: { type: schema33.anyOf[3].type }, message: "must be number,boolean,null" };
     if (vErrors === null) {
       vErrors = [err12];
@@ -3425,7 +3425,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             }
             if (data93.port !== void 0) {
               let data96 = data93.port;
-              if (!(typeof data96 == "number" && (!(data96 % 1) && !isNaN(data96)))) {
+              if (!(typeof data96 == "number" && (!(data96 % 1) && !isNaN(data96)) && isFinite(data96))) {
                 const err197 = { instancePath: instancePath + "/processes/web/port", schemaPath: "#/properties/processes/properties/web/properties/port/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
                 if (vErrors === null) {
                   vErrors = [err197];
@@ -3434,7 +3434,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
                 }
                 errors++;
               }
-              if (typeof data96 == "number") {
+              if (typeof data96 == "number" && isFinite(data96)) {
                 if (data96 > 65535 || isNaN(data96)) {
                   const err198 = { instancePath: instancePath + "/processes/web/port", schemaPath: "#/properties/processes/properties/web/properties/port/maximum", keyword: "maximum", params: { comparison: "<=", limit: 65535 }, message: "must be <= 65535" };
                   if (vErrors === null) {
@@ -4940,7 +4940,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
         }
         if (data128.min_major !== void 0) {
           let data130 = data128.min_major;
-          if (!(typeof data130 == "number" && (!(data130 % 1) && !isNaN(data130)))) {
+          if (!(typeof data130 == "number" && (!(data130 % 1) && !isNaN(data130)) && isFinite(data130))) {
             const err314 = { instancePath: instancePath + "/postgres/min_major", schemaPath: "#/properties/postgres/properties/min_major/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
             if (vErrors === null) {
               vErrors = [err314];
@@ -4949,7 +4949,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             }
             errors++;
           }
-          if (typeof data130 == "number") {
+          if (typeof data130 == "number" && isFinite(data130)) {
             if (data130 < 1 || isNaN(data130)) {
               const err315 = { instancePath: instancePath + "/postgres/min_major", schemaPath: "#/properties/postgres/properties/min_major/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
               if (vErrors === null) {
@@ -6105,7 +6105,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
                 }
                 if (data154.link_minutes !== void 0) {
                   let data158 = data154.link_minutes;
-                  if (!(typeof data158 == "number" && (!(data158 % 1) && !isNaN(data158)))) {
+                  if (!(typeof data158 == "number" && (!(data158 % 1) && !isNaN(data158)) && isFinite(data158))) {
                     const err406 = { instancePath: instancePath + "/files/buckets/" + i26 + "/link_minutes", schemaPath: "#/properties/files/properties/buckets/items/properties/link_minutes/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
                     if (vErrors === null) {
                       vErrors = [err406];
@@ -6114,7 +6114,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
                     }
                     errors++;
                   }
-                  if (typeof data158 == "number") {
+                  if (typeof data158 == "number" && isFinite(data158)) {
                     if (data158 < 1 || isNaN(data158)) {
                       const err407 = { instancePath: instancePath + "/files/buckets/" + i26 + "/link_minutes", schemaPath: "#/properties/files/properties/buckets/items/properties/link_minutes/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
                       if (vErrors === null) {
@@ -6635,7 +6635,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
         }
         if (data167.longest_job_seconds !== void 0) {
           let data171 = data167.longest_job_seconds;
-          if (!(typeof data171 == "number" && (!(data171 % 1) && !isNaN(data171)))) {
+          if (!(typeof data171 == "number" && (!(data171 % 1) && !isNaN(data171)) && isFinite(data171))) {
             const err450 = { instancePath: instancePath + "/jobs/longest_job_seconds", schemaPath: "#/properties/jobs/properties/longest_job_seconds/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
             if (vErrors === null) {
               vErrors = [err450];
@@ -6644,7 +6644,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             }
             errors++;
           }
-          if (typeof data171 == "number") {
+          if (typeof data171 == "number" && isFinite(data171)) {
             if (data171 < 1 || isNaN(data171)) {
               const err451 = { instancePath: instancePath + "/jobs/longest_job_seconds", schemaPath: "#/properties/jobs/properties/longest_job_seconds/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
               if (vErrors === null) {
@@ -9582,7 +9582,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
         }
         if (data229.max_data_loss_hours !== void 0) {
           let data231 = data229.max_data_loss_hours;
-          if (typeof data231 == "number") {
+          if (typeof data231 == "number" && isFinite(data231)) {
             if (data231 < 0 || isNaN(data231)) {
               const err684 = { instancePath: instancePath + "/recovery/max_data_loss_hours", schemaPath: "#/properties/recovery/properties/max_data_loss_hours/minimum", keyword: "minimum", params: { comparison: ">=", limit: 0 }, message: "must be >= 0" };
               if (vErrors === null) {
@@ -9604,7 +9604,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
         }
         if (data229.max_restore_hours !== void 0) {
           let data232 = data229.max_restore_hours;
-          if (typeof data232 == "number") {
+          if (typeof data232 == "number" && isFinite(data232)) {
             if (data232 <= 0 || isNaN(data232)) {
               const err686 = { instancePath: instancePath + "/recovery/max_restore_hours", schemaPath: "#/properties/recovery/properties/max_restore_hours/exclusiveMinimum", keyword: "exclusiveMinimum", params: { comparison: ">", limit: 0 }, message: "must be > 0" };
               if (vErrors === null) {
@@ -9750,7 +9750,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
         }
         if (data234.longest_request_seconds !== void 0) {
           let data236 = data234.longest_request_seconds;
-          if (!(typeof data236 == "number" && (!(data236 % 1) && !isNaN(data236)))) {
+          if (!(typeof data236 == "number" && (!(data236 % 1) && !isNaN(data236)) && isFinite(data236))) {
             const err698 = { instancePath: instancePath + "/limits/longest_request_seconds", schemaPath: "#/properties/limits/properties/longest_request_seconds/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
             if (vErrors === null) {
               vErrors = [err698];
@@ -9759,7 +9759,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             }
             errors++;
           }
-          if (typeof data236 == "number") {
+          if (typeof data236 == "number" && isFinite(data236)) {
             if (data236 < 1 || isNaN(data236)) {
               const err699 = { instancePath: instancePath + "/limits/longest_request_seconds", schemaPath: "#/properties/limits/properties/longest_request_seconds/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
               if (vErrors === null) {
@@ -9773,7 +9773,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
         }
         if (data234.memory_mb !== void 0) {
           let data237 = data234.memory_mb;
-          if (!(typeof data237 == "number" && (!(data237 % 1) && !isNaN(data237)))) {
+          if (!(typeof data237 == "number" && (!(data237 % 1) && !isNaN(data237)) && isFinite(data237))) {
             const err700 = { instancePath: instancePath + "/limits/memory_mb", schemaPath: "#/properties/limits/properties/memory_mb/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
             if (vErrors === null) {
               vErrors = [err700];
@@ -9782,7 +9782,7 @@ function validate20(data, { instancePath = "", parentData, parentDataProperty, r
             }
             errors++;
           }
-          if (typeof data237 == "number") {
+          if (typeof data237 == "number" && isFinite(data237)) {
             if (data237 < 1 || isNaN(data237)) {
               const err701 = { instancePath: instancePath + "/limits/memory_mb", schemaPath: "#/properties/limits/properties/memory_mb/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
               if (vErrors === null) {
