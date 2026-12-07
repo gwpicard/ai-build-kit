@@ -6,7 +6,7 @@ draft: false
 
 AI Host Kit is a companion to AI Build Kit. It chooses where a tool runs, puts the tool live, and checks and changes the live service afterwards, in accounts you or your organisation control. Elsewhere this guide shortens its name to Host Kit.
 
-Host Kit is an experimental beta: its README warns that its commands, file formats and hosting recipes can change without notice. Its tested scope is private hosting of one kind of tool on Coolify, a self-hosted deployment platform, at the provider Hetzner, with sign-in by invited email. Read its [README](https://github.com/gwpicard/ai-host-kit) for the current scope before relying on it.
+Host Kit is an experimental beta: its README warns that its commands, file formats and hosting recipes can change without notice. Its tested scope is private hosting of one tool shape on Coolify, a self-hosted deployment platform, at the provider Hetzner, with sign-in by invited email. Sign-in through Google Workspace or Microsoft Entra is experimental and unverified, and its broad hosting promises are not yet delivered. Build Kit 2 needs AI Host Kit 1.2.0 or later. Read its [README](https://github.com/gwpicard/ai-host-kit) for the current scope before relying on it.
 
 ## When a project needs it
 
