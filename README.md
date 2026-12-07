@@ -18,7 +18,7 @@ piece starts with an agreed purpose and ends with a review and a check you
 can try. New web tools use the portable PostgreSQL starter. Its handover
 records the processes, access and recovery the application needs.
 
-AI Host Kit owns choosing a host, deploying the application and operating
+[AI Host Kit](https://github.com/gwpicard/ai-host-kit) owns choosing a host, deploying the application and operating
 the live tool. Build reads its records for decisions about a merge.
 
 Follow the walkthrough for [building a new tool](https://gwpicard.github.io/ai-build-kit/new-tool/) or [bringing in an existing tool](https://gwpicard.github.io/ai-build-kit/existing-tool/). Each shows which kit to use and where you review changes.
@@ -32,8 +32,8 @@ Follow the walkthrough for [building a new tool](https://gwpicard.github.io/ai-b
 - `/what-now` reports the project's status and what to do next.
 
 Existing projects can keep their current hosting. The former Build command
-`/setup-hosting` belongs to AI Host Kit. Use the update report to identify
-old Build copies before removing one. [AI Host Kit](https://github.com/gwpicard/ai-host-kit)
+`/setup-hosting` belongs to Host Kit. Use the update report to identify
+old Build copies before removing one.
 
 ## Install
 

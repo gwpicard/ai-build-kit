@@ -31,4 +31,4 @@ The exact caution depends on the tool and its exposure. A risk notice explains w
 
 ## Hosting requirements and evidence
 
-Build owns `hosting/handover.json`. AI Host Kit writes the host record. The masterplan’s generated hosting section uses these two files. [Hosting and existing projects](/ai-build-kit/recipes/)
+Build owns `hosting/handover.json`. [AI Host Kit](/ai-build-kit/host-kit/) writes the host record. The masterplan’s generated hosting section uses these two files. [Hosting and existing projects](/ai-build-kit/recipes/)
