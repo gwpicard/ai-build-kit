@@ -5,8 +5,13 @@ import subprocess
 import sys
 
 COMMANDS = {'setup-ai-build-kit','shape','implement','maintain','what-now'}
-# Render is also an ordinary code operation; match its service name, domain or hosting context.
-VENDORS = re.compile(r'\b(?:coolify|vercel|supabase|netlify|heroku|railpack|railway|hetzner|hostinger|firebase|digitalocean|cloudflare|(?-i:Render))\b|\bfly\.io\b|\brender\.com\b|\b(?:to|on|using|via)\s+render\b',re.I)
+# Render is also a code operation; require its domain or a hosting context.
+VENDORS = re.compile(
+    r'\b(?:coolify|vercel|supabase|netlify|heroku|railpack|railway|hetzner|hostinger|firebase|digitalocean|cloudflare)\b'
+    r'|\bfly\.io\b|\brender\.com\b'
+    r'|\b(?:deploy(?:ment|ing|ed|s)?|host(?:ing|ed|s)?|provision(?:ing|ed)?|publish(?:ing|ed)?)\b'
+    r'[^\n.!?]*\b(?:to|on|using|via)\s+render\b'
+    r'|\b(?:the|your)\s+render\s+(?:deployment|hosting|dashboard|account|service)\b', re.I)
 OPERATIONS = re.compile(r'(?im)^\s*(?:[-*]\s+|\d+\.\s+)?(?:run\s+`?(?:docker\s+stack\s+deploy|terraform\s+apply|tofu\s+apply)|deploy\s+(?:the\s+)?(?:app(?:lication)?|tool|service|release)\s+to\s+(?:the\s+)?(?:live|production)|(?:restore|back up)\s+(?:the\s+)?(?:live|production)\s+database|roll\s+back\s+(?:the\s+)?(?:production|live)\s+(?:app|release))')
 root=Path(sys.argv[1])
 skills=root/'.agents/skills'

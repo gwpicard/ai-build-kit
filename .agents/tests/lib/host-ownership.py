@@ -20,6 +20,12 @@ with tempfile.TemporaryDirectory() as work:
     for line,expected in [('Review the Host Kit response.',0),('Deploy the app to production.',1),('Run a Coolify migration.',1),
                           ('Deploy the app to Cloudflare Workers.',1),('Deploy the app to Render.',1),
                           ('Deploy the app to render.',1),('Read render.com deployment steps.',1),
+                          ('Use Playwright to render the page.',0),('Render the page with Playwright.',0),
+                          ('Use Playwright to render the deployment page.',0),
+                          ('Use Playwright to render dashboard previews.',0),('Render service cards.',0),
+                          ('Host the app on render.',1),('Open the Render dashboard.',1),
+                          ('Read the CloudflareWorkers component tests.',0),('Review the cloud flare animation.',0),
+                          ('Cloudflare Workers hosts the app.',1),
                           ('The changed files render a screen.',0),('Run hosting:render.',0)]:
         skill.write_text(line)
         outcome=subprocess.run(['python3',str(check),str(root)],capture_output=True)
