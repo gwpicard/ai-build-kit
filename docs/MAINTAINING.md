@@ -14,16 +14,21 @@ for Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot:
   or whose address matches a recognised agent address.
 - Agent session trailers, including session-id and session-url keys.
 - Whole-line generated-with, generated-by and made-with footers, with plain
-  or Markdown-linked agent names, an optional leading symbol and final full stop.
-- Standalone agent addresses and bylines ending in an agent address.
+  or Markdown-linked agent names, an optional leading symbol and final full stop,
+  and spaces or tabs before the name.
+- Standalone agent addresses, optionally in angle brackets, and bylines pairing
+  a recognised agent name or "Agent" with an agent address.
 - Lines containing recognised Claude Code, Codex or ChatGPT, Cursor, Gemini
-  or Copilot session and sharing URLs, even when surrounded by prose.
+  or Copilot session and sharing URLs, even when surrounded by prose. Cursor
+  session URLs include the `agents?id=` query form.
 
 Matching ignores case. The hook lists the names, addresses and URL paths it
 recognises, with sources for the documented attribution formats. It also removes
 a separator above a removed block, trims trailing blank lines and collapses
-consecutive blank lines. Ordinary sentences mentioning an agent, human co-author
-trailers and sign-offs stay. New formats need new patterns and tests.
+consecutive blank lines. Matching and blank-line handling support LF and CRLF
+line endings; retained lines keep their endings. Ordinary sentences mentioning
+an agent, including those ending in an agent address, human co-author trailers
+and sign-offs stay. New formats need new patterns and tests.
 
 The hook changes message text only. It does not change Git author or committer
 metadata, scrub pull requests or rewrite history. It runs only when configured
