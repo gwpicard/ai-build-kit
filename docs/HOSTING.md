@@ -17,3 +17,7 @@ the updated protection accepts the new one.
 Earlier Build releases retain the original recipes, licences and their dated
 evidence. Use the version recorded by the project to read its own release.
 [Build releases](https://github.com/gwpicard/ai-build-kit/releases)
+
+To prepare an older application for a new deployment, follow the
+[move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md). AI Host Kit is beta. Adoption of existing
+hosting remains deferred.

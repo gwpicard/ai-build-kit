@@ -48,6 +48,7 @@ if starter != embedded:
         ("hosting/handover.schema.json","handover.schema.json"),
         (".agents/skills/merge/scripts/host-record.cjs","host-record.cjs"),
         (".agents/skills/merge/scripts/host-record-validator.cjs","host-record-validator.cjs"),
+        (".agents/skills/merge/scripts/handover-validator.cjs","handover-validator.cjs"),
         (".agents/skills/merge/contracts/ai-host-kit/host-record.schema.json","host-record.schema.json"),
     ):
         files.append((os.path.join(repository,source),os.path.join("hosting",dest)))

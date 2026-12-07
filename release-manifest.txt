@@ -121,3 +121,7 @@ hosting/handover.schema.json|agent-plugin/skills/setup-ai-build-kit/templates/ne
 .agents/skills/maintain/scripts/docker_proxy.py|templates/nextjs-postgres/scripts/docker_proxy.py
 .agents/skills/maintain/scripts/docker_proxy.py|.agents/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/docker_proxy.py
 .agents/skills/maintain/scripts/docker_proxy.py|agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/scripts/docker_proxy.py
+.agents/skills/merge/scripts/handover-validator.cjs|templates/nextjs-postgres/hosting/handover-validator.cjs
+.agents/skills/merge/scripts/handover-validator.cjs|.agents/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/handover-validator.cjs
+.agents/skills/merge/scripts/handover-validator.cjs|agent-plugin/skills/setup-ai-build-kit/templates/nextjs-postgres/hosting/handover-validator.cjs
+docs/MOVING-OLDER-TOOLS.md|

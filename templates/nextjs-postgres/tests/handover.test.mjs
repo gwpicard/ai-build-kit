@@ -27,6 +27,7 @@ for (const key of ['value', 'secret_value', 'default', 'token', 'credentials', '
   test(`secret metadata refuses ${key}`, () => assert.equal(validate(mutate(h => { h.config[0][key] = key === 'nested' ? { value: 'synthetic-marker' } : 'synthetic-marker'; })), false));
 }
 test('secret values cannot be provided at build time', () => assert.equal(validate(mutate(h => { h.config[0].phase = 'build'; })), false));
+test('a schema differing from the shared validator is refused', () => assert.throws(() => validateRecord(original, { ...schema, title: 'Edited contract' }), /schema differs/));
 test('an unknown major gives an update instruction', () => assert.throws(() => validateRecord({ ...original, schema_version: '2.0' }, schema), /update the reader/));
 const response = ajv.compile({ $schema: schema.$schema, $defs: schema.$defs, $ref: '#/$defs/response' });
 function withFixtureLogin(location) {

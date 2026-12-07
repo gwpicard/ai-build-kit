@@ -5,16 +5,13 @@ description: Keep the current app working while you adopt its code, understand i
 
 Start in the existing project folder. If people use the tool today, write down one task they rely on and who should be refused access. Those are the first behaviours to protect.
 
-```text
-Earlier Build Kit project         Project new to Build Kit
-/maintain → review the update     /setup-ai-build-kit → adopt existing work
-                  ↓               ↓
-Build Kit     Test current permissions and the main user task
-Host Kit      /setup-hosting → inspect the existing host and record gaps
-              /change-live → review and verify one change at a time
-Build Kit     /shape → /implement → try and review the change
-Host Kit      /check-live → confirm what is actually running
-```
+![Review the existing application, resolve its gaps, then verify a new deployment. The text below gives each step.](/ai-build-kit/journeys/existing-tool.svg)
+
+Text alternative: An older Build project starts with `/maintain`; a project new
+to Build starts with `/setup-ai-build-kit` and adopts its existing work. Protect
+current behaviour, settle application and data gaps, then use Host Kit for a new
+deployment. Keep the old host running until the new one and its restored data
+have been verified. Existing-host adoption remains deferred.
 
 ## If the project already uses Build Kit
 
@@ -30,7 +27,9 @@ Use `/setup-ai-build-kit` and choose to adopt the existing work. Walk through a 
 
 ## Review the existing host
 
-Use Host Kit's `/setup-hosting` to inspect the current deployment on a supported route. Confirm the repository, running commit and whether merging a change deploys it. Keep unknown settings open. If adoption is unsupported or the provider cannot verify the running app, keep its existing configuration and record what needs checking.
+Host Kit is beta, and taking over existing hosting is not finished. Host Kit's `/setup-hosting` can inspect a current deployment only on a supported route, and it only reads it. Confirm the repository, running commit and whether merging a change deploys it. Keep unknown settings open. If the route is unsupported or the provider cannot verify the running app, keep its existing configuration and record what needs checking.
+
+To move to a new deployment instead, keep the current one running and follow the [older-tool move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md). It covers application compatibility, the data transfer and verification before users switch.
 
 Review the proposed host record and its gaps. For example, a successful database dump still leaves the private files and the ability to restore them to check. Use `/change-live` to plan one change, review its effect and verify the result. Entering the tool, reading a recovered file as its owner and refusing an outsider are checks you can observe. Keep the evidence with the date and the tool revision.
 

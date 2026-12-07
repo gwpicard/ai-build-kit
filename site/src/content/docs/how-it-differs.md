@@ -3,6 +3,9 @@ title: How it differs
 description: Compare AI Build Kit with hosted app builders, coding-agent skills and Kiro.
 draft: false
 ---
+
+AI Host Kit is beta.
+
 This comparison uses each tool’s public documentation and repository, read on 20 October 2026.
 
 ## At a glance

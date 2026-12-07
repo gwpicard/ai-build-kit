@@ -3,18 +3,16 @@ title: From a new tool to its first users
 description: See which kit handles each step, what you approve and what to check before sharing the tool.
 ---
 
+AI Host Kit is beta.
+
 Suppose your team needs a shared notes app. You want staff to sign in, write a note and find it again tomorrow. Start in an empty project folder with [Build Kit installed](/ai-build-kit/install/).
 
-```text
-Build Kit   /setup-ai-build-kit  Agree who can use the tool and what it must do
-            /shape → /implement  Try one change and review its merge
-                         ↓
-Host Kit    /setup-hosting       Choose where it can run and review the cost
-            /go-live             Deploy privately and check recovery
-                         ↓
-Build Kit   /shape → /implement  Make the next change
-Host Kit    /check-live          See which version is running
-```
+![Build, deploy, maintain, move and retire a tool. The text below gives each step.](/ai-build-kit/journeys/new-tool.svg)
+
+Text alternative: Build agrees and implements the application. Host prepares and
+checks its first deployment. Both kits support later changes and upkeep. A move
+keeps the old host running until a new copy is verified. Retirement retains a
+verified export before services are removed by hand.
 
 ## Build something you can try
 
@@ -34,4 +32,34 @@ Use Host Kit's `/go-live` to prepare a private first deployment on a supported p
 
 Use Build's `/shape` and `/implement` for the next feature. A merge can deploy automatically on some hosts. Read the hosting record before approving the merge. Use Host Kit's `/check-live` to see which commit the running app serves and whether its database and worker are healthy. Use Build's `/maintain` to revisit ownership and recovery requirements when the team changes.
 
-When someone leaves, identify their app, repository and provider access. Use Host Kit's `/change-live` to plan the hosting changes and have the responsible administrator remove directory or repository access. Check the former user's access afterwards. For a move, verify the recoverable copy on the destination before directing people there. For retirement, use Build's `/maintain` to plan the export and retention, then review each service removal and remaining charge with Host Kit. [Live data and recovery](/ai-build-kit/live-data/)
+When someone leaves, identify their app, repository and provider access. Use
+Host Kit's `/change-live` for a supported hosting change. Have the responsible
+administrator remove directory or repository access by hand, then check the
+former user's access. [Live data and recovery](/ai-build-kit/live-data/)
+
+## Move the tool
+
+Review the destination's support for the application's handover and rehearse a
+new deployment with copied data. Keep the existing host running until users can
+sign in, their data and private files match, and recovery has been checked on
+the destination. Agree a final write pause and a return route before switching
+the address. The [move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md)
+covers the sequence and older applications that need changes first.
+
+Host Kit's published release has no command that moves an existing deployment to
+another host. The owner and their chosen administrator perform the reviewed
+data transfer and address switch by hand. Use `/setup-hosting` and `/go-live`
+for the new deployment and `/check-live` to verify it. Adoption of existing
+hosting remains deferred.
+
+## Retire the tool
+
+Use Build's `/maintain` to record who owns retirement, which data must be kept
+and who may access the export. Verify that the retained database and private
+files can be recovered before removing the running copy.
+
+Host Kit's published release has no retirement command. The owner reviews each
+service, scheduled job, account and address with the responsible administrator,
+who stops or removes it by hand after approval. Check that the services have
+stopped, user access is closed and unused billing has ended. Keep the export,
+recovery instructions and retention decision with the named successor.

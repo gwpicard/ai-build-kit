@@ -11,6 +11,13 @@ The kit's skills use the open Agent Skills folder format. Each skill keeps its
 own instructions and supporting files together. A command that needs a
 background skill loads it by name.
 
+## Hosting compatibility
+
+Build Kit 2 needs AI Host Kit 1.1.1 or later. AI Host Kit is beta.
+Build's integration pin is the exact `v1.1.1` release, recorded in
+[the upstream pin](../.agents/skills/merge/contracts/ai-host-kit/upstream.json).
+Review a later Host release's compatibility before updating it.
+
 ## What is installed
 
 Each skill folder holds its instructions with any references, templates and

@@ -38,6 +38,7 @@ Give its `say` lines in one reply, in order, and keep to these rules:
 - A `gate` line names one project check or hook that is missing or out of date.
   With approval run `--apply <gate name>`. On a no run `--decline <gate name>`.
   Each gate is offered separately, and a decline leaves its files as they are.
+- A `handover` line follows [older-handover.md](older-handover.md).
 - A `fitcheck` line loads `risk-move.md` beside this file. Show the move before
   asking.
 - For a change to access, update the requested requirement with approval and

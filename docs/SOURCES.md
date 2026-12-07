@@ -177,3 +177,11 @@ tests, prevents attachment file and URL access, and omits message content from l
 Schema validation uses Ajv's [draft 2020-12 support](https://ajv.js.org/json-schema.html).
 The host-record reader ships an Ajv [standalone validator](https://ajv.js.org/standalone.html),
 bundled with its runtime helper so project dependencies cannot change validation.
+
+The older-application draft uses the same AJV-generated handover validator as
+the PostgreSQL starter. Its generated file retains AJV’s included MIT licence.
+The migration workflow is original work.
+
+The journey diagrams in `site/public/journeys/` are original SVG drawings,
+covered by this repository’s licence. They use no borrowed artwork or diagram
+library. Their text alternatives live with the two journey pages.

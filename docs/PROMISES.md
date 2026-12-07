@@ -40,6 +40,8 @@
 
 ## Behaviour and judgement
 
+AI Host Kit is beta.
+
 | Promise | Enforced by |
 |---|---|
 | The agent makes the work understandable without asking the person to read code. | Words only; needs judgement |

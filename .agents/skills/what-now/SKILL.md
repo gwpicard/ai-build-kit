@@ -31,7 +31,7 @@ them than are ready, recommend planning.
 
 Name pieces, never issue numbers: at most three, or give the total and
 nearest. State dependencies in sentences. `/implement` shows ready pieces.
-Hosting setup belongs to AI Host Kit.
+For every v2 visit, show the [Host Kit routes](../live-copy/references/host-route.md).
 
 If the update check exits 1, `/maintain` finishes the update. If the mark
 check fails, `/maintain` checks the masterplan. Close with a short recap of where the tool has got to,

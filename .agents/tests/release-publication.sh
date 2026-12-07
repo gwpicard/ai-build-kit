@@ -56,6 +56,10 @@ command=$1
 action=$2
 shift 2
 
+if [ "$command" = api ]; then
+  printf '%s\n' '{"tag_name":"v0.2.0","draft":false,"prerelease":false}'
+  exit 0
+fi
 [ "$command" = "release" ] || exit 2
 
 case "$action" in
@@ -492,8 +496,11 @@ if [ "${RELEASE_PUBLICATION_SKIP_MUTATIONS:-0}" != 1 ]; then
     "$MUTATION_ROOT/.github/workflows"
   cp "$ROOT/.agents/tests/release-publication.sh" "$MUTATION_ROOT/.agents/tests/"
   cp "$ROOT/.agents/tools/build-release.sh" "$ROOT/.agents/tools/finish-release-draft.sh" \
+    "$ROOT/.agents/tools/check-released-copies.py" \
     "$MUTATION_ROOT/.agents/tools/"
   cp "$ROOT/.github/workflows/"*.yml "$MUTATION_ROOT/.github/workflows/"
+  mkdir -p "$MUTATION_ROOT/.agents/skills/maintain/scripts"
+  cp "$ROOT/.agents/skills/maintain/scripts/kit-released-copies.json" "$MUTATION_ROOT/.agents/skills/maintain/scripts/"
   cp "$DRAFT_CONFIG" "$MUTATION_ROOT/.github/release-drafter.yml"
   mutation_script="$MUTATION_ROOT/.agents/tests/release-publication.sh"
   expect_rejected() {

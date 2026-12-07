@@ -205,7 +205,7 @@ describe() {
     maintainer-name-leak) echo "the private source repository is named in the public README" ;;
     adapter-stale) echo "a skill changes without its adapters being regenerated" ;;
     skill-missing) echo "one skill folder disappears, leaving ten" ;;
-    skill-duplicate) echo "one skill is replaced by a copy of another, leaving the wrong eleven" ;;
+    skill-duplicate) echo "one skill is replaced by a copy of another, leaving the wrong five" ;;
     publish-writes-a-tree) echo "a workflow gains the power to replace this repository's tree" ;;
     gate-widened) echo "a workflow gate names a repository the kit no longer lives in" ;;
     discipline-user-invocable) echo "a background skill loses the setting that keeps it out of the person's hands" ;;
@@ -275,7 +275,7 @@ describe() {
     replay-state-assertion-skipped) echo "the returning-work state check stops noticing a cleared failure" ;;
     fake-gh-loses-check-status) echo "a prepared failed project check is reported as passing by the GitHub stand-in" ;;
     record-secret-pr-body) echo "a review record carrying a key is written to the pull request" ;;
-    record-secret-changelog) echo "run-recipe writes a key into the changelog" ;;
+    record-secret-changelog) echo "the proposed-record scanner accepts a key in changelog text" ;;
     record-secret-claude-write) echo "Claude Code writes a key into the masterplan or changelog" ;;
     record-secret-github-body) echo "Claude Code writes a key into an issue or pull request body" ;;
     approval-merge-skipped) echo "an approved merge goes ahead with no recorded yes" ;;
@@ -634,7 +634,7 @@ open(p, "w").write("\n".join(lines))
       ;;
     skill-duplicate)
       rm -R "$tree/.agents/skills/what-now"
-      cp -R "$tree/.agents/skills/setup-hosting" "$tree/.agents/skills/what-now"
+      cp -R "$tree/.agents/skills/shape" "$tree/.agents/skills/what-now"
       ;;
     publish-writes-a-tree)
       # The removed starter publisher made an assembled tree the exact contents
@@ -914,7 +914,7 @@ open(p, "w").write(s.replace(old, "while False and quote not in body and index <
 import os
 p = os.environ["MUTATE_TARGET"]
 t = open(p).read()
-old = "if not projects:"
+old = "if not any(row.get(\"name\") == name for row in rows):"
 new = "if False:"
 assert old in t, "required project-check guard not found"
 open(p, "w").write(t.replace(old, new, 1))
@@ -945,8 +945,8 @@ open(p, "w").write(s.replace(old, new, 1))'
 import os
 p = os.environ["MUTATE_TARGET"]
 s = open(p).read()
-old = "if name == \"project-check\" and result != results.PASS:"
-new = "if name == \"project-check\" and result not in (results.PASS, results.NOT_APPLICABLE):"
+old = "if name in required and result != results.PASS:"
+new = "if name in required and result not in (results.PASS, results.NOT_APPLICABLE):"
 assert old in s, "required project-check result guard not found"
 open(p, "w").write(s.replace(old, new, 1))'
       ;;
@@ -1012,8 +1012,8 @@ open(p, "w").write(s.replace(old, "        if False and not supported(row):\n   
 import os
 p = os.environ["MUTATE_TARGET"]
 s = open(p).read()
-old = "projects = [row for row in rows if row.get(\"name\") == \"project-check\"]"
-new = "projects = [row for row in rows if row.get(\"name\")]"
+old = "if not any(row.get(\"name\") == name for row in rows):"
+new = "if not any(row.get(\"name\") for row in rows):"
 assert old in s
 open(p, "w").write(s.replace(old, new, 1))'
       ;;
@@ -1464,13 +1464,14 @@ assert old in t, "record-secret-pr-body: text not found"
 open(p, "w").write(t.replace(old, "        if False:", 1))'
       ;;
     record-secret-changelog)
-      edit "$tree/.agents/skills/setup-hosting/scripts/run-recipe.sh" '
+      edit "$tree/.agents/skills/setup-ai-build-kit/templates/foundation/scan-secrets.py" '
 import os
 p = os.environ["MUTATE_TARGET"]
 t = open(p).read()
-old = "    unsafe_record(\"\\n\".join(block), \"CHANGELOG.md\")\n"
-assert old in t, "record-secret-changelog: text not found"
-open(p, "w").write(t.replace(old, "", 1))'
+old = "        if text_has_secret(text):"
+assert old in t, "record-secret-changelog: proposed-record scanner not found"
+new = "        if argv[1] != \"CHANGELOG.md\" and text_has_secret(text):"
+open(p, "w").write(t.replace(old, new, 1))'
       ;;
     record-secret-claude-write)
       edit "$tree/.agents/skills/setup-ai-build-kit/templates/foundation/guard-secrets.py" '

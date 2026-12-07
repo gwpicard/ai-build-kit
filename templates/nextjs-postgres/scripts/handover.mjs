@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync } from 'node:fs';
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Ajv2020 from 'ajv/dist/2020.js';
 import ts from 'typescript';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -18,7 +18,9 @@ export function schemaFor(root) {
 }
 export function validateRecord(record, schema) {
   if (!/^1\./.test(record.schema_version ?? '')) throw new Error('schema_version: update the reader to support this major version');
-  const validate = new Ajv2020({ strict: false, allErrors: true }).compile(schema);
+  const local = resolve(here, '../hosting/handover-validator.cjs');
+  const validate = require(existsSync(local) ? local : resolve(here, '../../../.agents/skills/merge/scripts/handover-validator.cjs'));
+  if (createHash('sha256').update(JSON.stringify(schema)).digest('hex') !== validate.schemaHash) throw new Error('handover: schema differs from the bundled contract');
   if (!validate(record)) throw new Error(validate.errors.map(e => `${e.instancePath || '/'}: ${e.keyword}`).join('\n'));
 
 }
