@@ -13,8 +13,8 @@ background skill loads it by name.
 
 ## Hosting compatibility
 
-Build Kit 2 needs AI Host Kit 1.1.1 or later. AI Host Kit is beta.
-Build's integration pin is the exact `v1.1.1` release, recorded in
+Build Kit 2 needs AI Host Kit 1.2.0 or later. AI Host Kit is beta.
+Build's integration pin is the exact `v1.2.0` release, recorded in
 [the upstream pin](../.agents/skills/merge/contracts/ai-host-kit/upstream.json).
 Review a later Host release's compatibility before updating it.
 
