@@ -4,9 +4,6 @@ description: Update the kit, review the project and retire a tool.
 draft: false
 ---
 
-AI Host Kit is beta.
-
-
 ## Update the kit
 
 `/maintain` checks for a published kit update and asks before installing it. The update refreshes the kit's skills and leaves your application, records and project checks in place. Updating replaces installed skill files, so keep project-specific rules in `AGENTS.md` rather than editing a kit skill.
@@ -17,7 +14,7 @@ The update command depends on how you installed the kit. For the shared installe
 
 ## Visit the project
 
-Use `/maintain` after work outside the kit, before a handover or after time away. It checks the code and project records. [AI Host Kit](/ai-build-kit/host-kit/) checks the live service.
+Use `/maintain` after work outside the kit, before a handover or after time away. It checks the code and project records. [AI Host Kit](/ai-build-kit/host-kit/), which is beta, checks the live service.
 
 `/maintain` records the date of each monthly and quarterly pass in `.ai-build-kit-maintenance`, so you can see when the project was last checked.
 

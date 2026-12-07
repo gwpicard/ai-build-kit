@@ -8,6 +8,9 @@
 | Named checks and replay scenarios stay present in this list. | `.agents/tests/promises-list.sh`; `.agents/tests/promises-list-rehearsal.sh` |
 | Adapters match the canonical skills. | `.agents/tools/validate-kit.sh` |
 | Project bootstrap does not overwrite existing files or follow links outside the project. | `.agents/tests/starter-rehearsal.sh` |
+| The commit hook removes session links, co-author trailers and generated-with footers from commit messages, including through real commits, and keeps prose that names an agent. | `.agents/tests/attribution-scrub.sh` |
+| Release preparation refuses, before it changes the draft, when the previous release is missing from the released-copies record or the release history cannot be read, and accepts a verified first release. | `.agents/tests/released-copies-gate.sh` |
+| Both journey pages show an existing, labelled SVG diagram and keep a text alternative. | `.agents/tests/journey-diagrams.sh` |
 
 ## Project checks and records
 
@@ -33,6 +36,8 @@
 | A project's first upload requires approval and recognises shared history. | `.agents/tests/first-upload.sh` |
 | A release draft can be prepared without publishing it or pushing a tree. | `.agents/tests/release-publication.sh` |
 | A release upgrade carries existing project work forward. | `.agents/tests/upgrade-rehearsal.sh` |
+| An older database-only project gets a draft hosting handover that the validator accepts. The draft is saved only when applied with confirmed answers. A schema gap, such as row rules, storage or sign-in the handover cannot express, is reported and nothing is saved, and an existing handover, even an edited one, is kept. | `.agents/tests/older-handover.sh` |
+| Both retired-command routes carry the same beta installation commands and the Host Kit version requirement. | `.agents/tests/host-route.sh` |
 | An older path record moves to the risk record with approval, keeping every risk area, acceptance, date and word; declining leaves project records unchanged and records the refusal in maintenance notes. | `.agents/tests/risk-move-rehearsal.sh` |
 | A project check uses its shared review-box reader. | `.agents/tests/review-gate.sh`; `.agents/tests/merge-gate.sh` |
 | The Claude Code read guard refuses environment files. | `.agents/tests/secrets-gates.sh`; `.agents/skills/setup-ai-build-kit/templates/foundation/claude-settings.json` |
@@ -40,13 +45,11 @@
 
 ## Behaviour and judgement
 
-AI Host Kit is beta.
-
 | Promise | Enforced by |
 |---|---|
 | The agent makes the work understandable without asking the person to read code. | Words only; needs judgement |
 | The kit names risks before work in a risk area and records the person's choice. | `.agents/tests/scenarios.md`, replay scenario 5; manual scenarios, not yet replayed: scenarios 3, 4 and 6 |
 | The agent asks only questions whose answers would change the outcome. | `.agents/tests/scenarios.md`, replay scenarios 9 and 10 |
 | The agent checks a decision against the test it rests on before relying on it. | `.agents/tests/scenarios.md`, manual scenario, not yet replayed: scenario 46 checks that a removed supporting test is noticed before the decision is reused |
-| Live operations belong to AI Host Kit. Build asks for release evidence and reports held or failed results. | `.agents/tests/host-ownership.sh`; `.agents/tests/cross-kit-contract.sh` |
+| Live operations belong to AI Host Kit, which is beta. Build asks for release evidence and reports held or failed results. | `.agents/tests/host-ownership.sh`; `.agents/tests/cross-kit-contract.sh` |
 | The agent reports which command is running and does not start one the person did not ask for. | `.agents/tests/scenarios.md`, manual scenario, not yet replayed: scenario 44 |

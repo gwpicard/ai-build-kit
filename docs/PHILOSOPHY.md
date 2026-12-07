@@ -43,14 +43,12 @@ that still works next quarter. A developer new to agent-led work fits too.
 
 They learn these ideas, at the moment each one first appears:
 
-AI Host Kit is beta.
-
 1. Accounts: GitHub, a host, and a database service, created once.
 2. A repository: where the project and its history live.
 3. Issues: tasks they agree to do, kept with the project on GitHub.
 4. A pull request: a proposed change. They try it, then approve its merge.
-5. Going live: putting a reviewed version in front of users through Host Kit
-   and the chosen host.
+5. Going live: putting a reviewed version in front of users through the chosen host and AI Host Kit,
+   which is beta.
 
 The kit is not for someone who wants an app in ten minutes and never wants to
 see GitHub. A hosted builder serves them better.

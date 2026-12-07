@@ -3,8 +3,6 @@ title: From a new tool to its first users
 description: See which kit handles each step, what you approve and what to check before sharing the tool.
 ---
 
-AI Host Kit is beta.
-
 Suppose your team needs a shared notes app. You want staff to sign in, write a note and find it again tomorrow. Start in an empty project folder with [Build Kit installed](/ai-build-kit/install/).
 
 ![Build, deploy, maintain, move and retire a tool. The text below gives each step.](/ai-build-kit/journeys/new-tool.svg)
@@ -20,7 +18,7 @@ Use `/setup-ai-build-kit` to describe the people who will use the tool, the data
 
 The supported private route uses invited email. Google Workspace and Microsoft Entra sign-in remain experimental and unverified against real company directories.
 
-Build writes the application's requirements to `hosting/handover.json`. These include the services it needs, where its data may live and how much work the team can afford to lose. When you reach hosting, install [AI Host Kit](/ai-build-kit/host-kit/) in the same project; that page covers what it does and how to install it.
+Build writes the application's requirements to `hosting/handover.json`. These include the services it needs, where its data may live and how much work the team can afford to lose. When you reach hosting, install [AI Host Kit](/ai-build-kit/host-kit/), which is beta, in the same project; that page covers what it does and how to install it.
 
 ## Choose a place and try the first deployment
 
