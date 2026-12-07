@@ -57,6 +57,41 @@ try {
     assert.equal(validate(JSON.parse(draft.stdout).draft),true,JSON.stringify(validate.errors));
     assert.equal(JSON.parse(draft.stdout).answers.postgres.explanation.includes('database'),true);
     assert.equal(fs.existsSync(path.join(project, 'hosting/handover.json')),false);
+    const capabilities = {
+      email: {transport:'smtp',sender_domain:'example.org',inbound:false},
+      files: {port:'s3',buckets:[{name:'uploads',private:true,link_minutes:5}]},
+      jobs: {library:'bullmq',runner:'worker',longest_job_seconds:60,schedules:[]},
+    };
+    for (const [capability, source, environment] of [
+      ['email', 'export const mail = process.env.SMTP_HOST;', 'SMTP_HOST'],
+      ['files', "import { S3Client } from '@aws-sdk/client-s3';", null],
+      ['jobs', "import { Queue } from 'bullmq';", null],
+    ]) {
+      const evidence = path.join(project,'src/capability.ts');
+      fs.writeFileSync(evidence,source);
+      const reviewed = structuredClone(candidate);
+      if (environment) reviewed.config.push({name:environment,kind:'setting',phase:'runtime',source:'host',description:'Mail server name'});
+      fs.writeFileSync(answers,JSON.stringify(reviewed));
+      const unanswered = run('--apply','--answers',answers);
+      assert.equal(unanswered.status,1,`${capability}: an evidenced capability must need review: ${unanswered.stdout}`);
+      const report = JSON.parse(unanswered.stdout);
+      assert.equal(report.status,'review-needed');
+      assert.equal(report.answers[capability].value,null);
+      assert.ok(report.sources.includes('src/capability.ts'));
+      assert.equal(fs.existsSync(path.join(project,'hosting/handover.json')),false);
+      reviewed[capability] = capabilities[capability];
+      fs.writeFileSync(answers,JSON.stringify(reviewed));
+      assert.equal(run('--apply','--answers',answers).status,0,capability);
+      assert.equal(validate(JSON.parse(fs.readFileSync(path.join(project,'hosting/handover.json')))),true);
+      fs.unlinkSync(path.join(project,'hosting/handover.json'));
+      fs.unlinkSync(evidence);
+    }
+    fs.writeFileSync(answers,JSON.stringify(candidate));
+    const absent = JSON.parse(run('--answers',answers).stdout);
+    for (const capability of Object.keys(capabilities)) {
+      assert.equal(absent.optional_capabilities[capability],'not-found');
+      assert.equal(Object.hasOwn(absent.draft,capability),false);
+    }
     const saved = run('--apply','--answers',answers);
     assert.equal(saved.status,0,saved.stderr);
     const target = path.join(project,'hosting/handover.json');

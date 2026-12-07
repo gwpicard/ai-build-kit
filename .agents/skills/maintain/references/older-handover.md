@@ -11,6 +11,10 @@ in `src`. For additional names, use `hosting/environment-names.txt`, one name pe
 line, from application declarations or a names-only export. Never open environment files or export values.
 The reader never opens `.env` files or reads process environment values.
 
+Evidence of file storage, email or background jobs adds that capability to the
+review questions. The report marks a capability as `not-found` when the inspected
+records and source contain no recognised evidence of it.
+
 Review every answer with the person. Save confirmed requirements in a local JSON
 answer file using the handover's field names, without configuration values.
 Run `node <installed maintain skill>/scripts/draft-handover.cjs --answers <file>`

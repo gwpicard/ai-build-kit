@@ -35,6 +35,24 @@ function inspect(root, answers = {}) {
   const sources = ['AGENTS.md', 'masterplan.md', 'package.json'].filter(p => exists(path.join(root, p)));
   const draft = { schema_version: '1.0' };
   const reasons = {};
+  const optionalEvidence = { files: new Set(), email: new Set(), jobs: new Set() };
+  const signals = {
+    files: /\b(?:s3|S3Client|S3_BUCKET|S3_ENDPOINT|BlobServiceClient|azure[-/]storage-blob|client-s3|STORAGE_[A-Z_]+|BLOB_[A-Z_]+)\b|\.storage\b/i,
+    email: /\b(?:SMTP(?:_[A-Z_]+)?|nodemailer|sendMail|sendgrid|postmark|resend|mailgun)\b/i,
+    jobs: /\b(?:bullmq|bull|pg-boss|graphile-worker|node-cron|cron|agenda|JOB_QUEUE|QUEUE_[A-Z_]+)\b/i,
+  };
+  function findCapabilities(text, source) {
+    let found = false;
+    for (const [name, pattern] of Object.entries(signals)) if (pattern.test(text)) {
+      optionalEvidence[name].add(source);
+      found = true;
+    }
+    return found;
+  }
+  findCapabilities(instructions, 'AGENTS.md');
+  findCapabilities(plan, 'masterplan.md');
+  findCapabilities(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).join('\n'), 'package.json');
+  if (typeof pkg.scripts?.worker === 'string') optionalEvidence.jobs.add('package.json');
   for (const name of Object.keys(fields)) if (!['files', 'email', 'jobs'].includes(name)) {
     draft[name] = null;
     reasons[name] = 'Review needed: the older records do not establish this answer.';
@@ -83,7 +101,10 @@ function inspect(root, answers = {}) {
     const auth = text.match(/^\[auth\][ \t]*(?:#[^\r\n]*)?\r?\n([\s\S]*?)(?=^\[|$(?![\s\S]))/m)?.[1] || '';
     if (/^enabled\s*=\s*true\b/m.test(auth)) gaps.push('sign_in: the configured authentication service has no provider in the contract; staff.provider accepts only entra, google or oidc, and outsiders only email-link or none.');
     const storage = text.match(/^\[storage\][ \t]*(?:#[^\r\n]*)?\r?\n([\s\S]*?)(?=^\[|$(?![\s\S]))/m)?.[1] || '';
-    if (/^enabled\s*=\s*true\b/m.test(storage)) gaps.push('files.port: the configured storage service has no interface in the contract, which accepts only s3 or azure-blob.');
+    if (/^enabled\s*=\s*true\b/m.test(storage)) {
+      optionalEvidence.files.add(config);
+      gaps.push('files.port: the configured storage service has no interface in the contract, which accepts only s3 or azure-blob.');
+    }
     const folder = path.join(root, entry.name, 'migrations');
     if (!exists(folder) || fs.lstatSync(folder).isSymbolicLink()) continue;
     for (const file of fs.readdirSync(folder).sort().filter(f => /^[a-zA-Z0-9_.-]+\.sql$/.test(f))) {
@@ -93,7 +114,10 @@ function inspect(root, answers = {}) {
       migrationsRead = true;
       for (const match of sql.matchAll(/\bCREATE\s+EXTENSION\s+(?:IF\s+NOT\s+EXISTS\s+)?["']?([a-z][a-z0-9_]*)["']?/gi)) extensions.add(match[1]);
       if (/\bauth\s*\.\s*uid\s*\(/i.test(sql)) gaps.push('postgres.roles: row rules use auth.uid(); the portable role contract does not supply that identity function. Code and data changes need review first.');
-      if (/\bstorage\s*\.\s*(objects|buckets)\b/i.test(sql)) gaps.push('files.port: the current storage tables have no interface in the contract, which accepts only s3 or azure-blob.');
+      if (/\bstorage\s*\.\s*(objects|buckets)\b/i.test(sql)) {
+        optionalEvidence.files.add(rel);
+        gaps.push('files.port: the current storage tables have no interface in the contract, which accepts only s3 or azure-blob.');
+      }
     }
   }
   if (majors.size || migrationsRead) {
@@ -114,7 +138,7 @@ function inspect(root, answers = {}) {
       else if (entry.isFile() && /\.[cm]?[jt]sx?$/.test(entry.name)) {
         const source = read(root, rel);
         const declared = [...source.matchAll(/\bprocess\.env(?:\.([A-Z][A-Z0-9_]*)|\[['"]([A-Z][A-Z0-9_]*)['"]\])/g)].map(m => m[1] || m[2]);
-        if (declared.length) sources.push(rel);
+        if (findCapabilities(source, rel) || declared.length) sources.push(rel);
         names.push(...declared);
       }
     }
@@ -123,15 +147,25 @@ function inspect(root, answers = {}) {
   names.splice(0, names.length, ...[...new Set(names)].sort());
   if (names.some(n => !/^[A-Z][A-Z0-9_]*$/.test(n))) throw new Error('The environment inventory must contain names only, one per line.');
   if (inventory) sources.push('hosting/environment-names.txt');
+  findCapabilities(names.join('\n'), inventory ? 'hosting/environment-names.txt' : 'src');
   if (names.length) {
     draft.config = names.map(name => ({ name, kind: null, phase: null, source: null, description: 'Review how this name is used and supplied; no value was read.' }));
     reasons.config = 'Names come from application declarations and the optional names-only inventory. Classification, build or runtime use, and delivery source need review.';
+  }
+  const optionalCapabilities = {};
+  for (const [name, evidence] of Object.entries(optionalEvidence)) {
+    optionalCapabilities[name] = evidence.size ? 'review-needed' : 'not-found';
+    if (evidence.size) {
+      draft[name] = null;
+      reasons[name] = 'Review needed: capability evidence was found in ' + [...evidence].join(', ') + '.';
+    }
   }
   for (const [name, value] of Object.entries(answers)) {
     if (name === 'schema_version') continue;
     if (!Object.hasOwn(fields, name)) throw new Error('The answer file contains an unsupported field.');
     draft[name] = value;
     reasons[name] = 'Taken from the reviewed local answer file; check this against the application before accepting it.';
+    if (Object.hasOwn(optionalCapabilities, name)) optionalCapabilities[name] = 'reviewed';
   }
   if (names.length && Array.isArray(draft.config)) {
     const declared = draft.config.map(c => c.name);
@@ -142,7 +176,7 @@ function inspect(root, answers = {}) {
   const redact = !valid && validate.errors.some(error => error.keyword === 'not' && typeof error.instancePath.split('/').slice(1).reduce((value, part) => value?.[part.replaceAll('~1', '/').replaceAll('~0', '~')], draft) === 'string');
   const errors = valid ? [] : validate.errors.map(e => `${e.instancePath || '/'}: ${e.keyword}${e.params.missingProperty ? ' ' + e.params.missingProperty : ''}`);
   const answersExplained = Object.fromEntries(Object.entries(draft).filter(([n]) => n !== 'schema_version').map(([n, value]) => [n, { value, explanation: fields[n], evidence: reasons[n] }]));
-  return { redact, status: gaps.length || errors.length ? 'review-needed' : 'valid-draft', recipe: recipe || 'No Recipe line was found.', sources, environment_names: names, answers: answersExplained, draft, gaps: [...new Set(gaps)], validation: errors };
+  return { redact, status: gaps.length || errors.length ? 'review-needed' : 'valid-draft', recipe: recipe || 'No Recipe line was found.', sources, environment_names: names, optional_capabilities: optionalCapabilities, answers: answersExplained, draft, gaps: [...new Set(gaps)], validation: errors };
 }
 function run(argv) {
   let apply = false, answerPath, root = '.';
