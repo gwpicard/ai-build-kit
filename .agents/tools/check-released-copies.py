@@ -10,6 +10,25 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def verified_first_release():
+    response = subprocess.run(
+        [os.environ.get('GH_COMMAND', 'gh'), 'api',
+         'repos/gwpicard/ai-build-kit/releases?per_page=100', '--paginate', '--slurp'],
+        capture_output=True, text=True, timeout=30, check=True)
+    pages = json.loads(response.stdout)
+    if not isinstance(pages, list) or not pages or not all(isinstance(page, list) for page in pages):
+        raise ValueError()
+    for page in pages:
+        for release in page:
+            if (not isinstance(release, dict) or type(release.get('draft')) is not bool
+                    or type(release.get('prerelease')) is not bool
+                    or not isinstance(release.get('tag_name'), str)):
+                raise ValueError()
+            if not release['draft']:
+                return False
+    return True
+
+
 def check(version):
     if not re.fullmatch(r'v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', version):
         print('failed: name the stable release being prepared')
@@ -24,6 +43,12 @@ def check(version):
                 or not isinstance(tag, str) or not re.fullmatch(r'v\d+\.\d+\.\d+', tag)):
             raise ValueError()
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        try:
+            if verified_first_release():
+                print('passed: first release verified from the complete release list; no published release exists')
+                return 0
+        except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+            pass
         print('could-not-run: the previous published release could not be verified; preparation is stopped')
         return 2
     numbers = lambda value: tuple(map(int, value[1:].split('.')))

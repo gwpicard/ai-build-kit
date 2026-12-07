@@ -549,7 +549,9 @@ When the draft is ready, start `prepare release` with its version, such as
 `v0.1.0`. The workflow rejects an existing tag, requires the released-copies record to
 name the previous published release, validates `main`, confirms its version and
 attaches the checked archive. The draft finisher repeats the released-copies gate
-before changing the draft. An unreadable published release stops preparation. If the Release Drafter draft is
+before changing the draft. A first release can proceed when a successful read of
+the complete release list confirms that no published release exists. Unreadable
+release history stops preparation. If the Release Drafter draft is
 missing, refresh it first. Native GitHub generated notes are not used because
 they cannot omit private numbers. Review the version, archive and notes before
 publishing. If another pull request merges after preparation, run `prepare

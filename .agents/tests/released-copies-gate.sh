@@ -21,7 +21,12 @@ with tempfile.TemporaryDirectory() as work:
     fake = work / 'gh'
     fake.write_text('''#!/bin/sh
 case "$1 $2" in
-  "api repos/gwpicard/ai-build-kit/releases/latest") cat "$PREVIOUS" ;;
+  "api repos/gwpicard/ai-build-kit/releases/latest")
+    [ "${NO_LATEST:-}" != 1 ] || exit 1
+    cat "$PREVIOUS" ;;
+  "api repos/gwpicard/ai-build-kit/releases?per_page=100")
+    [ "$3 $4" = '--paginate --slurp' ] || exit 2
+    cat "$HISTORY" ;;
   "release list") echo v3.0.0 ;;
   "release view")
     case "$*" in *isDraft*) echo true ;; *assets*) : ;; *) : ;; esac ;;
@@ -55,5 +60,27 @@ esac
         assert run().returncode != 0 and not changes.exists()
     previous.write_text('not JSON')
     assert run().returncode != 0 and not changes.exists()
-print('Missing, draft, unreadable and non-previous releases block both preparation routes before any draft change.')
+    history = work / 'history.json'
+    env.update(NO_LATEST='1',HISTORY=str(history))
+    for pages in ([[]], [[dict(tag_name='v3.0.0',draft=True,prerelease=False)]],
+                  [[dict(tag_name='v3.0.0',draft=True,prerelease=False)],[]]):
+        history.write_text(json.dumps(pages))
+        first = run()
+        assert first.returncode == 0, first.stdout+first.stderr
+        assert 'first release' in first.stdout
+        assert changes.read_text().splitlines() == ['changed','changed']
+        changes.unlink()
+        gate=subprocess.run(['sh','-c',commands[0]],cwd=work,env=env,capture_output=True,text=True)
+        assert gate.returncode == 0 and 'first release' in gate.stdout, gate.stdout+gate.stderr
+    for value in ('not JSON', '{}', '[]', '[{}]', '[[{}]]',
+                  json.dumps([[dict(tag_name='v2.0.0',draft=False,prerelease=False)]]),
+                  json.dumps([[],[dict(tag_name='v2.0.0',draft=False,prerelease=True)]])):
+        history.write_text(value)
+        stopped = run()
+        assert stopped.returncode != 0 and not changes.exists()
+        gate=subprocess.run(['sh','-c',commands[0]],cwd=work,env=env,capture_output=True,text=True)
+        assert gate.returncode == 2 and 'could-not-run' in gate.stdout
+    history.unlink()
+    assert run().returncode != 0 and not changes.exists()
+print('Both preparation routes accept verified first releases and refuse missing records or unreadable history before any draft change.')
 PY
