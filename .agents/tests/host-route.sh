@@ -23,10 +23,10 @@ for output in (orientation, update):
         'claude plugin install ai-host-kit@ai-host-kit --scope local',
         'npx skills@1.10.1 list --json',
         'npx skills@1.10.1 remove setup-hosting',
-        'npx skills@1.10.1 add https://github.com/gwpicard/ai-host-kit/tree/stable --skill setup-hosting go-live check-live change-live host-fit',
+        'npx skills@1.10.1 add https://github.com/gwpicard/ai-host-kit/tree/stable --skill setup-hosting go-live check-live change-live host-fit live-requests',
     ):
         assert command in output, command
     assert 'beta' in output
-    assert 'Build Kit 2 needs AI Host Kit 1.1.1 or later' in output
+    assert 'Build Kit 2 needs AI Host Kit 1.2.0 or later' in output
 print('Both retired-command routes resolve the complete beta installation instructions.')
 PY

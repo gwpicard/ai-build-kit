@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/gwpicard/ai-host-kit.git",
-  "ref": "v1.1.1",
-  "commit": "bee96a58006a894a64736268e40b8f3a7bb68808",
+  "ref": "v1.2.0",
+  "commit": "0ac8ce288b666bf43a3ba201d8a6e27da2d3988c",
   "path": "contracts/host-record.schema.json",
   "blob": "44d144df9a0f8e63664acd7b11a06b87d2640453",
   "sha256": "7bed0414619dd8833284b027426ac4dd11e9a95070dae27e40e7410c02ac8635"
