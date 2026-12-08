@@ -188,6 +188,10 @@ Kit; otherwise, it belongs to Build Kit.
 | Migrations on the live database | Yes | Host Kit |
 | Live health, rollback, backups, access | Yes | Host Kit |
 
+Host Kit also serves a local preview with an empty database through the same
+preview request. This is an exception to the ownership test: it needs no host
+account, live secrets or live data.
+
 Build Kit points to Host Kit without requiring it. A project whose existing
 hosting deploys on merge keeps working without Host Kit. Build Kit reports
 what the available hosting evidence establishes and leaves gaps unverified.

@@ -2,10 +2,12 @@
 
 AI Host Kit is in beta. Build Kit prepares the application and its handover;
 Host Kit owns steps that need the host's account, live secrets or live data.
-Its `/setup-hosting` route asks whether hosting already exists, then handles
-new hosting or wiring up, cleaning up or moving the existing hosting. An app
-whose current hosting puts changes live on merge can keep that arrangement
-without installing Host Kit.
+In the next Host Kit release, `/setup-hosting` asks whether hosting already
+exists, then handles new hosting or wiring up, cleaning up or moving the
+existing hosting. The pinned Host Kit v1.2.0 can adopt only Git-backed Coolify
+applications founded with the earlier Supabase recipe. An app whose current
+hosting puts changes live on merge can keep that arrangement without installing
+Host Kit.
 
 Start with Build Kit's `/maintain` in the project folder. Review the kit update and
 accept the separate offer to draft the application's handover. The report explains
@@ -83,8 +85,9 @@ chosen database specialist carry out the reviewed transfer by hand.
 
 ## Verify before switching users
 
-Use Host Kit's `/setup-hosting` to review the existing hosting or the proposed new deployment, then `/go-live` only after
-reviewing its proposed actions and checks. Use `/check-live` to read the running
+Use Host Kit's `/setup-hosting` to review the proposed deployment within the
+installed release's supported routes, then `/go-live` only after reviewing its
+proposed actions and checks. Use `/check-live` to read the running
 revision, the health of the database and worker, and the status of the latest
 backup. Check access yourself: sign in as a member and confirm that someone
 outside the team is refused. Ask Host Kit's `/change-live` for a restore

@@ -21,28 +21,35 @@ function schemaForHandover() { return JSON.parse(readFileSync(resolve(root, 'hos
 function bundle(compiler, validate, name) {
   let output = buildSync({
     absWorkingDir: ajvDir,
-    stdin: { contents: standalone(compiler, validate), resolveDir: ajvDir },
+    stdin: { contents: standalone(compiler, name === 'handover' ? { schemaValidate: 'handover', outsideServiceConfig: 'handover#/$defs/outsideServiceConfig' } : validate), resolveDir: ajvDir },
     bundle: true, platform: 'node', format: 'cjs', write: false, legalComments: 'none',
     banner: { js: '/* Rebuild with .agents/tools/build-host-record-validator.cjs.\n' + readFileSync(dependencies.resolve('ajv/LICENSE'), 'utf8') + '*/' },
   }).outputFiles[0].text + (name === 'handover' ? `\nmodule.exports.schemaHash = ${JSON.stringify(createHash('sha256').update(JSON.stringify(schemaForHandover())).digest('hex'))};\n` : '');
   if (name === 'handover') output += `
-const schemaValidate = module.exports;
+const { schemaValidate, outsideServiceConfig } = module.exports;
+const schemaHash = module.exports.schemaHash;
 function validateWithNames(data) {
   const valid = schemaValidate(data);
   validateWithNames.errors = schemaValidate.errors;
   if (!valid) return false;
-  const names = new Set(data.config.map(entry => entry.name));
   const errors = [];
   for (const [index, service] of (data.outside_services || []).entries()) {
-    for (const name of service.config_names) if (!names.has(name)) errors.push({
-      instancePath: '/outside_services/' + index + '/config_names',
-      keyword: 'configNames', params: {}, message: 'every service name must occur in config'
-    });
+    for (const name of service.config_names) {
+      const entries = data.config.filter(entry => entry.name === name);
+      if (!entries.length) errors.push({
+        instancePath: '/outside_services/' + index + '/config_names',
+        keyword: 'configNames', params: {}, message: 'every service name must occur in config'
+      });
+      else if (entries.some(entry => !outsideServiceConfig(entry))) errors.push({
+        instancePath: '/outside_services/' + index + '/config_names',
+        keyword: 'outsideServiceConfig', params: {}, message: 'service config must keep secrets at runtime and browser settings at build time'
+      });
+    }
   }
   validateWithNames.errors = errors.length ? errors : null;
   return errors.length === 0;
 }
-validateWithNames.schemaHash = schemaValidate.schemaHash;
+validateWithNames.schemaHash = schemaHash;
 module.exports = validateWithNames;
 module.exports.default = validateWithNames;
 `;
@@ -56,7 +63,8 @@ bundle(ajv, ajv.compile(schema), 'host-record');
 const handover = JSON.parse(readFileSync(resolve(root, 'hosting/handover.schema.json'), 'utf8'));
 const pairs = new Ajv2020({ strict: false, strictNumbers: true, code: { source: true } });
 const handovers = new Ajv2020({ strict: false, strictNumbers: true, allErrors: true, code: { source: true } });
-bundle(handovers, handovers.compile(handover), 'handover');
+handovers.addSchema(handover, 'handover');
+bundle(handovers, handovers.getSchema('handover'), 'handover');
 bundle(pairs, pairs.compile({
   $defs: handover.$defs,
   type: 'array', minItems: 2, maxItems: 2,
