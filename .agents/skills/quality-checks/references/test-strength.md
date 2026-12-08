@@ -9,6 +9,13 @@ there, misses appear as `strength` report lines without changing the test
 result. Put misses and any check that could not run in the review packet.
 Never report a check that could not run as a pass.
 
+For Python, install `mutmut==3.8.1` in the project's test environment, with
+pytest and the dependencies its tests need. The supported versions are recorded
+in [Python test strength](https://github.com/gwpicard/ai-build-kit/blob/main/docs/COMPATIBILITY.md#python-test-strength).
+The check uses `source_paths` in a temporary `pyproject.toml` to select the
+changed functions, with at most two workers. An engine failure or a run with
+no results is not checked; its diagnostic is included in the report.
+
 Never invent a runner or use a hosted service. Prepare synthetic records and
 local service stand-ins before running. The temporary copy excludes `.env`
 files except `.env.example`, Git data and named build outputs. Other project

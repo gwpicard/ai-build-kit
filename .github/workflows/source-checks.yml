@@ -75,6 +75,10 @@ jobs:
             .agents/tests/boundary-rules-rehearsal.sh
       - name: Share the restored npm downloads with rehearsal engines
         run: printf 'npm_config_cache=%s\n' "$(npm config get cache)" >> "$GITHUB_ENV"
+      - name: Prepare Python for the isolated mutation rehearsal
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12.11'
       - name: Install Claude Code
         run: npm install --global @anthropic-ai/claude-code@2.1.289
       - name: Rehearse

@@ -11,6 +11,20 @@ The kit's skills use the open Agent Skills folder format. Each skill keeps its
 own instructions and supporting files together. A command that needs a
 background skill loads it by name.
 
+### Python test strength
+
+The Python test-strength check uses `mutmut==3.8.1`, installed alongside the
+project's tests and their dependencies in its virtual environment. The check
+looks there before PATH and reports an unsupported or unusable installation
+as not checked. It does not install mutmut into a separate tool environment,
+where the project's dependencies would be missing.
+
+The rehearsal uses CPython 3.12.11, mutmut 3.8.1 and pytest 9.2.0 on macOS and
+Linux. It creates a temporary virtual environment, so global tool installations
+and another project's Python environment cannot supply its test tools. The
+pull request job prepares that Python version before running the suite. Other
+Python versions and native Windows remain unverified.
+
 ## Hosting compatibility
 
 To use the Host Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later.

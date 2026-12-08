@@ -76,6 +76,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from reaches_line import REACHES_LINE  # noqa: E402
 
 LIMIT = 15  # lizard's documented warning for cyclomatic complexity
+MUTMUT_VERSION = "3.8.1"
 JS_EXT = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts")
 SOURCE_EXT = JS_EXT + (".py",)
 SKIP_DIRS = {"node_modules", ".git", ".venv", "venv", "__pycache__", "dist",
@@ -1429,25 +1430,27 @@ def strength_py(root, changed, engines):
         folders = sorted({p.split("/")[0] if "/" in p else p for p in targets})
         with open(config, "w", encoding="utf-8") as handle:
             paths = json.dumps(folders)
-            handle.write(text + "\n[tool.mutmut]\nsource_paths = " + paths +
-                         "\npaths_to_mutate = " + paths + "\n")
-        setup_config = os.path.join(copy, "setup.cfg")
-        setup_text = read(copy, "setup.cfg")
-        setup_text = re.sub(r"(?ms)^\[mutmut\].*?(?=^\[|\Z)", "", setup_text)
-        with open(setup_config, "w", encoding="utf-8") as handle:
-            handle.write(setup_text + "\n[mutmut]\nsource_paths = " + ",".join(folders) +
-                         "\npaths_to_mutate = " + ",".join(folders) + "\n")
-        code, out, err = run(cmd + ["run", *[name + "__mutmut_*" for name in sorted(wanted)]],
+            handle.write(text + "\n[tool.mutmut]\nsource_paths = " + paths + "\n")
+        code, out, err = run(cmd + ["--version"], cwd=copy)
+        if code != 0:
+            detail = " | ".join((out + "\n" + err).strip().splitlines()[-12:])[-2000:]
+            return None, f"mutmut could not start (exit {code}): " + detail
+        if out.strip() != f"mutmut, version {MUTMUT_VERSION}":
+            return None, f"Python test strength needs mutmut=={MUTMUT_VERSION} in the project's test environment"
+        code, out, err = run(cmd + ["run", "--max-children", "2",
+                                    *[name + "__mutmut_*" for name in sorted(wanted)]],
                              cwd=copy, timeout=3600)
         if code != 0:
-            # mutmut first runs the tests on the unbroken code. When that run
-            # fails, nothing was tried, and no result below means anything.
-            detail = (err or out).strip().splitlines()
-            suffix = ": " + detail[-1][:160] if detail else ""
-            return None, "the tests failed before any code was broken, so nothing was tried" + suffix
+            detail = " | ".join((out + "\n" + err).strip().splitlines()[-12:])[-2000:]
+            if "failed to collect stats" in out or "Failed to run clean test" in out:
+                reason = "the tests failed before any code was broken, so nothing was tried"
+            else:
+                reason = f"mutmut run exited {code}, so test strength could not be checked"
+            return None, reason + (": " + detail if detail else "")
         code, out, err = run(cmd + ["results", "--all", "true"], cwd=copy)
         if code != 0:
-            return None, "mutmut did not finish"
+            detail = " | ".join((out + "\n" + err).strip().splitlines()[-12:])[-2000:]
+            return None, f"mutmut could not read its results (exit {code}): " + detail
         results = []
         for line in out.splitlines():
             m = re.match(r"^\s*(\S+?)__mutmut_\d+: (.+)$", line)
@@ -1470,6 +1473,8 @@ def strength_py(root, changed, engines):
                 where = start + offset
             status = {"killed": "caught", "survived": "missed", "no tests": "missed"}.get(m.group(2).strip())
             results.append((status or "unchecked:" + m.group(2).strip(), path, where, detail))
+    if not results:
+        return None, "mutmut returned no results for the changed functions"
     return results, None
 
 

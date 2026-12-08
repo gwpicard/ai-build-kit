@@ -113,6 +113,7 @@ mark-ready-skips-done-when
 first-upload-ignores-shared-history
 upload-piece-skips-pull-request
 strength-config-lost
+strength-python-removed
 review-gate-leaves-draft-edited
 review-guard-call-missing
 attempt-cap
@@ -257,6 +258,7 @@ describe() {
     first-upload-ignores-shared-history) echo "a repository with unrelated work is treated as a first upload" ;;
     upload-piece-skips-pull-request) echo "the upload script no longer opens the pull request" ;;
     strength-config-lost) echo "the Python mutation check no longer tells mutmut which code to break" ;;
+    strength-python-removed) echo "the strength read omits Python mutation testing" ;;
     review-gate-leaves-draft-edited) echo "the review gate leaves an edited draft in place" ;;
     review-guard-call-missing) echo "recording a review skips the file guard" ;;
     attempt-cap) echo "the piece attempt cap rises, so a fourth attempt is allowed" ;;
@@ -360,7 +362,7 @@ checks_for() {
     mark-ready-skips-done-when) echo "mark-ready" ;;
     first-upload-ignores-shared-history) echo "first-upload" ;;
     upload-piece-skips-pull-request) echo "upload-piece" ;;
-    strength-config-lost) echo "test-strength-rehearsal" ;;
+    strength-config-lost|strength-python-removed) echo "test-strength-rehearsal" ;;
     release-nondeterministic) echo "release-builder" ;;
     bootstrap-escape) echo "starter-rehearsal" ;;
     review-gate-leaves-draft-edited) echo "review-guard" ;;
@@ -1200,6 +1202,15 @@ s = open(p).read()
 old = "paths = json.dumps(folders)"
 assert old in s, "mutmut source selection not found"
 open(p, "w").write(s.replace(old, "paths = json.dumps([])", 1))'
+      ;;
+    strength-python-removed)
+      edit "$tree/.agents/skills/quality-checks/scripts/quality.py" '
+import os
+p = os.environ["MUTATE_TARGET"]
+s = open(p).read()
+old = "((js, strength_js), (py, strength_py))"
+assert old in s, "Python mutation step not found"
+open(p, "w").write(s.replace(old, "((js, strength_js),)", 1))'
       ;;
     promises-list-stale)
       edit "$tree/.agents/tests/promises-list.sh" '

@@ -15,9 +15,9 @@
 # change with nothing the engine can break, and tests that fail before
 # anything is broken, both answer 2: a run that tried nothing is never a pass.
 #
-# The engines are used from PATH when present and otherwise installed into a
-# throwaway folder. An unavailable Python engine is reported separately from
-# failures; the JavaScript cases still run.
+# Python uses an isolated CPython 3.12 environment with pinned test tools.
+# JavaScript uses PATH or a throwaway installation. An unavailable Python
+# engine is reported separately from failures; the JavaScript cases still run.
 
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CEILING_DIRECTORIES GIT_DISCOVERY_ACROSS_FILESYSTEM GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_PREFIX GIT_SHALLOW_FILE GIT_REPLACE_REF_BASE GIT_NO_REPLACE_OBJECTS GIT_CONFIG GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM GIT_CONFIG_NOSYSTEM
 set -eu
@@ -48,17 +48,30 @@ if ! command -v stryker >/dev/null 2>&1; then
 fi
 
 PYTHON_MUTATION_READY=1
-if ! command -v mutmut >/dev/null 2>&1 || ! command -v pytest >/dev/null 2>&1; then
-  echo "  mutmut or pytest not on PATH, installing both into a throwaway folder"
-  if ! python3 -m venv "$WORK/py"; then
+mutation_python=
+for candidate in python3.12 python3; do
+  if command -v "$candidate" >/dev/null 2>&1 &&
+      "$candidate" -c 'import platform, sys; assert platform.python_implementation() == "CPython" and sys.version_info[:2] == (3, 12)' 2>/dev/null; then
+    mutation_python=$("$candidate" -c 'from pathlib import Path; import sys; print(Path(sys.executable).resolve())')
+    break
+  fi
+done
+if [ -z "$mutation_python" ]; then
+  could_not_run "Python mutation checks could not run here: CPython 3.12 is not available"
+  PYTHON_MUTATION_READY=0
+else
+  echo "  installing mutmut==3.8.1 and pytest==9.2.0 into a throwaway CPython 3.12 environment"
+  if ! "$mutation_python" -m venv "$WORK/py"; then
     could_not_run "Python mutation checks could not run here: python3 -m venv failed"
     PYTHON_MUTATION_READY=0
-  elif ! PIP_CACHE_DIR="$WORK/pip-cache" "$WORK/py/bin/pip" install -q 'mutmut>=3,<4' pytest; then
+  elif ! PIP_CACHE_DIR="$WORK/pip-cache" "$WORK/py/bin/python" -m pip install -q 'mutmut==3.8.1' 'pytest==9.2.0'; then
     could_not_run "Python mutation checks could not run here: pip could not install mutmut and pytest"
     PYTHON_MUTATION_READY=0
   fi
-  PATH="$WORK/py/bin:$PATH"
-  export PATH
+  if [ "$PYTHON_MUTATION_READY" -eq 1 ]; then
+    PATH="$WORK/py/bin:$PATH"
+    export PATH
+  fi
 fi
 if [ "$PYTHON_MUTATION_READY" -eq 1 ]; then
   probe_status=0
@@ -208,6 +221,17 @@ console.log('  ok: on a Python piece, the boundary miss is named at its line, an
 assert.ok(pyWeak.missed.some(r => r[1] === 'shop/cart.py:3' && />\s*100/.test(r[2])),
   'the method the piece changed was never broken, so its boundary miss is not named');
 console.log('  ok: a changed method on a class is broken too, and its boundary miss is named at its line');
+
+py.put({
+  'tests/test_delivery.py': fs.readFileSync(path.join(py.dir, 'tests/test_delivery.py'), 'utf8') + '\n    assert free_delivery(50) is True\n',
+  'tests/test_cart.py': fs.readFileSync(path.join(py.dir, 'tests/test_cart.py'), 'utf8') + '\n    assert Cart().big_order(100) is True\n',
+});
+py.save();
+const pyStrong = strength(py.dir, pyBase);
+assert.equal(pyStrong.status, 0, `Python tests covering the boundary should pass:\n${pyStrong.out}`);
+assert.ok(pyStrong.tried > 0 && pyStrong.caught === pyStrong.tried && pyStrong.missed.length === 0,
+  'Python passed without catching every selected breakage');
+console.log('  ok: Python boundary tests catch every selected breakage');
 
 // A change outside any function breaks nothing, so nothing was checked: exit
 // 2, never "tried 0" reported as a pass.
