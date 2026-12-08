@@ -8,8 +8,9 @@ in order, then reproduce the fault. `/implement` builds it by
 
 1. Read the masterplan's risk record. Repair only behaviour it promised;
    route unpromised behaviour as new work.
-2. If the live tool broke after a recent merge, follow the `live-copy` skill's
-   "Rolling back" first, then shape the repair.
+2. If the live copy broke after a recent merge, rollback needs the host.
+   Point to AI Host Kit's `/change-live` if used, or the person's own host
+   console otherwise, then shape the repair.
 3. Read `CHANGELOG.md`, closed pieces and merged pull requests for the same
    area. Count by the fault surviving, not your tally. After three attempts,
    follow `escalation.md` in this reply, notice included, before
@@ -27,12 +28,13 @@ logging in source waits for the build.
 ## Define and minimise the symptom
 
 Record exact steps, expected and actual results, error text verbatim,
-environment, and whether it is intermittent. Read the project's own request
-record after launch to find the failed
-step. If it is missing, name the missing evidence and continue; do not ask the
-person to read logs. If a step needs a secret, use its location in the
-masterplan. Run `quality.py reach --paths <suspected files> --run` and the
-existing tests it finds before adding a test.
+environment, and whether it is intermittent. Use local request records to
+find the failed step. Live logs need the host: use the `live-copy` skill's
+logs request with AI Host Kit if used, through `/check-live`; otherwise the
+person checks their host's console and reports the symptom. Name missing
+evidence and continue. Use only local test secrets at their recorded location.
+Run `quality.py reach --paths <suspected files> --run` and the existing tests
+it finds before adding a test.
 
 Find one repeatable check at the strongest available boundary, preferring an
 existing failing test, a focused test in `.agents/tmp/`, a request or command

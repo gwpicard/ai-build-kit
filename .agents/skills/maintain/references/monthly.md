@@ -23,15 +23,17 @@
    `none`, and update the map on the answer.
 5. Update dependencies and check for known vulnerabilities. Report what
     changed; apply with approval.
-6. Once live, read the error alerts and bills. Anything real becomes a
-    piece: sort it with the `triage` skill and write it in the `records` skill's
-    piece shape.
-7. AI Host Kit owns backup and restore checks. Where the changelog records no
-    backup or restore check in the last month on a live project with data,
-    name that gap in one line. Offer Host's `/check-live` to read the backup
-    evidence and `/change-live` to prepare a restore check. Confirm
-    the named operational owner still holds the role, and that no critical
-    service or credential is tied to someone who has left.
+6. Live alerts and bills need the host. If the project uses AI Host Kit,
+   point to `/check-live` for health and logs; otherwise the person checks
+   their host's console. Bills stay with the person in that console.
+   Sort reported findings with the `triage` skill and write pieces with the
+   `records` skill.
+7. Where the changelog records no backup or restore check in the last month
+   on a live project with data, name the gap. These checks need the host:
+   point to AI Host Kit's `/check-live` for backup evidence and `/change-live`
+   for a restore check if used, or the person's own host console otherwise.
+   Ask whether the named operational owner still holds the role and whether
+   any service or credential belongs to someone who has left.
 8. Where use or reliance has grown, run `fit-check` again before the rest
     of the monthly part.
 9. Run `scripts/standing-lines.sh` from the project root. Read

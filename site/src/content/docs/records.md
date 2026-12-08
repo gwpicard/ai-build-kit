@@ -22,7 +22,7 @@ The kit uses six risk areas. A piece names each area it touches, or records `non
 | Money | Keep card details out of the tool and check the first figures against a known case. |
 | Sign-in and permissions | Use managed sign-in and get an independent access review before outside use. |
 | Automatic action | Require approval until a live run proves the action, and provide an off switch. |
-| Irreplaceable live data | Back up, restore and rehearse on a copy before changing the original. |
+| Irreplaceable live data | Backup, restore and rehearsal on a copy before changing the original need the host: AI Host Kit's `/change-live` if you use it, or your own host's console. |
 | Regulated decisions | A qualified person signs off before anyone acts. |
 
 The exact caution depends on the tool and its exposure. A risk notice explains who could be affected and what the caution would normally prevent.

@@ -1,4 +1,5 @@
 """Rehearse release proof admission, command retirement and a crossed hosting boundary."""
+# Guard command ownership, live-operation refusals, retirement and release proof admission.
 import json
 import contextlib
 import io
@@ -32,6 +33,52 @@ with tempfile.TemporaryDirectory() as work:
         skill.write_text(line)
         outcome=subprocess.run(['python3',str(check),str(root)],capture_output=True)
         assert outcome.returncode==expected, line
+    # Plant operating instructions in every kind of active guidance. The guard
+    # must reject each instruction and accept local work or optional referrals.
+    live_faults = (
+        'Once live, read the error alerts and bills.',
+        'Read the live error alerts.', 'Inspect production spending.',
+        'Monitor uptime.', 'Read the logs on the host.',
+        'Check the live backups.', 'Restore the production database.',
+        'Roll back the live release.', 'Configure previews on the host.',
+        'Change the host deployment settings.', 'Run live migrations.',
+        'Grant access on the host.', 'Revoke production access.',
+        'Rotate the live secret.', 'Set the host token.',
+        'Before retirement, export the data and read it back.',
+        'Once live, read the error alerts\nand bills.',
+        'Review local tests. Read the production logs.',
+        'Ask AI Host Kit for evidence. Read the live bills.',
+    )
+    safe_steps = (
+        'Read local error alerts and test bills.',
+        'Run migrations on a throwaway test database.',
+        'Check the host record to report whether a merge puts the change live.',
+        'Ask AI Host Kit for a preview through the requests contract.',
+        'Read the returned health and logs response.',
+        'Read the host record before explaining whether merging releases the tool.',
+        'Read the validated host record for this tool.',
+        "Review a later Host Kit release's compatibility before updating to it.",
+        "Live logs need the host: use AI Host Kit's `/check-live` if used, "
+        "or the person checks their own host's console.",
+        "Live restores need the host: point to AI Host Kit's `/change-live` if used, "
+        "or the person's own host console otherwise.",
+        "Hosting needs the host: point to AI Host Kit's `/setup-hosting` if used, "
+        "or the person's own host console otherwise.",
+        'Export synthetic records and read them back.',
+        'Rotate the local test secret.',
+    )
+    for name in ('.agents/skills/build-piece/SKILL.md',
+                 '.agents/skills/maintain/references/monthly.md',
+                 '.agents/skills/setup-ai-build-kit/templates/foundation/AGENTS.md',
+                 'templates/app/README.md', 'README.md',
+                 'site/src/content/docs/maintaining-your-tool.md'):
+        target = root/name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        for text, expected in [(x, 1) for x in live_faults] + [(x, 0) for x in safe_steps]:
+            target.write_text(text)
+            result = subprocess.run(['python3',str(check),str(root)],capture_output=True)
+            assert result.returncode == expected, (name, text, result.stderr)
+        target.unlink()
     skill.write_text('Review the Host Kit response.')
     screen=root/'.agents/skills/screen-check/SKILL.md'
     screen.parent.mkdir(parents=True)

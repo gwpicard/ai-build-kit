@@ -29,15 +29,18 @@ expecting failure better than any instruction to have it.
 
 Where applicable: secrets absent from the repository and from anything sent
 to the browser, permissions checked across more than one user, test and live
-data kept separate, a migration rehearsed on a copy, a backup actually
-restored, and deletion or export behaviour checked.
+data kept separate, migrations tested on a throwaway database, and deletion
+or export behaviour checked with synthetic records. Live data, backups and
+restores need the host: point to AI Host Kit's `/change-live` if used, or the
+person's own host console otherwise.
 
 ## 4. Operations
 
-Where applicable: alerts arrive, the named owner reads them, service and
-billing ownership are known, the manual fallback works, and the rollback or
-disable process works. Read the matching operational evidence from AI Host Kit. Report the date, tool,
-commit and outcome when available.
+Check recorded service and billing ownership and the manual fallback.
+Live alerts, health, logs and backup evidence need the host: point to AI Host
+Kit's `/check-live` if used, or the person's own host console otherwise.
+Rollback and recovery changes follow `/change-live` or that console. Report
+the date, tool, commit and outcome of supplied evidence, and any gaps.
 
 ## 5. Review and flagged work
 

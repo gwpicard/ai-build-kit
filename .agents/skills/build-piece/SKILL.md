@@ -50,9 +50,10 @@ evidence for every subject; use the stricter route when there is more than
 one. Machine-judgeable behaviour needs an automated test. Never use a softer
 proof as a substitute for a check that was available and skipped. Copy, layout,
 colour, usability and throwaway prototypes can use a guided manual check.
-Backups, restores, migrations, rollback, alerts, deployment and recovery need
-an operational rehearsal. Adding a field needs a test; changing existing
-records needs a rehearsal on a copy. Check outside facts through `research`.
+Test migrations and record changes on a throwaway database. Live rehearsals
+need the host: point to AI Host Kit's `/change-live` if used, or the person's
+own host console otherwise. Adding a field needs a test. Check outside facts
+through `research`.
 For mapped risk areas, run the strength check after tests pass.
 
 For a repair, follow the `repair` skill's `references/fixing.md` and run its strength check

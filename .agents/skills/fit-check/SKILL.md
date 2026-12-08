@@ -46,7 +46,7 @@ default only when the tool's facts justify it, and record why.
 | Money | Real payments or figures used as bills. | Managed service keeps card details out of the tool; owner checks first figures against a known case. |
 | Sign-in and permissions | Outside sign-in or separated access. | Managed sign-in keeps passwords out of the tool; independent access review before outside use. |
 | Automatic action | Hard-to-reverse messages, changes or actions. | Person approves until a live run proves it; provide an off switch. |
-| Irreplaceable live data | The only copy of data the team cannot recreate. | Back up, restore and rehearse on a copy before changing the original. |
+| Irreplaceable live data | The only copy of data the team cannot recreate. | Backup, restore and rehearsal on a copy before changing the original need the host: AI Host Kit's `/change-live` if used, or the person's own host console. |
 | Regulated decisions | Medical, legal, financial, employment or safety decisions. | Qualified person signs off before anyone acts. |
 
 For a public tool, the sign-in notice also says strangers can reach the address

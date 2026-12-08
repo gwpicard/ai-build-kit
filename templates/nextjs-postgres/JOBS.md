@@ -66,12 +66,13 @@ instead of enabling pg-boss's resident cron loop.
 
 ## Timer configuration
 
-Set `JOBS_MODE=timer` and supply a randomly generated `JOBS_TIMER_TOKEN` of at
-least 32 characters through environment configuration. The example file leaves
-the token empty. Arrange an HTTPS POST to `/api/jobs/tick` once a minute with
-`Authorization: Bearer <token>`. Do not put a real token in a URL, source file
-or log. The host's trigger supplies the header; this starter configures no
-external trigger.
+Timer mode reads `JOBS_MODE=timer` and a randomly generated
+`JOBS_TIMER_TOKEN` of at least 32 characters from environment configuration. The example file leaves the token
+empty. Its trigger sends an HTTPS POST to `/api/jobs/tick` once a minute with
+`Authorization: Bearer <token>`. Configuring that trigger and its live secret
+needs the host: use AI Host Kit's `/setup-hosting` if the project uses it, or
+check your host's console. Keep real tokens out of URLs, source files and
+logs. This starter configures no external trigger.
 
 The route refuses an absent or incorrect token with 401. It returns 503 for
 missing timer configuration, and 404 in worker mode. An authorised request

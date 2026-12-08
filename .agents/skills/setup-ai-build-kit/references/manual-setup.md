@@ -1,12 +1,14 @@
 # Guided manual setup
 
-Use when only a person can do a step: creating an account, provisioning a
-service, approving access, setting a secret, completing billing, or an
-irreversible cutover.
+Use for repository and local setup steps only a person can do, such as
+creating a repository account or approving repository access. Hosting, live
+secrets and host settings need the host: point to AI Host Kit's
+`/setup-hosting` if used, or the person's own host console otherwise.
 
 1. Say why the step is needed in one sentence. Where it names a tool or
    service the person may not know, say what that is in one plain sentence too.
-2. Give one step at a time, with the exact page where possible.
+2. Give one step at a time. Before asking for a console value, name the exact
+   page and field.
 3. Say exactly what the person should see.
 4. Never ask for a password, token, recovery code, private key or other
    secret to be pasted into chat. Say where to store the value directly.

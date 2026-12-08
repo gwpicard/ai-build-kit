@@ -79,7 +79,8 @@ A repair takes `broken` beside its subjects, and is ready once reproduced.
 A request that touches stored data, who can see or do what, or money updates
 the masterplan first, and you say what changed before routing further. A
 change to the shape of real data the tool already holds is flagged territory:
-a backup first, a rehearsal on a copy, then the real change.
+backup and rehearsal need the host. Point to AI Host Kit's `/change-live` if
+used, or the person's own host console otherwise.
 
 A request that changes what kind of project this is (outside users, real
 money, a promise to someone, a new kind of data about people, autonomous

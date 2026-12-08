@@ -77,7 +77,9 @@ creation. Requests follow the same token-generation and storage path, with a
 mail delivery runs through Next.js `after`, after the response, so SMTP latency
 or failure does not disclose eligibility. Delivery failures log a fixed message
 without the address or link. This is not a constant-time guarantee under load;
-monitor delivery failures and let people request another link if needed.
+delivery failures need the host's logs. Use AI Host Kit's `/check-live` if the
+project uses it, or check your host's console. Let people request another link
+if needed.
 
 Better Auth's public email sign-up is disabled. Staff accounts cannot sign in
 by email link. Links expire after ten minutes;

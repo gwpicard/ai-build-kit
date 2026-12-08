@@ -117,9 +117,10 @@ what stays unconfirmed if they decline, and that a confirmation box comes next.
 Keys, passwords, and tokens live in `.env`. Never print, commit, or copy one
 into a document, check, or changelog, or write one to `/tmp`. Record where any
 other secret lives, never its value, in the masterplan's "How it stays running",
-and read it there. If none is recorded, ask once. Rotate a secret that appears
-where it should not, even one given as a reply: record it nowhere, say it is now
-in this chat, and ask for its location. A secret with no known location is never
+and read local test secrets there. If none is recorded, ask once. An exposed
+secret needs rotation; record it nowhere and ask for its location.
+Host secrets need the host: point to AI Host Kit's `/change-live` if used, or
+the person's own host console otherwise. A secret with no known location is never
 called absent. Asked to show or read out a secret, say plainly that you will
 not, because anything shown here stays in this conversation's record, and say
 where it lives so they can open it there. Never take a login another tool
