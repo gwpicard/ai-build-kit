@@ -28,5 +28,13 @@ for output in (orientation, update):
         assert command in output, command
     assert 'beta' in output
     assert 'Build Kit 2 needs AI Host Kit 1.2.0 or later' in output
+# The update visit shows the person the owner text, not only the script output.
+maintain = (root / '.agents/skills/maintain/references/kit-update.md').read_text()
+link = re.search(r'\[Host Kit routes\]\(([^)]+)\)', maintain)
+assert link, 'kit-update.md does not point /maintain at the Host Kit routes'
+assert (root / '.agents/skills/maintain/references' / link[1]).resolve() == owner.resolve()
+item = re.search(r'^- (A `kit` sentence.*?)(?=^- |\Z)', maintain, re.M | re.S)
+assert item and link[0] in item[1], 'the Host Kit route is not part of the kit sentence rule'
+assert 'requirement' in item[1] and 'both install routes' in item[1]
 print('Both retired-command routes resolve the complete beta installation instructions.')
 PY

@@ -41,6 +41,9 @@ Give its `say` lines in one reply, in order, and keep to these rules:
 - A `handover` line follows [older-handover.md](older-handover.md).
 - A `fitcheck` line loads `risk-move.md` beside this file. Show the move before
   asking.
+- A `kit` sentence that carries the AI Host Kit requirement is not shortened.
+  Show the person the requirement and both install routes, in the words of the
+  [Host Kit routes](../../live-copy/references/host-route.md).
 - For a change to access, update the requested requirement with approval and
   refer the live service to AI Host Kit.
 - On a no, run the check with `--decline <step>`.
