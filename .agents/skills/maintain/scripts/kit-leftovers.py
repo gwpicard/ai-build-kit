@@ -88,6 +88,7 @@ KIT_SKILLS = (
 # kit skill again and not a former name.
 FORMER_NAMES = ("build", "start", "plan", "grilling", "fix", "queue", "sync", "ship",
                 "change-triage", "section-builder", "setup-hosting")
+HOSTING_COMMANDS = ("ship", "setup-hosting")
 
 KIT_SOURCE = "gwpicard/ai-build-kit"
 SKILL_FOLDERS = (".agents/skills", ".claude/skills")
@@ -241,10 +242,11 @@ def skill_findings(project):
 
     for name in FORMER_NAMES:
         if name in kit_listed:
-            if name == "setup-hosting":
+            if name in HOSTING_COMMANDS:
                 paths = [os.path.join(folder, name) for folder in SKILL_FOLDERS
                          if os.path.lexists(os.path.join(project, folder, name))]
-                if any(retired_folder_problem(project, path) for path in paths):
+                if any(not real_inside(project, os.path.join(project, path))
+                       or retired_folder_problem(project, path) for path in paths):
                     found.append(("left", name, "the hosting skill is edited, external or no longer a recorded Build copy"))
                     continue
             found.append(("installer", name))
@@ -253,7 +255,7 @@ def skill_findings(project):
             # Listed under another source: the person's own skill.
             continue
         folders = SKILL_FOLDERS
-        if name == "setup-hosting":
+        if name in HOSTING_COMMANDS:
             # Verify and unlink aliases while their original folder still exists.
             folders = sorted(folders, key=lambda folder: not os.path.islink(os.path.join(project, folder, name)))
         for folder in folders:
@@ -281,7 +283,7 @@ def skill_findings(project):
                 found.append(("left", path, "not recognised as the kit's"))
 
     def adapter_wanted(stem, path):
-        if stem == "setup-hosting":
+        if stem in HOSTING_COMMANDS:
             if stem in any_listed and stem not in kit_listed:
                 return False
             hashes = released().get(path, [])
@@ -302,8 +304,12 @@ def skill_findings(project):
             full = os.path.join(project, path)
             if os.path.islink(full) or not os.path.isfile(full):
                 continue
-            if generated(full) and adapter_wanted(os.path.splitext(entry)[0], path):
-                found.append(("adapter", path))
+            stem = os.path.splitext(entry)[0]
+            if generated(full):
+                if adapter_wanted(stem, path):
+                    found.append(("adapter", path))
+                elif stem in HOSTING_COMMANDS and (stem not in any_listed or stem in kit_listed):
+                    found.append(("left", path, "it differs from every released Build command, so it stays for review"))
     for folder in SKILL_ADAPTER_FOLDERS:
         where = os.path.join(project, folder)
         if not os.path.isdir(where) or not real_inside(project, where):
@@ -316,8 +322,11 @@ def skill_findings(project):
             # A generated skill folder under a current name is how Claude Code
             # reaches that background skill until the installer puts its own
             # link there, so only one under a name the kit dropped is stale.
-            if (not generated(os.path.join(full, "SKILL.md")) or entry in KIT_SKILLS
-                    or not adapter_wanted(entry, os.path.join(path, "SKILL.md"))):
+            if not generated(os.path.join(full, "SKILL.md")) or entry in KIT_SKILLS:
+                continue
+            if not adapter_wanted(entry, os.path.join(path, "SKILL.md")):
+                if entry in HOSTING_COMMANDS and (entry not in any_listed or entry in kit_listed):
+                    found.append(("left", path, "it differs from every released Build command, so it stays for review"))
                 continue
             if not once(full):
                 continue
@@ -703,7 +712,8 @@ def remove(project, findings):
         if kind not in ("folder", "adapter", "kitcopy", "hook"):
             continue
         where = os.path.join(project, path)
-        if kind in ("adapter", "folder") and os.path.basename(path) in ("setup-hosting", "setup-hosting.md"):
+        if ((kind == "adapter" and os.path.splitext(os.path.basename(path))[0] in HOSTING_COMMANDS)
+                or (kind == "folder" and os.path.basename(path) in HOSTING_COMMANDS)):
             # A new owner, a changed copy, or an added file invalidates an earlier offer.
             if finding not in skill_findings(project):
                 continue

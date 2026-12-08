@@ -216,7 +216,10 @@ for route in ('claude-only','shared','whole','plugin'):
     (skills/'maintain/VERSION').write_text('v0.20.0\n')
     if route != 'plugin':
         for name in retired:
-            put(skills/name/'SKILL.md','---\nname: '+name+'\ndescription: '+known[name][-1]+'\n---\n')
+            if name == 'ship':
+                copy(fixture/'retired-skills/ship.md.txt',skills/name/'SKILL.md')
+            else:
+                put(skills/name/'SKILL.md','---\nname: '+name+'\ndescription: '+known[name][-1]+'\n---\n')
         put(p/'skills-lock.json',json.dumps({'version':1,'skills':{n:{'source':'gwpicard/ai-build-kit','sourceType':'github'} for n in kit_names+retired}}))
         if route in ('shared','whole'):
             for name in kit_names+retired:
@@ -235,7 +238,7 @@ for route in ('claude-only','shared','whole','plugin'):
         copy(fixture/'session-end-sync.sh.txt',p/'.agents/hooks/session-end-sync.sh')
         # A changed kit folder is preserved, including extra files and links.
         put(p/'agent-plugin/notes.md','My own notes.\n')
-        put(p/'.cursor/commands/ship.md','<!-- GENERATED from .agents/skills/ship/. Do not edit here; regenerate with .agents/tools/build-adapters.sh -->\n')
+        copy(root/'.agents/tests/fixtures/legacy-build-ship.fixture',p/'.cursor/commands/ship.md')
     listed=check(skills,p,1)
     kinds=[line.split('\t')[0] for line in listed.splitlines()]
     # Every step the person is offered comes with the words they hear.
@@ -686,7 +689,7 @@ put(p/'skills-lock.json',json.dumps({'version':1,'skills':{n:{'source':'gwpicard
 apply(source,p,'helper')
 listed=check(source,p,1)
 said=[l.split('\t',2)[1:] for l in listed.splitlines() if l.startswith('say\t')]
-assert len([w for k,w in said if k=='kit' and 'AI Host Kit owns /setup-hosting' in w])==1,listed
+assert len([w for k,w in said if k=='kit'])==1,listed
 assert not any(re.search(r'/(fix|queue|sync|ship)\b',w) for _,w in said),listed
 words=[w for k,w in said if k=='commands']
 assert len(words)==1 and 'old commands' not in words[0],listed

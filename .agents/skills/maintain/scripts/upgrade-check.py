@@ -83,7 +83,8 @@ A `mention`, `left` or `secrets` sentence is said once: it is left out when
 CHANGELOG.md already holds the line it names (for `secrets`, the
 sentence itself), and on a visit without
 --monthly once `.ai-build-kit-maintenance` records `upgrade-offered|` with
-the installed version.
+the installed version. That record also suppresses the hosting `kit` sentence
+for this version, including monthly visits.
 
 Exit codes: 1 while any line above the second list is printed, 0 when none
 is, 2 when it could not run. A step the person declined prints as `declined`
@@ -755,6 +756,8 @@ def listing(project, monthly):
     for finding in out:
         print("\t".join(finding))
     for step, sentence in sentences(said_once(out, project, monthly), project):
+        if step == "kit" and upgrade_offered(project):
+            continue
         print("say\t%s\t%s" % (step, sentence))
     return 1 if left else 0
 
@@ -775,6 +778,12 @@ def left_words(finding):
     return "%s, because %s" % (finding[1], finding[2])
 
 
+def upgrade_offered(project):
+    mark = "upgrade-offered|%s" % installed_version()
+    return any(line.strip() == mark for line in
+               read_text(os.path.join(project, MAINTENANCE)).splitlines())
+
+
 def said_once(out, project, monthly):
     """The listing without the `mention` and `left` lines already said.
 
@@ -782,11 +791,7 @@ def said_once(out, project, monthly):
     line the changelog already holds was named on an earlier visit. Between
     monthly visits, an offer already made for this version is not repeated."""
     changelog = read_text(os.path.join(project, "CHANGELOG.md"))
-    offered = False
-    if not monthly:
-        mark = "upgrade-offered|%s" % installed_version()
-        offered = any(line.strip() == mark for line in
-                      read_text(os.path.join(project, MAINTENANCE)).splitlines())
+    offered = not monthly and upgrade_offered(project)
     kept = []
     for finding in out:
         if finding[0] == "mention" and (offered or finding[2] in changelog):
@@ -825,13 +830,10 @@ RENAMED = (
      "/shape is the command that turns an idea into a ready piece. It does everything /plan "
      "did. A saved note or shortcut that types /plan still needs changing by hand."),
 )
-SPLIT = "AI Build Kit now has five commands. "
-
-
-def host_route():
-    with open(os.path.join(os.path.dirname(__file__), "../../live-copy/references/host-route.md"),
-              encoding="utf-8") as source:
-        return " ".join(source.read().splitlines())
+SPLIT = ("AI Build Kit now has five commands. The old hosting commands and recipes have left "
+         "Build Kit; edited copies stay for review. Your current hosting keeps working as "
+         "before, including deployment on merge if it did before. AI Host Kit is optional, "
+         "for help managing, updating or moving your hosting.")
 
 
 def joined(items):
@@ -880,6 +882,7 @@ def sentences(out, project):
         return any(
             (f[0] in ("installer", "folder") and f[1].rsplit("/", 1)[-1] in names)
             or (f[0] == "adapter" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] in names)
+            or (f[0] == "left" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] in names)
             or (f[0] == "commands" and not informational(f) and any(names_skill(f[2], n) for n in names))
             for f in out)
     legacy = retired(LEGACY_COMMANDS) or any(f[0]=="template" and f[2]==NEW_SENTENCE for f in out)
@@ -891,7 +894,7 @@ def sentences(out, project):
                for f in out):
             said.append(("renamed", words))
     if legacy or retired(("setup-hosting",)):
-        words = SPLIT + host_route()
+        words = SPLIT
         if legacy:
             words += " /fix and /queue use /shape or /implement, and /sync uses /maintain."
         said.append(("kit", words))
