@@ -151,10 +151,34 @@ fs.readFileSync=function(file,...args) {
   refuse(h=>{h.config[2].name='NEXT_PUBLIC_SUPABASE_SECRET_KEY';h.config[2].kind='setting';h.config[2].phase='build';});
   refuse(h=>{h.config[2].name='NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY';h.config[2].kind='setting';h.config[2].phase='build';});
   refuse(h=>h.config[1].phase='runtime');
+  for (const name of ['NEXT_PUBLIC_LABEL','NEXT_PUBLIC_SUPABASE_SECRET_KEY']) {
+    refuse(h=>{
+      h.config.push({name,kind:'secret',phase:'runtime',source:'person'});
+      h.outside_services[0].config_names.push(name);
+    });
+    assert.ok(validate.errors.some(error=>error.keyword==='outsideServiceConfig'));
+  }
+  refuse(h=>h.config.unshift({...h.config[1],kind:'secret',phase:'runtime'}));
+  for (const name of ['NEXT_PUBLIC_SUPABASE_SECRET_KEY','NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY']) {
+    refuse(h=>{
+      h.config.push({name,kind:'setting',phase:'build',source:'person'});
+      h.outside_services[0].config_names.push(name);
+    });
+    assert.ok(validate.errors.some(error=>error.keyword==='outsideServiceConfig'));
+  }
+  refuse(h=>h.config[2].kind='setting');
+  const unrelated=structuredClone(valid);
+  unrelated.config.push({name:'NEXT_PUBLIC_LABEL',kind:'setting',phase:'runtime',source:'person'});
+  assert.equal(validate(unrelated),true,'outside-service rules must leave unrelated config unchanged');
   // Without a database-providing service the old requirements remain mandatory.
   const old=JSON.parse(fs.readFileSync(path.join(root,'templates/nextjs-postgres/hosting/handover.json')));
   assert.equal(validate(old),true);
-  for(const version of ['1.0','1.1','1.2']) assert.equal(validate({...old,schema_version:version}),true);
+  for(const version of ['1.0','1.1','1.2']) {
+    const legacy={...structuredClone(old),schema_version:version};
+    legacy.config.push({name:'NEXT_PUBLIC_LABEL',kind:'setting',phase:'runtime',source:'person'});
+    legacy.config.push({name:'SUPABASE_SECRET_KEY',kind:'setting',phase:'runtime',source:'person'});
+    assert.equal(validate(legacy),true,'existing config remains valid under schema '+version);
+  }
   for(const change of [h=>delete h.postgres,h=>delete h.processes.migrate,h=>delete h.sign_in]) {const copy=structuredClone(old);change(copy);assert.equal(validate(copy),false);}
   // A database-only outside service does not silently supply sign-in, files or jobs.
   const databaseOnly=structuredClone(valid);databaseOnly.outside_services[0].provides=['database'];databaseOnly.sign_in={staff:null,outsiders:'none'};
