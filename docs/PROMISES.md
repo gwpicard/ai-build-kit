@@ -5,7 +5,7 @@
 | Promise | Enforced by |
 |---|---|
 | Commands, background skills and their references stay within their word budgets. | `.agents/tools/check-structure.py` |
-| Named checks and replay scenarios stay present in this list. | `.agents/tests/promises-list.sh`; `.agents/tests/promises-list-rehearsal.sh` |
+| Listed checkers and referenced scenarios must exist. | `.agents/tests/promises-list.sh`; `.agents/tests/promises-list-rehearsal.sh` |
 | Adapters match the canonical skills. | `.agents/tools/validate-kit.sh` |
 | Project bootstrap does not overwrite existing files or follow links outside the project. | `.agents/tests/starter-rehearsal.sh` |
 | The commit hook removes session links, co-author trailers and generated-with footers from commit messages, including through real commits, and keeps prose that names an agent. | `.agents/tests/attribution-scrub.sh` |
@@ -25,7 +25,7 @@
 | A check that did not run, has no runner or crashed reports that it did not run (`NOT_RUN`), never a pass. | `.agents/tests/result-vocabulary.sh` |
 | Each command is tested by what it should do, and each test reads its result from disk as well as from the transcript. | `.agents/tests/replay-behaviour.sh`; `.agents/tests/replay-behaviour-cases.sh`; `.agents/tests/scenarios.md`, replay scenarios 64 to 72 and replay scenarios 76 to 81 |
 | A run interrupted by a broken replay harness counts as could not run, never as a pass or a fail. | `.agents/tests/replay-preflight.sh` |
-| A changed test cannot weaken the test that caught the fault. | `.agents/tests/tests-prove-change.sh` |
+| Frozen tests cannot change silently: an edit needs a recorded `Test fix:` reason. | `.agents/tests/tests-prove-change.sh` |
 | A quality check that tried nothing reports that it could not run. | `.agents/tests/test-strength-rehearsal.sh` |
 | A release of the kit contains only the files its release list names. | `.agents/tests/release-builder.sh`; `.agents/tools/validate-kit.sh` |
 | Maintainer files stay out of the released starter. | `.agents/tests/release-builder.sh` |
