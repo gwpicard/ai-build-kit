@@ -16,7 +16,7 @@ The update command depends on how you installed the kit. For the shared installe
 
 Use `/maintain` after work outside the kit, before a handover or after time away. It checks the project records and changes to the hosting handover. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, checks the live service.
 
-Monthly work falls due 30 days after the last monthly pass, and quarterly work 90 days after the last full pass or when you ask for a handover. You can ask for either at any time. `/maintain` records the date of each pass in `.ai-build-kit-maintenance`, so you can see when the project was last checked.
+Monthly work falls due 30 days after the last monthly pass, and quarterly work 90 days after the last full pass or when you ask for a handover. You can ask for either at any time. `/maintain` records the date of each monthly and quarterly pass in `.ai-build-kit-maintenance`, so you can see when the project was last checked.
 
 If a session stopped part-way through, start with `/what-now` to see what remains unfinished.
 
