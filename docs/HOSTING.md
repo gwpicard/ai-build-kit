@@ -4,6 +4,8 @@ choose where the application runs, puts it live in accounts you or your
 organisation control, and helps you look after it there. Host Kit is in beta,
 so its commands, file formats and hosting recipes may change. To use the Host
 Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later.
+The keep-Supabase route and the existing-hosting routes need AI Host Kit 1.3.0
+or later. Those routes have offline tests only, with no hosted trial.
 
 ## How the two kits share hosting
 
@@ -56,6 +58,6 @@ To prepare an older application for a new deployment while the existing one
 keeps serving users, follow the
 [move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md).
 Host Kit owns wiring up, cleaning up or moving existing hosting through
-`/setup-hosting`. A project can keep its current hosting without Host Kit.
+`/setup-hosting` in AI Host Kit 1.3.0 or later. A project can keep its current hosting without Host Kit.
 The move guide also covers handover schema 1.2 for retaining Supabase services
 and the Host Kit reader support it requires.

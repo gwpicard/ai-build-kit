@@ -8,7 +8,10 @@ AI Host Kit is a companion to AI Build Kit. It helps you choose where a tool run
 
 Host Kit is in beta, so its commands, file formats and hosting recipes may change. Its tested scope is private hosting on Coolify, a self-hosted deployment platform, at the provider Hetzner, for one kind of tool: a web application with a PostgreSQL database and a background worker, as Build Kit's starter produces. People sign in with an email address you have invited. Sign-in through Google Workspace or Microsoft Entra is experimental and unverified, and its broad hosting promises are not yet delivered.
 
-To use the Host Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later. Read its [README](https://github.com/gwpicard/ai-host-kit) for the current scope.
+To use the Host Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later.
+The keep-Supabase route and the existing-hosting routes need AI Host Kit 1.3.0
+or later. The existing Coolify and Vercel-with-Supabase routes have offline tests
+only, with no hosted trial. Read its [README](https://github.com/gwpicard/ai-host-kit) for the current scope.
 
 ## When a project needs it
 
@@ -22,7 +25,7 @@ Build Kit owns what the tool is: its code, tests and project records. It writes 
 
 Host Kit supplies four commands:
 
-- `/setup-hosting` compares hosting options with the handover and saves your choice. For an existing tool on a supported route, it reads the current deployment and drafts a host record for you to review; it does not take the hosting over.
+- `/setup-hosting` asks whether hosting already exists, then helps set up new hosting or wire up, clean up or move the existing hosting. It compares hosting options with the handover and saves your choice. For an existing tool on a supported route, it drafts a host record for you to review.
 - `/go-live` prepares a tool's first deployment.
 - `/check-live` reports which version of a live tool is running, the health of its database and worker, and the status of the latest backup. It never changes the live service.
 - `/change-live` plans and applies a change to a live tool: returning it to an earlier release, rehearsing a restore on your own computer, or scheduling backups. Other changes, such as access, are not yet built and are made by hand.
