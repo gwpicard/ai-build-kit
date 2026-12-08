@@ -47,8 +47,8 @@ They learn these ideas, at the moment each one first appears:
 2. A repository: where the project and its history live.
 3. Issues: tasks they agree to do, kept with the project on GitHub.
 4. A pull request: a proposed change. They try it, then approve its merge.
-5. Going live: putting a reviewed version in front of users through AI Host
-   Kit and the chosen host. AI Host Kit is in beta.
+5. Going live: putting a reviewed version in front of users through their
+   chosen host. AI Host Kit, the companion kit for hosting, is in beta.
 
 The kit is not for someone who wants an app in ten minutes and never wants to
 see GitHub. A hosted builder serves them better.
@@ -168,6 +168,29 @@ leaves it to them.
 
 A check has more than two outcomes: it passed, failed, did not run, could not
 decide, or does not apply. A check that did not run is never shown as a pass.
+
+### Where Build Kit stops and Host Kit starts
+
+Build Kit owns everything up to and including the merge. Host Kit owns
+everything that needs the host. For any check or step, ask whether it needs
+the host's account, live secrets or live data. If it does, it belongs to Host
+Kit; otherwise, it belongs to Build Kit.
+
+| Check or step | Needs the host? | Owner |
+|---|---|---|
+| Shape, build, test, review | No | Build Kit |
+| Consistency and record checks, valid handover file | No | Build Kit |
+| Container image builds | No | Build Kit |
+| Migrations apply to a throwaway test database | No | Build Kit |
+| Merge, and saying whether the merge puts the change live | No | Build Kit |
+| Preview of a pull request on the host | Yes | Host Kit (Build Kit asks and reads the answer) |
+| Deploy on merge, including a deploy workflow in the repository | Yes | Host Kit |
+| Migrations on the live database | Yes | Host Kit |
+| Live health, rollback, backups, access | Yes | Host Kit |
+
+Build Kit points to Host Kit without requiring it. A project whose existing
+hosting deploys on merge keeps working without Host Kit. Build Kit reports
+what the available hosting evidence establishes and leaves gaps unverified.
 
 ### The kit builds deployable, shared tools
 

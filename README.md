@@ -22,6 +22,8 @@ The kit suits team leads, operations staff, analysts, product managers and found
 
 [AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), a separate companion kit, helps you choose a host, puts the application live in accounts you or your organisation control and helps you operate it. It is in beta, so its commands and file formats may change. When you approve a merge, AI Build Kit reads Host Kit's host record to report whether the merge puts the change live.
 
+See [where Build Kit stops and Host Kit starts](docs/PHILOSOPHY.md#where-build-kit-stops-and-host-kit-starts) for the ownership table, including checks before a merge and work that needs the host.
+
 Follow the walkthrough for [building a new tool](https://gwpicard.github.io/ai-build-kit/new-tool/) or [bringing in an existing tool](https://gwpicard.github.io/ai-build-kit/existing-tool/). Each shows which kit to use and where you review changes.
 
 ## Commands
@@ -37,9 +39,9 @@ which earlier releases of this kit supplied, now belongs to Host Kit. Use the
 update report to find an old copy before removing it, then follow the
 [Host Kit installation routes](.agents/skills/live-copy/references/host-route.md).
 
-AI Build Kit 2 needs AI Host Kit 1.2.0 or later. It reads the host record
-format that Host Kit 1.2.0 publishes, so review a later Host Kit release before
-updating to it.
+To use the Host Kit integration, AI Build Kit 2 needs AI Host Kit 1.2.0 or
+later. It reads the host record format that Host Kit 1.2.0 publishes, so review
+a later Host Kit release before updating to it.
 
 ## Install
 
