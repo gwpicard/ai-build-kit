@@ -396,8 +396,10 @@ jobs, repository gate and call to `run-all.sh`.
 
 The starter's browser checks choose a free local port. Set `PORT` to choose
 one explicitly; the checks refuse to reuse a server already listening there.
-The Python mutation rehearsal first runs a small independent baseline with
-the mutation tool. If that tool is missing or cannot run, the rehearsal reports
+The Python mutation rehearsal creates an isolated CPython 3.12 environment
+with the [supported test tools](COMPATIBILITY.md#python-test-strength), then runs
+a small independent baseline and requires both breakages to be caught. If
+those tools are missing or cannot run, the rehearsal reports
 "could not run here" with the reason and still runs its JavaScript cases.
 Once the tool passes that baseline, faults in the kit's mutation check remain
 failures.

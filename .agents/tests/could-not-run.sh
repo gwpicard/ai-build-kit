@@ -105,8 +105,70 @@ grep -q '0 failed; 1 could not run' "$WORK/out" || fail "the missing mutation to
 grep -q 'b-unavailable: Python mutation checks could not run here:' "$WORK/out" || fail "the suite lost the mutation prerequisite reason"
 printf '#!/bin/sh\nexit 0\n' > "$WORK/mutmut"
 run python3 "$PROBE" "$WORK/mutmut"
+[ "$status" -eq 2 ] || fail "a mutation tool producing no results was counted as usable"
+grep -q 'did not report both caught breakages' "$WORK/out" || fail "missing mutation results reason"
+cat > "$WORK/mutmut" <<'STUB'
+#!/bin/sh
+if [ "$1" = results ]; then
+  printf 'shop.value.x_value__mutmut_1: killed\nshop.value.x_value__mutmut_2: killed\n'
+fi
+STUB
+run python3 "$PROBE" "$WORK/mutmut"
 [ "$status" -eq 0 ] || fail "a usable mutation tool was rejected"
 ! grep -q 'could-not-run:' "$WORK/out" || fail "a usable tool reported an incomplete check"
+
+# Exercise shipped failure handling after the independent tool probe.
+run python3 - "$ROOT" "$WORK" <<'PYTHON'
+import importlib.util
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+root, work = map(Path, sys.argv[1:])
+script = root / '.agents/skills/quality-checks/scripts/quality.py'
+spec = importlib.util.spec_from_file_location('quality', script)
+quality = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(quality)
+project = work / 'python-project'
+project.mkdir()
+(project / 'app.py').write_text('def value(n):\n    return n + 1\n')
+env = dict(os.environ, GIT_AUTHOR_NAME='R', GIT_AUTHOR_EMAIL='r@example.invalid',
+           GIT_COMMITTER_NAME='R', GIT_COMMITTER_EMAIL='r@example.invalid')
+for args in (('init', '-q'), ('add', 'app.py'), ('commit', '-qm', 'Save the starting code')):
+    subprocess.run(['git', *args], cwd=project, env=env, check=True)
+base = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=project, text=True).strip()
+(project / 'app.py').write_text('def value(n):\n    return n + 2\n')
+tool = project / '.venv/bin/mutmut'
+tool.parent.mkdir(parents=True)
+
+for case in ('unsupported', 'empty', 'crash', 'warning'):
+    tool.write_text('''#!/bin/sh
+if [ "$1" = --version ]; then
+  echo "mutmut, version VERSION"
+elif [ "$1" = run ]; then
+  RUN
+fi
+'''.replace('VERSION', '2.0.0' if case == 'unsupported' else quality.MUTMUT_VERSION)
+       .replace('RUN', {'crash': 'kill -SEGV $$',
+                        'warning': 'echo "ModuleNotFoundError: project_dependency"; echo "deprecated setting" >&2; exit 1'}.get(case, 'exit 0')))
+    tool.chmod(0o755)
+    result = subprocess.run([sys.executable, str(script), 'strength', '--base', base],
+                            cwd=project, capture_output=True, text=True)
+    reason = result.stdout
+    assert result.returncode == 2 and reason.startswith('not-checked\tstrength\t'), (case, result)
+    assert '\ntried\t' not in reason and 'Result: NOT_RUN' in result.stderr, result
+    if case == 'unsupported':
+        assert 'mutmut==' + quality.MUTMUT_VERSION in reason, reason
+    elif case == 'empty':
+        assert 'no results' in reason, reason
+    elif case == 'crash':
+        assert 'exited -11' in reason and 'tests failed' not in reason, reason
+    else:
+        assert 'project_dependency' in reason and 'deprecated setting' in reason, reason
+        assert 'tests failed' not in reason and len(reason.splitlines()) == 1, reason
+PYTHON
+[ "$status" -eq 0 ] || fail "shipped Python strength failure handling changed"
 printf '#!/bin/sh\necho "could-not-run: tool missing"\nexit 2\n' > "$TESTS/b-unavailable.sh"
 for github in false true; do
   : > "$WORK/summary"
