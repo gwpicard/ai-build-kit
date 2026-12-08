@@ -830,6 +830,12 @@ RENAMED = (
      "/shape is the command that turns an idea into a ready piece. It does everything /plan "
      "did. A saved note or shortcut that types /plan still needs changing by hand."),
 )
+def host_route():
+    with open(os.path.join(os.path.dirname(__file__), "../../live-copy/references/host-route.md"),
+              encoding="utf-8") as source:
+        return " ".join(source.read().splitlines())
+
+
 SPLIT = ("AI Build Kit now has five commands. The old hosting commands and recipes have left "
          "Build Kit; edited copies stay for review. Your current hosting keeps working as "
          "before, including deployment on merge if it did before. AI Host Kit is optional, "
@@ -894,7 +900,7 @@ def sentences(out, project):
                for f in out):
             said.append(("renamed", words))
     if legacy or retired(("setup-hosting",)):
-        words = SPLIT
+        words = SPLIT + " If you want it: " + host_route()
         if legacy:
             words += " /fix and /queue use /shape or /implement, and /sync uses /maintain."
         said.append(("kit", words))

@@ -236,7 +236,9 @@ with tempfile.TemporaryDirectory() as work:
     message = next(words for step, words in first if step == 'kit')
     assert 'AI Host Kit is optional' in message and 'hosting keeps working' in message
     assert 'deployment on merge if it did before' in message
-    assert not any(command in message for command in ('npx ', 'claude plugin ', 'install ')), message
+    # Host Kit is offered, never required: the optional wording comes before the install route.
+    assert 'If you want it:' in message, message
+    assert message.index('AI Host Kit is optional') < message.index('If you want it:') < message.index('claude plugin marketplace add'), message
     marker = older/'.ai-build-kit-maintenance'
     marker.write_text('upgrade-offered|'+upgrade['installed_version']()+'\n')
     for monthly in (False, True):
