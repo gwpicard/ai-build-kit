@@ -3,7 +3,7 @@
   "name": "ai-build-kit",
   "displayName": "AI Build Kit",
   "description": "Build and maintain the tools your team needs without writing any code.",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "author": {
     "name": "Guillaume Picard"
   },
