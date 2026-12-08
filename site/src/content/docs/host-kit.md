@@ -12,7 +12,7 @@ To use the Host Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later. R
 
 ## When a project needs it
 
-Build Kit owns the work up to and including the merge. Add Host Kit for work that needs the host's account, live secrets or live data. Build Kit points to it without requiring it: a project whose existing hosting deploys on merge keeps working without Host Kit. Host Kit can read an existing deployment on one supported route, but it cannot yet take over hosting that is already running.
+Build Kit owns the work up to and including the merge. Add Host Kit for work that needs the host's account, live secrets or live data. Build Kit points to it without requiring it: a project whose existing hosting deploys on merge keeps working without Host Kit. Wiring up, cleaning up or moving hosting that already runs belongs to Host Kit's `/setup-hosting`.
 
 ## How the two kits fit together
 

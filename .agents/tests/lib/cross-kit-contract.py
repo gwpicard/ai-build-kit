@@ -45,7 +45,19 @@ def compare(work, handover):
 
     fixtures = host / '.agents/tests/fixtures/contracts'
     read = [python, host / '.agents/tools/record_validation.py', 'handover']
-    expect([*read, handover], 0)
+    # Use Build's shared reader for config-name membership as well as schema rules.
+    expect(['node', '-e',
+            'const fs=require("node:fs"), v=require(process.argv[1]); '
+            'process.exit(v(JSON.parse(fs.readFileSync(process.argv[2]))) ? 0 : 1)',
+            ROOT / '.agents/skills/merge/scripts/handover-validator.cjs', handover], 0)
+    record = json.loads(handover.read_text())
+    retained = bool(record.get('outside_services'))
+    needs_new_reader = retained and any(field not in record for field in ('postgres', 'sign_in'))
+    needs_new_reader = needs_new_reader or (retained and 'migrate' not in record['processes'])
+    # The pinned 1.1 release must refuse the new shape rather than misread it.
+    expect([*read, handover], int(needs_new_reader))
+    if needs_new_reader:
+        print('passed: the pinned Host reader refuses retained services; a newer reader is required')
     missing = json.loads(handover.read_text())
     del missing['processes']
     sample = work / 'missing-processes.json'

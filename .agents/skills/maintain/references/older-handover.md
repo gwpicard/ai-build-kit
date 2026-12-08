@@ -23,12 +23,41 @@ The shared `handover:check` schema validator checks it before saving. It never
 replaces an existing handover, including a locally edited one.
 
 The schema cannot record an unknown required number or choice. Missing answers
-stay marked for review in the report, and no handover is saved. An authentication
-service outside the listed providers, row rules using an unsupported identity
-function, or an unsupported file interface stops the move with the exact gap.
-Shape the necessary application and data changes before trying again. Do not
-change the cross-kit schema or describe an unsupported service as email sign-in.
+stay marked for review in the report, and no handover is saved.
 
-This prepares a new deployment through AI Host Kit, which is beta. Adoption of
-existing hosting remains deferred. Keep the current services running while
-reviewing the application move.
+## Keeping an existing Supabase service
+
+A Supabase Recipe line or `supabase/` folder offers a choice: keep Supabase for
+data and sign-in. The application can keep its existing hosting without AI Host
+Kit, or use Host Kit to wire up or change that hosting. Nothing in Supabase changes. The first route covers older
+projects with a Dockerfile and a commit-reporting `/api/health` route.
+
+Choose it explicitly in the local answer file with `"route": "keep-supabase"`.
+The existing database-only route remains available with `"route": "database-only"`
+or no route field. Add a `supabase` object with reviewed `region`,
+`sign_in_redirect_paths` and `plan` answers. When both key generations occur,
+`key_names` must be `legacy` or `new`, after reviewing which the application uses.
+The report names unresolved key choice, missing Dockerfile, missing health commit
+and missing `scripts/migrate.sh` separately.
+
+On the retained-service route, public Supabase names are build settings and
+`SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY` is a runtime secret.
+The handover records project-owned migrations through `scripts/migrate.sh`.
+Auth, Storage and row rules using `auth.uid()` stay with Supabase; recognised
+Storage, Cron and Queues use adds the corresponding outside-service capability.
+Review the owner, recovery targets, redirect paths and region with the person.
+Previews stay off. Host Kit needs a reader that supports schema 1.2 outside services.
+
+For `"plan": "free"`, or a recorded Supabase Free plan, the report gives one
+notice: Free has no backups and pauses after seven days of low activity.
+It does not refuse the draft. Record the person's answer as `free_plan_answer`
+inside `supabase`, with `date` in YYYY-MM-DD form and `words` containing their
+answer. A supplied answer suppresses the warning. Applying a valid draft also
+saves that answer in `hosting/handover-decisions.json`, without replacing a
+changed decision record. Later drafts reuse the saved answer.
+
+For a database-only move, unsupported authentication, identity functions or file
+interfaces still need reviewed application and data changes through `/shape`.
+Do not describe an unsupported service as a different sign-in provider.
+Build Kit prepares the application handover; Host Kit owns work that needs the
+existing host, live secrets or live data, through its `/setup-hosting` route.

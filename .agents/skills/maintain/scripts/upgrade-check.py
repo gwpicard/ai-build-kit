@@ -1016,7 +1016,7 @@ def sentences(out, project):
                      "word of yours is kept, and I name risk areas on your open pieces. Nothing "
                      "changes until you say yes. Shall I move it?"))
     if "handover" in by:
-        said.append(("handover", "This older application has no hosting handover. I can draft its requirements from the project records, application configuration, migrations and a names-only environment inventory. Unknown answers stay open for review. The existing schema must accept the draft before it is saved; an unsupported sign-in or storage arrangement stops the move with its exact gap. This does not adopt or change the current host. Shall I prepare the draft?"))
+        said.append(("handover", "This older application has no hosting handover. I can draft its requirements from the project records, application configuration, migrations and a names-only environment inventory. Unknown answers stay open for review. The shared validator must accept the draft before it is saved. Supabase projects can explicitly choose to keep their existing data, sign-in and files; other unsupported arrangements remain named gaps. Drafting does not change the existing hosting. Shall I prepare the draft?"))
     if "access" in by:
         said.append(("access", ACCESS_WORDS))
     if "mention" in by:

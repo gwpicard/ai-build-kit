@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const validate = require('../../merge/scripts/handover-validator.cjs');
 const legacyDataFolder = 'supabase';
+const freePlanNotice = 'Supabase Free has no backups and pauses after seven days of low activity.';
 const fields = {
   tool: 'The application name and the person responsible for it.',
   image: 'The container build file needed for a new deployment.',
@@ -20,6 +21,7 @@ const fields = {
   files: 'The private file storage interface and access requirements.',
   email: 'The outbound mail transport and sender requirements.',
   jobs: 'The background work and its schedule.',
+  outside_services: 'The application services retained outside the application container, with setting names and project-owned migrations.',
 };
 function exists(file) { return fs.existsSync(file); }
 function read(root, rel) {
@@ -29,6 +31,9 @@ function read(root, rel) {
   return fs.readFileSync(file, 'utf8');
 }
 function inspect(root, answers = {}) {
+  const keepSupabase = answers.route === 'keep-supabase';
+  if (answers.route && !['keep-supabase', 'database-only'].includes(answers.route)) throw new Error('Unsupported handover route.');
+  const serviceAnswers = answers.supabase || {};
   const instructions = read(root, 'AGENTS.md');
   const plan = read(root, 'masterplan.md');
   const pkg = JSON.parse(read(root, 'package.json') || '{}');
@@ -53,7 +58,7 @@ function inspect(root, answers = {}) {
   findCapabilities(plan, 'masterplan.md');
   findCapabilities(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).join('\n'), 'package.json');
   if (typeof pkg.scripts?.worker === 'string') optionalEvidence.jobs.add('package.json');
-  for (const name of Object.keys(fields)) if (!['files', 'email', 'jobs'].includes(name)) {
+  for (const name of Object.keys(fields)) if (!['files', 'email', 'jobs', 'outside_services'].includes(name)) {
     draft[name] = null;
     reasons[name] = 'Review needed: the older records do not establish this answer.';
   }
@@ -86,6 +91,7 @@ function inspect(root, answers = {}) {
   }
   const recipe = instructions.match(/Recipe:\s*([a-z0-9._-]+)/i)?.[1];
   const gaps = [];
+  const outsideEvidence = { files: false, jobs: false };
   const majors = new Set();
   const extensions = new Set();
   let migrationsRead = false;
@@ -99,11 +105,12 @@ function inspect(root, answers = {}) {
     const major = db.match(/^major_version\s*=\s*(\d+)\s*(?:#[^\r\n]*)?$/m)?.[1];
     if (major) majors.add(Number(major));
     const auth = text.match(/^\[auth\][ \t]*(?:#[^\r\n]*)?\r?\n([\s\S]*?)(?=^\[|$(?![\s\S]))/m)?.[1] || '';
-    if (/^enabled\s*=\s*true\b/m.test(auth)) gaps.push('sign_in: the configured authentication service has no provider in the contract; staff.provider accepts only entra, google or oidc, and outsiders only email-link or none.');
+    if (!keepSupabase && /^enabled\s*=\s*true\b/m.test(auth)) gaps.push('sign_in: the configured authentication service has no provider in the contract; staff.provider accepts only entra, google or oidc, and outsiders only email-link or none.');
     const storage = text.match(/^\[storage\][ \t]*(?:#[^\r\n]*)?\r?\n([\s\S]*?)(?=^\[|$(?![\s\S]))/m)?.[1] || '';
     if (/^enabled\s*=\s*true\b/m.test(storage)) {
       optionalEvidence.files.add(config);
-      gaps.push('files.port: the configured storage service has no interface in the contract, which accepts only s3 or azure-blob.');
+      outsideEvidence.files = true;
+      if (!keepSupabase) gaps.push('files.port: the configured storage service has no interface in the contract, which accepts only s3 or azure-blob.');
     }
     const folder = path.join(root, entry.name, 'migrations');
     if (!exists(folder) || fs.lstatSync(folder).isSymbolicLink()) continue;
@@ -112,11 +119,14 @@ function inspect(root, answers = {}) {
       const sql = read(root, rel);
       sources.push(rel);
       migrationsRead = true;
+      if (keepSupabase) findCapabilities(sql, rel);
+      if (keepSupabase && /\b(?:pgmq|pg_cron)\b|\bcron\s*\.\s*(?:schedule|unschedule)\b/i.test(sql)) { outsideEvidence.jobs = true; optionalEvidence.jobs.add(rel); }
       for (const match of sql.matchAll(/\bCREATE\s+EXTENSION\s+(?:IF\s+NOT\s+EXISTS\s+)?["']?([a-z][a-z0-9_]*)["']?/gi)) extensions.add(match[1]);
-      if (/\bauth\s*\.\s*uid\s*\(/i.test(sql)) gaps.push('postgres.roles: row rules use auth.uid(); the portable role contract does not supply that identity function. Code and data changes need review first.');
+      if (!keepSupabase && /\bauth\s*\.\s*uid\s*\(/i.test(sql)) gaps.push('postgres.roles: row rules use auth.uid(); the portable role contract does not supply that identity function. Code and data changes need review first.');
       if (/\bstorage\s*\.\s*(objects|buckets)\b/i.test(sql)) {
         optionalEvidence.files.add(rel);
-        gaps.push('files.port: the current storage tables have no interface in the contract, which accepts only s3 or azure-blob.');
+        outsideEvidence.files = true;
+        if (!keepSupabase) gaps.push('files.port: the current storage tables have no interface in the contract, which accepts only s3 or azure-blob.');
       }
     }
   }
@@ -126,17 +136,21 @@ function inspect(root, answers = {}) {
     if (majors.size > 1) gaps.push('postgres.min_major: application configuration records conflicting database versions.');
   }
   const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
-  if (!answers.sign_in && deps.some(n => /(?:auth|ssr)/i.test(n))) gaps.push('sign_in: authentication dependencies need review against the supported providers before a handover can be saved.');
+  if (!keepSupabase && !answers.sign_in && deps.some(n => /(?:auth|ssr)/i.test(n))) gaps.push('sign_in: authentication dependencies need review against the supported providers before a handover can be saved.');
   // A separate names-only inventory is deliberate: opening .env would read values.
   const inventory = read(root, 'hosting/environment-names.txt');
   const names = inventory.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  let healthSource = '';
   function environmentDeclarations(folder) {
     if (!exists(path.join(root, folder))) return;
     for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
       const rel = `${folder}/${entry.name}`;
+      if (entry.name.startsWith('.env')) continue;
       if (entry.isDirectory()) environmentDeclarations(rel);
       else if (entry.isFile() && /\.[cm]?[jt]sx?$/.test(entry.name)) {
         const source = read(root, rel);
+        if (/\.storage\b/.test(source)) outsideEvidence.files = true;
+        if (/^src\/(?:app\/api\/health\/route|pages\/api\/health)\.[cm]?[jt]sx?$/.test(rel)) healthSource = source;
         const declared = [...source.matchAll(/\bprocess\.env(?:\.([A-Z][A-Z0-9_]*)|\[['"]([A-Z][A-Z0-9_]*)['"]\])/g)].map(m => m[1] || m[2]);
         if (findCapabilities(source, rel) || declared.length) sources.push(rel);
         names.push(...declared);
@@ -160,8 +174,67 @@ function inspect(root, answers = {}) {
       reasons[name] = 'Review needed: capability evidence was found in ' + [...evidence].join(', ') + '.';
     }
   }
+  const supabaseEvidence = /Recipe:\s*[a-z0-9._-]*supabase/i.test(instructions) || exists(path.join(root, legacyDataFolder));
+  const routes = supabaseEvidence ? [{ name: 'keep-supabase', explanation: 'Keep Supabase for data and sign-in. The application can keep its existing hosting without AI Host Kit. Host Kit can wire up or change that hosting if you choose it. Nothing in Supabase changes.' }] : [];
+  let freePlan = null;
+  if (keepSupabase) {
+    draft.schema_version = '1.2';
+    const provides = ['database', 'sign_in'];
+    if (outsideEvidence.files) provides.push('files');
+    if (outsideEvidence.jobs) provides.push('jobs');
+    const serviceNames = names.filter(name => /SUPABASE/.test(name));
+    const legacy = serviceNames.some(name => /(?:ANON|SERVICE_ROLE)_KEY$/.test(name));
+    const modern = serviceNames.some(name => /(?:PUBLISHABLE|SECRET)_KEY$/.test(name));
+    const chosen = serviceAnswers.key_names;
+    if (legacy && modern && !['legacy', 'new'].includes(chosen)) gaps.push('outside_services.config_names: choose legacy or new Supabase key names after reviewing application use.');
+    const configNames = serviceNames.filter(name => chosen === 'legacy' ? !/(?:PUBLISHABLE|SECRET)_KEY$/.test(name) : chosen === 'new' ? !/(?:ANON|SERVICE_ROLE)_KEY$/.test(name) : true);
+    // Unused key declarations require the person's explicit choice; their values are never read.
+    draft.config = names.filter(name => !serviceNames.includes(name) || configNames.includes(name)).map(name => {
+      const secret = /^(?:SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY)$/.test(name);
+      return { name, kind: secret ? 'secret' : /^NEXT_PUBLIC_SUPABASE_/.test(name) ? 'setting' : null,
+        phase: secret ? 'runtime' : /^NEXT_PUBLIC_SUPABASE_/.test(name) ? 'build' : null,
+        source: serviceNames.includes(name) ? 'person' : null,
+        description: 'Review this declared name; no value was read.' };
+    });
+    reasons.config = 'Supabase names are classified from the names-only declarations. Other settings still need reviewed kind, phase and source answers.';
+    draft.outside_services = [{ service: 'supabase', provides, config_names: configNames,
+      migrations: { owner: 'project', command: 'scripts/migrate.sh' },
+      sign_in_redirect_paths: serviceAnswers.sign_in_redirect_paths ?? null, recovery: 'service' }];
+    if (serviceAnswers.region !== undefined) draft.outside_services[0].region = serviceAnswers.region;
+    else gaps.push('outside_services.region: review the Supabase region against the permitted data location.');
+    if (!supabaseEvidence) gaps.push('outside_services: no Supabase Recipe line or supabase/ folder was found.');
+    if (!exists(path.join(root, 'Dockerfile'))) gaps.push('image.dockerfile: Dockerfile is missing.');
+    if (!exists(path.join(root, 'scripts/migrate.sh'))) gaps.push('outside_services.migrations.command: scripts/migrate.sh is missing.');
+    const commitName = healthSource.match(/\bprocess\.env(?:\.([A-Z][A-Z0-9_]*(?:COMMIT|SHA)[A-Z0-9_]*)|\[['"]([A-Z][A-Z0-9_]*(?:COMMIT|SHA)[A-Z0-9_]*)['"]\])/);
+    // A health declaration is evidence for review, not proof that the route works.
+    if (!healthSource || !/\bcommit\s*[:,}]/.test(healthSource) || !commitName) gaps.push('health: /api/health must report the running commit from a named environment setting.');
+    else {
+      draft.health = { path: '/api/health', checks: ['database'], commit_env: commitName[1] || commitName[2] };
+      reasons.health = 'The /api/health source declares a commit field and its environment name. Review the route before accepting it.';
+    }
+    draft.previews = { wanted: false, data: 'separate-database' };
+    reasons.previews = 'Previews stay off for the retained-service route in this release.';
+    delete draft.postgres;
+    delete draft.sign_in;
+    if (draft.processes) delete draft.processes.migrate;
+    for (const capability of ['files', 'jobs']) if (provides.includes(capability)) {
+      delete draft[capability];
+      optionalCapabilities[capability] = 'outside-service';
+    }
+    reasons.outside_services = 'The explicitly chosen route keeps the application services and their recovery with Supabase. Migration execution remains the project’s job.';
+    const recordedFree = /Supabase\s+(?:plan:\s*)?Free|Supabase plan:\s*free/i.test(plan + '\n' + instructions);
+    if (serviceAnswers.plan ? serviceAnswers.plan === 'free' : recordedFree) {
+      let answer = serviceAnswers.free_plan_answer;
+      if (answer === undefined && exists(path.join(root, 'hosting/handover-decisions.json'))) {
+        answer = JSON.parse(read(root, 'hosting/handover-decisions.json')).supabase_free?.answer;
+        sources.push('hosting/handover-decisions.json');
+      }
+      if (answer !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(answer.date || '') || !Number.isFinite(Date.parse(answer.date)) || new Date(answer.date).toISOString().slice(0, 10) !== answer.date || typeof answer.words !== 'string' || !answer.words.trim())) throw new Error('Record the person’s Free-plan answer with their words and date.');
+      freePlan = { answer: answer ? { date: answer.date, words: answer.words } : null };
+    }
+  }
   for (const [name, value] of Object.entries(answers)) {
-    if (name === 'schema_version') continue;
+    if (['schema_version', 'route', 'supabase'].includes(name)) continue;
     if (!Object.hasOwn(fields, name)) throw new Error('The answer file contains an unsupported field.');
     draft[name] = value;
     reasons[name] = 'Taken from the reviewed local answer file; check this against the application before accepting it.';
@@ -169,14 +242,24 @@ function inspect(root, answers = {}) {
   }
   if (names.length && Array.isArray(draft.config)) {
     const declared = draft.config.map(c => c.name);
-    for (const name of names) if (!declared.includes(name)) gaps.push(`config.${name}: a declared environment name has no reviewed kind, phase or source.`);
+    for (const name of names) if (!(keepSupabase && /SUPABASE/.test(name)) && !declared.includes(name)) gaps.push(`config.${name}: a declared environment name has no reviewed kind, phase or source.`);
+  }
+  if (keepSupabase) {
+    // Reviewed answers cannot override the route's prerequisites or preview limit.
+    if (draft.previews?.wanted !== false) gaps.push('previews.wanted: previews stay off while retaining Supabase.');
+    for (const capability of ['database', 'sign_in', ...(optionalCapabilities.files === 'outside-service' ? ['files'] : []), ...(optionalCapabilities.jobs === 'outside-service' ? ['jobs'] : [])]) {
+      if (!draft.outside_services?.some(service => service.service === 'supabase' && service.provides?.includes(capability))) gaps.push('outside_services.provides: an evidenced service capability is missing.');
+    }
   }
   if (draft.tool?.owner === 'Review needed') gaps.push('tool.owner: name the responsible person.');
+  // Check notice answers through the same credential-free text rule before emitting them.
+  const answerCheck = freePlan?.answer ? { ...draft, tool: { ...draft.tool, owner: freePlan.answer.words } } : null;
+  if (answerCheck && !validate(answerCheck) && validate.errors.some(error => error.instancePath.startsWith('/tool/owner'))) throw new Error('The recorded answer must contain words only, without credentials or addresses.');
   const valid = validate(draft);
   const redact = !valid && validate.errors.some(error => error.keyword === 'not' && typeof error.instancePath.split('/').slice(1).reduce((value, part) => value?.[part.replaceAll('~1', '/').replaceAll('~0', '~')], draft) === 'string');
   const errors = valid ? [] : validate.errors.map(e => `${e.instancePath || '/'}: ${e.keyword}${e.params.missingProperty ? ' ' + e.params.missingProperty : ''}`);
   const answersExplained = Object.fromEntries(Object.entries(draft).filter(([n]) => n !== 'schema_version').map(([n, value]) => [n, { value, explanation: fields[n], evidence: reasons[n] }]));
-  return { redact, status: gaps.length || errors.length ? 'review-needed' : 'valid-draft', recipe: recipe || 'No Recipe line was found.', sources, environment_names: names, optional_capabilities: optionalCapabilities, answers: answersExplained, draft, gaps: [...new Set(gaps)], validation: errors };
+  return { routes, free_plan: freePlan, redact, status: gaps.length || errors.length ? 'review-needed' : 'valid-draft', recipe: recipe || 'No Recipe line was found.', sources, environment_names: names, optional_capabilities: optionalCapabilities, answers: answersExplained, draft, gaps: [...new Set(gaps)], validation: errors };
 }
 function run(argv) {
   let apply = false, answerPath, root = '.';
@@ -203,10 +286,18 @@ function run(argv) {
   }
   if (report.validation.length) delete report.draft;
   delete report.redact;
+  report.warnings = report.free_plan && !report.free_plan.answer ? [freePlanNotice] : [];
   console.log(JSON.stringify(report, null, 2));
   if (report.status !== 'valid-draft') return 1;
   if (apply) {
     fs.mkdirSync(folder, { recursive: true });
+    if (report.free_plan?.answer) {
+      const decisions = path.join(folder, 'handover-decisions.json');
+      const record = JSON.stringify({ supabase_free: { notice: freePlanNotice, ...report.free_plan } }, null, 2) + '\n';
+      if (exists(decisions)) {
+        if (read(root, 'hosting/handover-decisions.json') !== record) throw new Error('An existing decision record needs review; nothing was overwritten.');
+      } else fs.writeFileSync(decisions, record, { flag: 'wx' });
+    }
     fs.writeFileSync(target, JSON.stringify(report.draft, null, 2) + '\n', { flag: 'wx' });
   }
   return 0;

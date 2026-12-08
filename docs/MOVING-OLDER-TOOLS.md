@@ -1,10 +1,11 @@
 # Move an older tool to AI Host Kit
 
-AI Host Kit is in beta, so its commands, file formats and hosting recipes may
-change. Its tested route is private hosting on Coolify at Hetzner, with sign-in
-by invited email. This guide prepares a new deployment while your existing host
-keeps serving users. Host Kit cannot yet take over hosting that is already
-running, and its `/setup-hosting` does not take over an older deployment.
+AI Host Kit is in beta. Build Kit prepares the application and its handover;
+Host Kit owns steps that need the host's account, live secrets or live data.
+Its `/setup-hosting` route asks whether hosting already exists, then handles
+new hosting or wiring up, cleaning up or moving the existing hosting. An app
+whose current hosting puts changes live on merge can keep that arrangement
+without installing Host Kit.
 
 Start with Build Kit's `/maintain` in the project folder. Review the kit update and
 accept the separate offer to draft the application's handover. The report explains
@@ -20,20 +21,49 @@ Check the container build, web process, database migrations, restricted database
 roles, health route, sign-in, private files and recovery requirements. Unknown
 answers need review before deploying.
 
-An older Supabase database can hold ordinary PostgreSQL tables, but the application
-may also rely on Supabase services. A Supabase data API client needs a reviewed
-replacement or an explicitly retained service dependency. Supabase sign-in needs reviewed application
-and user-account changes first. Row-level security policies, the Supabase rules that decide which rows each
-signed-in user may read and that use `auth.uid()`, need an equivalent identity
-and permission design on the new database, with tests that refuse the wrong user. Supabase Storage needs a supported private file interface, a file copy
-and permission tests. The handover schema cannot describe Supabase sign-in or
-Storage as they stand. Do not enter a different sign-in provider in the handover
-just to make it pass validation.
+## Keep Supabase for data and sign-in
+
+An older project founded with the Supabase-on-Coolify recipe can keep Supabase
+for its database, sign-in and private files. In `/maintain`, explicitly choose
+"keep Supabase" in the local answers file. The draft uses handover schema 1.2
+and records which services Supabase supplies, the setting names the application
+needs and the project's migration script. No code or data moves, and nothing
+in Supabase changes. Previews stay off for this route.
+
+Review the owner, recovery targets, region and sign-in redirect paths. A missing
+Dockerfile, a missing `/api/health` route reporting the running commit, or an
+unresolved choice between legacy and new key names remains a named gap.
+A project without a container needs an application change before this route fits.
+The [drafting reference](../.agents/skills/maintain/references/older-handover.md)
+gives the local answer-file fields.
+
+Migrations remain the project's job. The handover names `scripts/migrate.sh`;
+Host Kit asks whether migrations have been applied rather than running them.
+Supabase CLI 3 can send a bare `db push` to the local database rather than the
+hosted project. Review the script's target and check that it selects the hosted
+project before a supervised trial.
+
+Backups and restore belong to Supabase. Host Kit records this as a named gap
+that the owner accepts with their words and date. Supabase Free has no backups
+and pauses after seven days of low activity: `/maintain` gives one notice and
+records the person's answer without refusing the draft.
+
+This handover needs a Host Kit reader that supports schema 1.2 outside services.
+The currently pinned Host Kit 1.2.0 reader refuses it. Keep the existing hosting
+and services while the corresponding Host Kit support is prepared.
+
+## Move data off Supabase instead
+
+The existing database-only route remains available. Supabase sign-in, Storage
+and row rules using `auth.uid()` then need reviewed replacements. These row
+rules decide which records each signed-in user may read; a new database needs
+an equivalent identity and permission design, with tests that refuse the wrong
+user. A data API client also needs a reviewed replacement or retained dependency.
 
 Use `/shape` for those code and data changes, then `/implement` for each agreed
 piece. Preserve existing accounts and permissions until their replacement has
-been tried. A coding agent must explain the account transition, including whether
-users need a new invitation or sign-in, before you approve it.
+been tried. Explain whether users need a new invitation or sign-in before
+approving the transition. The remaining sections apply when data or hosting moves.
 
 ## Rehearse the data move
 
@@ -53,7 +83,7 @@ chosen database specialist carry out the reviewed transfer by hand.
 
 ## Verify before switching users
 
-Use Host Kit's `/setup-hosting` for the new deployment, then `/go-live` only after
+Use Host Kit's `/setup-hosting` to review the existing hosting or the proposed new deployment, then `/go-live` only after
 reviewing its proposed actions and checks. Use `/check-live` to read the running
 revision, the health of the database and worker, and the status of the latest
 backup. Check access yourself: sign in as a member and confirm that someone

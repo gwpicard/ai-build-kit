@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 596" role="img" aria-labelledby="title desc">
 <title id="title">Bring an existing tool into the kits</title>
-<desc id="desc">Choose one starting route: existing Build projects use maintain; projects new to Build use setup-ai-build-kit to adopt existing work. Both routes review application gaps, prepare a new deployment through AI Host Kit beta, and verify it before switching users. Keep the old host running. Existing-host adoption remains deferred.</desc>
+<desc id="desc">Choose one starting route: existing Build projects use maintain; projects new to Build use setup-ai-build-kit to adopt existing work. Both routes review application gaps. AI Host Kit beta handles existing or new hosting through setup-hosting. Keep the current app running while reviewing and verifying any change.</desc>
 <rect width="760" height="596" rx="20" fill="#faf8f1"/>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#514a3c"/></marker></defs>
 <g font-family="sans-serif" fill="#29271f">
@@ -19,12 +19,12 @@
 <text x="48" y="297" font-size="18">/shape and /implement reviewed code and data changes</text>
 <path d="M 380 322 V 340" stroke="#514a3c" stroke-width="2" marker-end="url(#arrow)"/>
 <rect x="28" y="348" width="704" height="110" rx="10" fill="#e8eddd" stroke="#b0ad9c"/>
-<text x="48" y="380" font-size="19" font-weight="700">AI Host Kit beta: a new deployment</text>
-<text x="48" y="409" font-size="18">/setup-hosting, then /go-live with approval</text>
-<text x="48" y="436" font-size="17">Existing-host adoption remains deferred</text>
+<text x="48" y="380" font-size="19" font-weight="700">AI Host Kit beta: existing or new hosting</text>
+<text x="48" y="409" font-size="18">/setup-hosting reviews the chosen hosting route</text>
+<text x="48" y="436" font-size="17">Keep current hosting or review a change</text>
 <path d="M 380 458 V 476" stroke="#514a3c" stroke-width="2" marker-end="url(#arrow)"/>
 <rect x="28" y="486" width="704" height="86" rx="10" fill="#e5e9ec" stroke="#b0ad9c"/>
-<text x="48" y="518" font-size="19" font-weight="700">Both kits: verify before switching users</text>
-<text x="48" y="547" font-size="18">/check-live; compare restored data and retain the old host</text>
+<text x="48" y="518" font-size="19" font-weight="700">Both kits: verify the chosen hosting</text>
+<text x="48" y="547" font-size="18">/check-live; review access, revision and recovery gaps</text>
 </g>
 </svg>
