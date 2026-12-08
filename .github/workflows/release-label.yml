@@ -20,9 +20,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: release-label-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+# No concurrency group: opening a pull request with a label sends "opened" and
+# "labeled" together, and a group cancelled one of them. Each run reads only its
+# own event and takes seconds, so every run finishes and none shows as cancelled.
 
 jobs:
   release-label:

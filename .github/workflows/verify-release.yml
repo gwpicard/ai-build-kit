@@ -80,7 +80,7 @@ jobs:
         run: |
           # Build v0 and v1 predate the split and have no Host release dependency.
           case "$VERSION" in
-            v0.*|v1.*) ;;
+            v0.*|v1.*) echo "Does not apply: $VERSION predates the split and has no Host release dependency." ;;
             *) python3 .agents/tools/check-host-record-vendor.py --published-release ;;
           esac
       - name: Validate the released source

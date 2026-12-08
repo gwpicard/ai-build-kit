@@ -46,7 +46,9 @@ Check the branch and any unsaved work before editing.
 
 One agreed, visible slice at a time, on a short-lived branch, through a pull
 request a person decides to merge. A pull request targets `main`, never
-`stable`.
+`stable`, and is opened with a release label (`feature`, `enhancement`,
+`bug`, `documentation`, `chore`, `skip-release-notes` or a `release-` label);
+`.agents/tools/check-release-label.sh` fails a pull request without one.
 
 A sentence in a skill earns its place only if a machine enforces it, a replay
 shows it changes the outcome, or it carries a judgement. PHILOSOPHY.md says how
