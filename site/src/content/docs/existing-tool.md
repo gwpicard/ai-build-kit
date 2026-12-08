@@ -37,11 +37,13 @@ Use `/setup-ai-build-kit` and choose to adopt the existing work. Walk through a 
 
 ## Review the existing host
 
-Host Kit is in beta. Its `/setup-hosting` route asks whether hosting already
-exists, then handles wiring up, cleaning up or moving that hosting, or setting
-up new hosting. Confirm the repository, running commit and whether merging a
-change puts it live. Keep unknown settings open and retain the current
-configuration until the proposed changes have been reviewed and verified.
+Host Kit is in beta. In its next release, `/setup-hosting` asks whether hosting
+already exists, then handles wiring up, cleaning up or moving that hosting, or
+setting up new hosting. The pinned Host Kit v1.2.0 can adopt only Git-backed
+Coolify applications founded with the earlier Supabase recipe. Confirm the
+repository, running commit and whether merging a change puts it live. Keep
+unknown settings open and retain the current configuration until the proposed
+changes have been reviewed and verified.
 
 A schema 1.2 handover retaining Supabase requires the corresponding Host Kit
 reader support; the currently pinned Host Kit 1.2.0 reader refuses it. Preparing

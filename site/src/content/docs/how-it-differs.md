@@ -62,7 +62,7 @@ These are instructions and tools for developers who use coding agents. The table
 
 ### Side by side
 
-Tables compare three alternatives; scroll within them on narrow screens. A specification sets required behaviour, a ticket records work, and test-first means a failing test precedes implementation. A gate blocks unmet actions. CI runs checks when code changes; evaluations measure agent behaviour.
+Each table compares three alternatives; scroll within them on narrow screens. A specification sets required behaviour, a ticket records work, and test-first means a failing test precedes implementation. A gate blocks unmet actions. CI runs checks when code changes; evaluations measure agent behaviour.
 
 <div class="comparison-table-wrap" role="region" aria-label="Comparison of AI Build Kit, Matt Pocock's skills, GitHub Spec Kit and Superpowers" tabindex="0">
 

@@ -367,10 +367,10 @@ review every difference before approving replacement. Keep local rules in
 installed and reloaded, `/maintain` uses the automatic comparison for later
 updates; a direct installer command does not run that check.
 
-The starter's backup, restore and container checks require a local Docker
-engine reached through a Unix socket. With a TCP or SSH context, use a local
-Docker context for these checks or run them on another computer with a local
-engine.
+The starter's Docker-backed checks cover the application, handover, database
+and files. They require a local Docker engine reached through a Unix socket.
+With a TCP or SSH context, use a local Docker context for these checks or run
+them on another computer with a local engine.
 
 ## Coding agent map
 
