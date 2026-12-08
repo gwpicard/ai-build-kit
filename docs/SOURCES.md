@@ -71,7 +71,7 @@ The private socket labels SDK-created resources before they reach the daemon.
 | [Semantic code clone detection study](https://arxiv.org/abs/2606.25272) | Limit the quarterly duplication check to copied code. | `.agents/skills/quality-checks/references/waste-read.md`. |
 | [ESLint ignore files](https://eslint.org/docs/latest/use/configure/ignore) | Exclude installed kit files from project linting, which checks code against style and error rules. | `.agents/skills/maintain/references/project-checks.md`, the historical Supabase starter and the current `templates/nextjs-postgres/eslint.config.mjs`. |
 | [Agentless](https://dl.acm.org/doi/full/10.1145/3715754), [LLM-guided bisection](https://arxiv.org/abs/2511.18854), [Cursor Debug Mode](https://cursor.com/blog/debug-mode), and [SWE-Doctor](https://arxiv.org/abs/2607.00990) | Reproduce a fault, identify the saved change that caused it, and remove temporary diagnostic code. | `.agents/skills/repair/references/reproduce.md`, `.agents/skills/repair/references/fixing.md`. |
-| [OneUptime's structured logging guide](https://oneuptime.com/blog/post/2026-01-25-structured-logging-best-practices/view) | Record each request’s actions in a consistent format, without sensitive content. | The earlier Build hosting recipes used this guide for request logging. The repair instructions use logs to investigate failures in `.agents/skills/repair/references/reproduce.md`. |
+| [OneUptime's structured logging guide](https://oneuptime.com/blog/post/2026-01-25-structured-logging-best-practices/view) | Record each request's actions in a consistent format, without sensitive content. | The earlier Build Kit hosting recipes used this guide for request logging. The repair instructions use logs to investigate failures in `.agents/skills/repair/references/reproduce.md`. |
 | [ImpossibleBench](https://arxiv.org/abs/2510.20270) and [tests written after code inherit its flaws](https://arxiv.org/abs/2410.21136) | Keep existing tests fixed; explain why a test changes. | `.agents/skills/setup-ai-build-kit/templates/foundation/check-tests.sh`. |
 | [Martin Fowler and Birgitta Boeckeler, Harness Engineering for Coding Agent Users](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html) | Use automated checks for testable rules and written instructions for decisions requiring judgement. | `docs/PHILOSOPHY.md`, `.agents/skills/quality-checks/SKILL.md`. |
 
@@ -90,24 +90,24 @@ The private socket labels SDK-created resources before they reach the daemon.
 | Source | Contribution | Where it is in the kit |
 |---|---|---|
 | [Geoffrey Huntley's Ralph technique](https://ghuntley.com/ralph/) and [Clayton Farr's Ralph Playbook](https://github.com/ClaytonFarr/ralph-playbook) | Use a bounded retry loop that stops and hands back after three attempts. | `.agents/skills/implement/references/running-longer.md`. |
-| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Build several pieces after an explicit decision enabling that workflow, and consult the supplier’s own documentation. | `.agents/skills/implement/references/running-longer.md`, `.agents/skills/research/SKILL.md`. |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Build several pieces after an explicit decision enabling that workflow, and consult the supplier's own documentation. | `.agents/skills/implement/references/running-longer.md`, `.agents/skills/research/SKILL.md`. |
 | [Agent Flywheel](https://agent-flywheel.com/complete-guide), by Jeffrey Emanuel | List destructive commands and distinguish written prohibitions from enforced restrictions. | `.agents/guard/blocked-commands.md`, `.agents/skills/setup-ai-build-kit/templates/foundation/guard-secrets.py`. |
 | [Carsten Jørgensen, harness engineering](https://harness-engineering.carstenj.workers.dev/) | Disable dangerous commands instead of relying on a warning. | `.agents/skills/setup-ai-build-kit/templates/foundation/claude-settings.json`, `.agents/skills/setup-ai-build-kit/references/blocked-commands.md`. |
 | [tw93/waza](https://github.com/tw93/waza) | Keep the command set small and fixed, adding capabilities to existing commands. | [.agents/tools/kit-inventory.txt](https://github.com/gwpicard/ai-build-kit/blob/main/.agents/tools/kit-inventory.txt), [.agents/tools/validate-kit.sh](https://github.com/gwpicard/ai-build-kit/blob/main/.agents/tools/validate-kit.sh). |
-| [Husky](https://github.com/typicode/husky/blob/main/index.js) and [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) | Integrate push protection with the project’s Git hook configuration and run replay conversations through codex exec. | `.agents/skills/setup-ai-build-kit/scripts/use-push-guard.sh`, [.agents/tests/replay/](https://github.com/gwpicard/ai-build-kit/tree/main/.agents/tests/replay). |
+| [Husky](https://github.com/typicode/husky/blob/main/index.js) and [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode) | Integrate push protection with the project's Git hook configuration and run replay conversations through codex exec. | `.agents/skills/setup-ai-build-kit/scripts/use-push-guard.sh`, [.agents/tests/replay/](https://github.com/gwpicard/ai-build-kit/tree/main/.agents/tests/replay). |
 | [GitHub rulesets and branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) and [branch protection API](https://docs.github.com/en/rest/branches/branch-protection) | Require the project check to pass on the main branch, including for administrators. | `.agents/skills/merge/scripts/protect-branch.py`. |
 | [GitHub CLI environment](https://cli.github.com/manual/gh_help_environment) and [Codex configuration](https://developers.openai.com/codex/config-reference/) | Give a new Codex process access to the current GitHub sign-in without changing global settings. | `.agents/skills/setup-ai-build-kit/scripts/`, `.agents/skills/setup-ai-build-kit/references/codex-github.md`. |
-| [Codex hooks](https://learn.chatgpt.com/docs/hooks) and [Git configuration](https://git-scm.com/docs/git-config#Documentation/git-config.txt-GITCONFIGCOUNT) | Check GitHub access before work begins and give Git access to the session’s sign-in. | `.agents/skills/setup-ai-build-kit/scripts/`, `.agents/skills/setup-ai-build-kit/references/codex-github.md`. |
+| [Codex hooks](https://learn.chatgpt.com/docs/hooks) and [Git configuration](https://git-scm.com/docs/git-config#Documentation/git-config.txt-GITCONFIGCOUNT) | Check GitHub access before work begins and give Git access to the session's sign-in. | `.agents/skills/setup-ai-build-kit/scripts/`, `.agents/skills/setup-ai-build-kit/references/codex-github.md`. |
 | [GitHub CLI authentication refresh](https://cli.github.com/manual/gh_auth_refresh), [authentication status](https://cli.github.com/manual/gh_auth_status), and [pull request checks](https://cli.github.com/manual/gh_pr_checks) | Request workflow permission in the person's terminal, check the active account, and treat pending checks as a separate result. | `.agents/skills/setup-ai-build-kit/scripts/workflow-upload-check.py`, `.agents/skills/setup-ai-build-kit/scripts/check-tooling.sh`, `.agents/skills/merge/scripts/merge.py`. |
 
 ## Hosting and recovery
 
 | Source | Contribution | Where it is in the kit |
 |---|---|---|
-| [coolify-devops](https://github.com/KasperHonore/coolify-devops) | Define a hosting request that the person passes to the server administrator. | The hosting request in the earlier [Build hosting release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6). |
+| [coolify-devops](https://github.com/KasperHonore/coolify-devops) | Define a hosting request that the person passes to the server administrator. | The hosting request in the earlier [Build Kit hosting release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6). |
 | [Google's SRE book](https://sre.google/sre-book/table-of-contents/), [DORA delivery metrics](https://dora.dev/guides/dora-metrics/), and [Continuous Delivery](https://continuousdelivery.com/) | Treat recovery as a separate step and check the live copy after a release. | `.agents/skills/live-copy/SKILL.md`, `.agents/skills/merge/scripts/merge.py`. |
-| [BoringStack](https://boringstack.xyz/) and [Boring Stack](https://boringstack.org/) | Use a short menu of proven defaults and treat an empty project as a normal start. | The retired Build hosting recipes, `.agents/skills/setup-ai-build-kit/references/completion-report.md`. |
-| [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar) | Review tools on a fixed cycle and date each review. | [Quarterly maintenance](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/maintain/references/quarterly.md). |
+| [BoringStack](https://boringstack.xyz/) and [Boring Stack](https://boringstack.org/) | Use a short menu of proven defaults and treat an empty project as a normal start. | The retired Build Kit hosting recipes, `.agents/skills/setup-ai-build-kit/references/completion-report.md`. |
+| [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar) | Review tools on a fixed cycle and date each review. | [Quarterly maintenance](https://github.com/gwpicard/ai-build-kit/blob/main/.agents/skills/maintain/references/quarterly.md). |
 | [Intercom, The Safety of Speed](https://www.intercom.com/blog/the-safety-of-speed-shipping-code-at-intercom) | Plan rollback explicitly and keep changes small. | `.agents/skills/live-copy/SKILL.md`, `.agents/skills/build-piece/references/build-limits.md`. |
 | [OpenAI, harness engineering](https://www.infoq.com/news/2026/02/openai-harness-engineering-codex/) | Review documentation for descriptions that no longer match the code. | `.agents/skills/quality-checks/references/document-read.md`. |
 
@@ -144,27 +144,27 @@ Copyright © 2023 W3C®. This software or document includes material copied from
 
 ## Project checks in CI
 
-References to the earlier hosting recipes in this register preserve their sources and licences. Their files and dated proofs remain in the corresponding public Build releases.
+References to the earlier hosting recipes in this register preserve their sources and licences. Their files and dated proofs remain in the corresponding public Build Kit releases.
 
 The earlier Supabase database check's service exclusions, bootstrap settings and registry choice
 follow the [pinned CLI's implementation](https://github.com/supabase/cli/tree/v2.117.0/apps/cli/src/commands/start).
-The [archived Build release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6) contains the original shared stack evidence in its Supabase recipe.
+The [archived Build Kit release](https://github.com/gwpicard/ai-build-kit/releases/tag/v1.2.6) contains the original shared stack evidence in its Supabase recipe.
 
 [GitHub's branch protection guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
 warns that job names must be unique across workflows. The portable starter reports
-`build-check` beside the foundation’s `project-check`. Existing projects keep
+`build-check` beside the foundation's `project-check`. Existing projects keep
 their required check names until the change has been rehearsed.
 
 ## Portable hosting handover
 
 AI Host Kit's host record schema is vendored unchanged
-from its [published contracts](https://github.com/gwpicard/ai-host-kit/tree/v1.0.0/contracts).
+from its [published contracts](https://github.com/gwpicard/ai-host-kit/tree/v1.2.0/contracts).
 The merge reader follows its value-free diagnostics, timestamp validation and
-obvious-secret scan. The [pin](../.agents/skills/merge/contracts/ai-host-kit/upstream.json)
+obvious-secret scan. The [pin](https://github.com/gwpicard/ai-build-kit/blob/main/.agents/skills/merge/contracts/ai-host-kit/upstream.json)
 records the schema's origin and byte fingerprints. The local suite checks
 those fingerprints without fetching upstream.
 
-The [handover schema](../hosting/handover.schema.json) starts from AI Host Kit's
+The [handover schema](https://github.com/gwpicard/ai-build-kit/blob/main/hosting/handover.schema.json) starts from AI Host Kit's
 [provisional draft](https://github.com/gwpicard/ai-host-kit/blob/a7a16e9/contracts/provisional-ai-build-kit/handover.schema.json).
 AI Build Kit owns the adopted contract. The adoption closes descriptive secret
 entries, constrains references and defines the four requests beside the schema.
@@ -179,9 +179,9 @@ The host-record reader ships an Ajv [standalone validator](https://ajv.js.org/st
 bundled with its runtime helper so project dependencies cannot change validation.
 
 The older-application draft uses the same AJV-generated handover validator as
-the PostgreSQL starter. Its generated file retains AJV’s included MIT licence.
+the PostgreSQL starter. Its generated file retains AJV's included MIT licence.
 The migration workflow is original work.
 
 The journey diagrams in `site/public/journeys/` are original SVG drawings,
-covered by this repository’s licence. They use no borrowed artwork or diagram
+covered by this repository's licence. They use no borrowed artwork or diagram
 library. Their text alternatives live with the two journey pages.

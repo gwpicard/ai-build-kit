@@ -40,3 +40,7 @@ belong to their own vendors. A problem in Claude Code, Codex, Cursor, Gemini
 CLI, GitHub Copilot, GitHub, or a service your project uses should go to that
 vendor. If the kit tells people to use one of them in an unsafe way, that part
 is ours.
+
+AI Host Kit is a separate project with its own repository. Report a problem in
+it there; if this kit tells people to use AI Host Kit in an unsafe way, that
+part is ours.

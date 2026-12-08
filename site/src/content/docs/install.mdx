@@ -5,15 +5,15 @@ draft: false
 tableOfContents: false
 ---
 
-Open a terminal in your tool’s project folder, either a new empty folder or one that already contains code. A terminal lets you run commands on your computer. Choose your coding agent below.
+Open a terminal in your tool's project folder, either a new empty folder or one that already contains code. A terminal lets you run commands on your computer. Choose your coding agent below.
 
 ## Before you start
 
 You need Git, Python 3 and the GitHub CLI (`gh`), the command-line tool for GitHub. Sign in to `gh` before setup. The shared installer uses `npx` and requires Node.js 22.20 or newer and npm. The setup script checks Git, Python 3, GitHub sign-in and access to the project repository and its issues, where the work list lives.
 
-The local PostgreSQL starter uses Docker for its database and integration checks. Use a local Docker Engine.
+If you build on the kit's starter, a ready-made web application with a PostgreSQL database, install Docker on this computer. The starter uses it for its database and for its integration, backup and restore checks. These checks need a Docker engine running on this computer; a remote engine reached over TCP or SSH is not supported.
 
-The kit has five commands: `/setup-ai-build-kit`, `/shape`, `/implement`, `/maintain` and `/what-now`. See [supported agents](/ai-build-kit/agents/) for the evidence behind each agent’s support grade.
+The kit has five commands: `/setup-ai-build-kit`, `/shape`, `/implement`, `/maintain` and `/what-now`. See [supported agents](/ai-build-kit/agents/) for the evidence behind each agent's support grade.
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 

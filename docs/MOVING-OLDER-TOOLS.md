@@ -1,10 +1,12 @@
 # Move an older tool to AI Host Kit
 
-AI Host Kit is beta. This guide prepares a new deployment while your existing
-host keeps serving users. Host adoption of existing hosting remains deferred;
-`/setup-hosting` does not take over an older deployment.
+AI Host Kit is in beta, so its commands, file formats and hosting recipes may
+change. Its tested route is private hosting on Coolify at Hetzner, with sign-in
+by invited email. This guide prepares a new deployment while your existing host
+keeps serving users. Host Kit cannot yet take over hosting that is already
+running, and its `/setup-hosting` does not take over an older deployment.
 
-Start with Build's `/maintain` in the project folder. Review the kit update and
+Start with Build Kit's `/maintain` in the project folder. Review the kit update and
 accept the separate offer to draft the application's handover. The report explains
 each answer and marks what needs review. Keep the Recipe line and existing
 configuration until the move is verified. A valid handover describes requirements;
@@ -13,7 +15,7 @@ it does not prove that the new deployment works.
 ## Check whether the application can move
 
 A tool can move directly only when its application already meets the portable
-handover contract and the selected published Host recipe supports its requirements.
+handover contract and the hosting recipe you choose in Host Kit supports its requirements.
 Check the container build, web process, database migrations, restricted database
 roles, health route, sign-in, private files and recovery requirements. Unknown
 answers need review before deploying.
@@ -21,11 +23,12 @@ answers need review before deploying.
 An older Supabase database can hold ordinary PostgreSQL tables, but the application
 may also rely on Supabase services. A Supabase data API client needs a reviewed
 replacement or an explicitly retained service dependency. Supabase sign-in needs reviewed application
-and user-account changes first. Row rules using `auth.uid()` need an equivalent
-identity and permission design on the new database, with tests that refuse the
-wrong user. Supabase Storage needs a supported private file interface, a file copy
+and user-account changes first. Row-level security policies, the Supabase rules that decide which rows each
+signed-in user may read and that use `auth.uid()`, need an equivalent identity
+and permission design on the new database, with tests that refuse the wrong user. Supabase Storage needs a supported private file interface, a file copy
 and permission tests. The handover schema cannot describe Supabase sign-in or
-Storage as they stand. Do not substitute another provider name to make it validate.
+Storage as they stand. Do not enter a different sign-in provider in the handover
+just to make it pass validation.
 
 Use `/shape` for those code and data changes, then `/implement` for each agreed
 piece. Preserve existing accounts and permissions until their replacement has
@@ -51,9 +54,12 @@ chosen database specialist carry out the reviewed transfer by hand.
 ## Verify before switching users
 
 Use Host Kit's `/setup-hosting` for the new deployment, then `/go-live` only after
-reviewing its proposed actions and checks. Use `/check-live` to check the running
-revision, entry and refusal of access, and the recovery evidence. Keep the old
-host running until the new deployment and restored data have been verified.
+reviewing its proposed actions and checks. Use `/check-live` to read the running
+revision, the health of the database and worker, and the status of the latest
+backup. Check access yourself: sign in as a member and confirm that someone
+outside the team is refused. Ask Host Kit's `/change-live` for a restore
+rehearsal before you switch users. Keep the old host running until the new
+deployment and restored data have been verified.
 
 Agree a final write pause with users. Repeat the rehearsed transfer for the final
 changes, compare the data again, and switch the address only after approval.

@@ -12,7 +12,7 @@ body:
     attributes:
       label: AI Build Kit version
       description: See the VERSION file in the installed maintain skill folder.
-      placeholder: v1.0.0
+      placeholder: v2.1.0
     validations:
       required: true
   - type: dropdown

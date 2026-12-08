@@ -47,8 +47,8 @@ They learn these ideas, at the moment each one first appears:
 2. A repository: where the project and its history live.
 3. Issues: tasks they agree to do, kept with the project on GitHub.
 4. A pull request: a proposed change. They try it, then approve its merge.
-5. Going live: putting a reviewed version in front of users through the chosen host and AI Host Kit,
-   which is beta.
+5. Going live: putting a reviewed version in front of users through AI Host
+   Kit and the chosen host. AI Host Kit is in beta.
 
 The kit is not for someone who wants an app in ten minutes and never wants to
 see GitHub. A hosted builder serves them better.
@@ -80,10 +80,12 @@ kit asks "who owns this, and who takes over?" at the start, while the answer
 can still shape the tool.
 
 The focus is tools with access for people the owner names, such as a team or
-invited clients. The portable PostgreSQL starter defaults to private access
-and invited email sign-in. Host Kit's dated recipe record states which hosted
-access checks ran and what remains unverified. Google Workspace and Microsoft
-Entra routes remain experimental and unverified against real company directories.
+invited clients. A tool made with the kit's starter is private by default:
+only people the owner invites can sign in, with a link sent by email. The dated
+record Host Kit keeps for each hosting recipe says which access checks ran on a
+live host and which remain unverified. Signing in through a company's Google
+Workspace or Microsoft Entra accounts is experimental and has not been tried
+against a real company directory.
 Public-facing features are possible: the person asks for that setting, the
 agent reports its risks once, and the person records the choice. A tool that
 takes money from strangers is a public tool.
@@ -111,10 +113,11 @@ loops that make an agent's work trustworthy to a person who cannot read it.
 Three ideas run through it.
 
 Templates and recipes make it fast. Build Kit supplies the application
-starter, tests and portable handover. Host Kit pairs that handover with a
-provider recipe for deployment, access and recovery. Host admits a recipe to
-its proven menu after its recorded real run meets the acceptance checks. The
-record states the scope and gaps of that run.
+starter, tests and portable handover. A recipe is Host Kit's tested set of
+steps for one hosting provider, covering deployment, access and recovery.
+Host Kit adds a recipe to its menu only after a recorded real run meets the
+acceptance checks, and that record states what the run covered and what it
+did not.
 
 Mechanisms make it reliable. A rule that a machine can check is a hook, a
 setting, or a script. It applies where that hook, setting or script runs.
@@ -149,13 +152,13 @@ names each promise's mechanism, or marks it "none yet".
 4. Checks pass before a merge.
 5. A review matches the code it read. A review the kit cannot verify is
    recorded as unverified, in plain words.
-6. Build reports Host deployment results only when they match the tool and
-   reviewed revision. A held or failed result retains that status. Missing or
-   mismatched evidence leaves deployment unverified. Host Kit owns the required
-   hosted backup, tested restore and usable rollback checks before a live address
-   is offered. Later releases also need an earlier retained build. A provider can
-   deploy on merge, so Build reads that behaviour from the host record before
-   approval.
+6. Build Kit reports a hosting result only when it matches the tool and the
+   reviewed revision. A held or failed result keeps that status, and missing or
+   mismatched evidence leaves deployment unverified. Host Kit owns the backup,
+   tested restore and rollback checks that must pass before a live address is
+   offered, and later releases also need an earlier build to return to. Build
+   Kit cannot stop a provider that deploys on merge. It reads that behaviour
+   from the host record and reports it before the person approves the merge.
 7. An accepted risk is recorded as "accepted", never as "done".
 
 An integrity check protects the backbone. It can stop the work, and it stops it
@@ -172,16 +175,16 @@ Every project is a tool that can go live and that a team can share. Each gets
 the same ownership and maintenance protections. A repository with issues
 switched on, an agent session that can read and write those issues, and the
 local tools needed to check the application are conditions of starting.
-A script checks them and stops setup when one is missing. The person owns the
-provider accounts and grants access for hosting work.
+A script checks them and stops setup when one is missing. The kit has no
+private-only mode. The person creates the accounts; the kit never does. The person also grants access for hosting work.
 
-Build writes the application's requirements to its handover. Host Kit owns
-provider choice, deployment and operational checks. Build sends preview,
-release, logs and health requests, then checks the returned tool and, when
-requested, revision.
-A valid record alone cannot establish what is running. Missing or unsupported
-hosting evidence remains visible, and the selected Host recipe's dated record
-owns its verified scope.
+Build Kit writes the application's requirements to its handover. Host Kit helps
+the person choose a provider, and owns deployment and operational checks. Build
+Kit sends four requests to Host Kit: preview, release, logs and health. It then
+checks that the reply concerns the tool it asked about and, when the request
+names a revision, that revision. A valid record alone cannot establish what is
+running. Missing or unsupported hosting evidence remains visible, and the
+selected Host Kit recipe's dated record states its verified scope.
 
 ## Limits, told once
 
@@ -305,11 +308,11 @@ For the rule on service names, see [Keep it generic](https://github.com/gwpicard
 ## Where the kit is heading
 
 The portable PostgreSQL starter, handover renderer and separate ownership
-of Build and Host Kit are built. Their measured scope comes from the current
-checks and the selected Host recipe's dated record. Further work includes:
+of Build Kit and Host Kit are built. Their measured scope comes from the current
+checks and the selected Host Kit recipe's dated record. Further work includes:
 
 - Measured portability on more hosting providers. Standard application
-  interfaces make a move possible, but each additional Host recipe still
+  interfaces make a move possible, but each additional Host Kit recipe still
   needs its own real run. Major cloud coverage remains unverified.
 - Real company-directory trials for Microsoft Entra and Google Workspace.
   Their code paths remain experimental and unverified. Local provider tests

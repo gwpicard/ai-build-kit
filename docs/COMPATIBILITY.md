@@ -13,10 +13,10 @@ background skill loads it by name.
 
 ## Hosting compatibility
 
-Build Kit 2 needs AI Host Kit 1.2.0 or later. AI Host Kit is beta.
-Build's integration pin is the exact `v1.2.0` release, recorded in
+Build Kit 2 needs AI Host Kit 1.2.0 or later. AI Host Kit is in beta, so its commands and file formats may change.
+Build Kit's integration pin is the exact `v1.2.0` release, recorded in
 [the upstream pin](../.agents/skills/merge/contracts/ai-host-kit/upstream.json).
-Review a later Host release's compatibility before updating it.
+Review a later Host Kit release's compatibility before updating to it.
 
 ## What is installed
 
@@ -351,12 +351,10 @@ review every difference before approving replacement. Keep local rules in
 installed and reloaded, `/maintain` uses the automatic comparison for later
 updates; a direct installer command does not run that check.
 
-The v1.2.6 backup, restore and container checks also require a local Docker
+The starter's backup, restore and container checks require a local Docker
 engine reached through a Unix socket. With a TCP or SSH context, use a local
 Docker context for these checks or run them on another computer with a local
-engine. Restore leaves the project's local database running and still needs
-the default local ports, including 54322; see [live data and recovery](/ai-build-kit/live-data/)
-if a port is occupied.
+engine.
 
 ## Coding agent map
 

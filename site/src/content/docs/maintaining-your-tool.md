@@ -6,17 +6,17 @@ draft: false
 
 ## Update the kit
 
-`/maintain` checks for a published kit update and asks before installing it. The update refreshes the kit's skills and leaves your application, records and project checks in place. Updating replaces installed skill files, so keep project-specific rules in `AGENTS.md` rather than editing a kit skill.
+`/maintain` checks for a published kit update and asks before installing it. The update refreshes the kit's skills and leaves your application and records in place. It can also offer to bring the project's checks, hooks and the kit's safety rules up to date; each is offered separately, and you can decline any of them. Updating replaces installed skill files, so keep project-specific rules in `AGENTS.md` rather than editing a kit skill.
 
 Before the first update from a version older than v1.2.6, save a project checkpoint and a separate copy of the installed skills, including any plugin cache outside the project. Compare those skills with the extracted release for your installed version before replacing anything: the [first-upgrade instructions](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/COMPATIBILITY.md#first-upgrade-from-a-version-older-than-v126) give the command. Review every difference and decide which changes to keep. The automatic comparison becomes available after v1.2.6 is installed and reloaded; it cannot protect the update that first installs it.
 
-The update command depends on how you installed the kit. For the shared installer, run `npx skills@1.10.1 add gwpicard/ai-build-kit`. For the Claude Code plugin, update the marketplace and plugin with Claude's plugin commands. An Agent Plugins installation uses that agent's plugin update command. After an update, start a new session or reload the plugin where supported, then run `/maintain` again to finish the update.
+The update command depends on how you installed the kit. For the shared installer, run `npx skills@1.10.1 add gwpicard/ai-build-kit`. For the Claude Code plugin, update the marketplace and plugin with Claude's plugin commands. An installation through the [Agent Plugins format](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/COMPATIBILITY.md#choose-one-installation-route) uses that agent's own plugin update command. After an update, start a new session or reload the plugin where supported, then run `/maintain` again to finish the update.
 
 ## Visit the project
 
-Use `/maintain` after work outside the kit, before a handover or after time away. It checks the code and project records. [AI Host Kit](/ai-build-kit/host-kit/), which is beta, checks the live service.
+Use `/maintain` after work outside the kit, before a handover or after time away. It checks the project records and changes to the hosting handover. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, checks the live service.
 
-`/maintain` records the date of each monthly and quarterly pass in `.ai-build-kit-maintenance`, so you can see when the project was last checked.
+Monthly work falls due 30 days after the last monthly pass, and quarterly work 90 days after the last full pass or when you ask for a handover. You can ask for either at any time. `/maintain` records the date of each monthly and quarterly pass in `.ai-build-kit-maintenance`, so you can see when the project was last checked.
 
 If a session stopped part-way through, start with `/what-now` to see what remains unfinished.
 
@@ -30,9 +30,7 @@ If a session stopped part-way through, start with `/what-now` to see what remain
 | Hosting needs | `hosting/handover.json` |
 | Commands the agent must not run | The "Dangerous actions" section of `AGENTS.md` and the coding agent's own settings |
 
-Use `/maintain` to update installed kit skills. A kit update replaces those files.
-
-## End a tool
+## Retire a tool
 
 Before retiring a tool, `/maintain` prepares an export and reads it back, then helps you tell users. It takes access, credentials, data retention, scheduled jobs, webhooks, services, billing and repository archiving one step at a time. Before every step, it explains the effect and whether the step can be undone, then requires your approval naming that step. If you decline, it leaves that part running and listed as open.
 

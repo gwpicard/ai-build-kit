@@ -6,7 +6,7 @@ draft: false
 
 ## Project records
 
-The agent keeps project records in your repository. During setup, it creates a masterplan describing the tool’s purpose and risks; each piece records its result, decisions and risk areas. Approval records retain your words and the date in a local file in the repository’s shared Git directory. Git does not commit that file.
+The agent keeps project records in your repository. During setup, it creates a masterplan describing the tool's purpose and risks; each piece records its result, decisions and risk areas. Approval records retain your words and the date in a local file in the repository's shared Git directory. Git does not commit that file.
 
 ## Risk
 
@@ -31,4 +31,4 @@ The exact caution depends on the tool and its exposure. A risk notice explains w
 
 ## Hosting requirements and evidence
 
-Build owns `hosting/handover.json`. [AI Host Kit](/ai-build-kit/host-kit/), which is beta, writes the host record. The masterplan’s generated hosting section uses these two files. [Hosting and existing projects](/ai-build-kit/recipes/)
+Build Kit writes `hosting/handover.json`, which lists what the application needs to run. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, writes the host record, `hosting/host-record.json`, which records what it has verified about the live service. The masterplan's hosting section is generated from these two files. See [Hosting and existing projects](/ai-build-kit/recipes/).

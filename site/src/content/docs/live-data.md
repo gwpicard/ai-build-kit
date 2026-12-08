@@ -4,17 +4,18 @@ description: Understand what hosting checks do with live and local data.
 draft: false
 ---
 
-[AI Host Kit](/ai-build-kit/host-kit/), which is beta, owns live operations. Start with the tool’s `hosting/handover.json`
-and its verified host record. Build requests evidence for the commit being
-reviewed. A held release or failed rehearsal keeps its reason.
+Live data is the information your tool holds once people use it. Build Kit never touches it. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, runs the live service in your accounts. Build Kit only asks Host Kit for evidence about a particular commit: a preview, a health check, recent logs or a release check. It then reports what came back, and keeps the reason for any result that was held, failed or unavailable.
+
+Both kits start from the tool's `hosting/handover.json`, which says how much recent work you could lose and how long you could wait for a restore, and from the host record, `hosting/host-record.json`, which holds what Host Kit has verified. [Hosting and existing projects](/ai-build-kit/recipes/) explains both files.
 
 ## Restore check
 
-Read the dated restore drill in the host record. Record missing evidence as
-unknown. Host Kit handles backup, restore and rollback in the owner’s accounts.
+A backup protects you only once a restore from it has been tried. The host record keeps the date of the last backup check and the last restore drill. If either is missing, treat recovery as unverified, not as passed. Host Kit's `/change-live` can rehearse a restore from a saved backup on your own computer and reports the recovered database row, the recovered file and the time taken. The rehearsal does not touch the live service and cannot show when a hosted backup ran. Recovering live data is a separate step that needs your approval.
 
 ## Previews
 
-Use an isolated database for a preview. The corresponding Host Kit request names
-the tool, commit and migration intent. Confirm which commit was served before
-approving the change. [Hosting and existing projects](/ai-build-kit/recipes/)
+A preview shows a proposed change before you approve its merge. It uses its own database, which starts empty, so it never reads or changes live data. Build Kit's request names the tool, branch and commit, and whether the change carries a database migration. Check which commit the preview served before you approve the change. A release that migrates the database also needs Host Kit's rehearsal on a fresh copy of the live data, and a failed or unavailable rehearsal holds the merge.
+
+## Limits and service terms
+
+The checks provide evidence about the tool, but do not establish that it is safe for every purpose. The kit cannot replace a professional developer or provide legal, medical, financial or security advice. You use the kit and its output at your own risk. The terms of the services you run the tool on, such as a host or database plan, are between you and those services. You are responsible for reading and following them.

@@ -14,7 +14,7 @@ Commands:
 - `/setup-ai-build-kit` prepares a project for work.
 - `/shape` turns a request or fault into a ready piece of work.
 - `/implement` builds a ready piece and asks for approval before merging by default.
-- `/maintain` checks the project's records and running tool, and runs maintenance when due.
+- `/maintain` checks the project's records and hosting handover, and runs maintenance when due.
 - `/what-now` reports the project's status and what to do next.
 
 ## Site
@@ -32,6 +32,6 @@ Commands:
 - [Licence](https://github.com/gwpicard/ai-build-kit/blob/stable/LICENSE): MIT.
 - [Releases](https://github.com/gwpicard/ai-build-kit/releases): numbered versions with notes.
 
-AI Host Kit is beta.
+## Hosting
 
-AI Host Kit owns hosting setup and live operations. The older Build Kit hosted recipes remain in the history of the released kit.
+- [AI Host Kit](https://github.com/gwpicard/ai-host-kit): the separate companion kit that owns hosting setup and live operations. It is in beta, so its commands and file formats may change. AI Build Kit 2 needs AI Host Kit 1.2.0 or later. Releases of AI Build Kit before version 2 shipped their own hosting recipes, which remain in those releases.

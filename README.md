@@ -13,13 +13,12 @@ The kit suits team leads, operations staff, analysts, product managers and found
 
 ## Why this kit
 
-You own the application, its repository and its development history. Each
-piece starts with an agreed purpose and ends with a review and a check you
-can try. New web tools use the portable PostgreSQL starter. Its handover
-records the processes, access and recovery the application needs.
+- You own the application, its repository and its development history.
+- Each piece of work starts with written "Done when" criteria, which you use to judge the result when you try it.
+- Before the kit merges a change, scripts and a reviewer agent check it. By default you then try the change, and the merge script rejects the merge until your approval is recorded.
+- New web tools start from a PostgreSQL application starter that does not depend on one host. Its handover file, `hosting/handover.json`, records the processes, access and recovery the application needs.
 
-[AI Host Kit](https://github.com/gwpicard/ai-host-kit) owns choosing a host, deploying the application and operating
-the live tool. Build reads its records for decisions about a merge.
+[AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), a separate companion kit, helps you choose a host, puts the application live and helps you operate the live tool. It is in beta, so its commands and file formats may change. When you approve a merge, AI Build Kit reads Host Kit's host record to report whether the merge puts the change live.
 
 Follow the walkthrough for [building a new tool](https://gwpicard.github.io/ai-build-kit/new-tool/) or [bringing in an existing tool](https://gwpicard.github.io/ai-build-kit/existing-tool/). Each shows which kit to use and where you review changes.
 
@@ -28,16 +27,17 @@ Follow the walkthrough for [building a new tool](https://gwpicard.github.io/ai-b
 - `/setup-ai-build-kit` prepares a project for work.
 - `/shape` turns a request or fault into a ready piece of work.
 - `/implement` builds a ready piece and, by default, asks for your approval before merging it into the main project.
-- `/maintain` checks the project's code and records, and runs maintenance when it is due.
+- `/maintain` checks the project's records and hosting handover, and runs maintenance when it is due.
 - `/what-now` reports the project's status and what to do next.
 
-Existing projects can keep their current hosting. The former Build command
-`/setup-hosting` belongs to Host Kit. Use the update report to identify
-old Build copies before removing one. Host Kit is beta; follow the
+Existing projects can keep their current hosting. The `/setup-hosting` command,
+which earlier releases of this kit supplied, now belongs to Host Kit. Use the
+update report to find an old copy before removing it, then follow the
 [Host Kit installation routes](.agents/skills/live-copy/references/host-route.md).
 
-Build Kit 2 needs AI Host Kit 1.2.0 or later. The integration pin is the exact
-`v1.2.0` release.
+AI Build Kit 2 needs AI Host Kit 1.2.0 or later. It reads the host record
+format that Host Kit 1.2.0 publishes, so review a later Host Kit release before
+updating to it.
 
 ## Install
 
