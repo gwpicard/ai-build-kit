@@ -5,7 +5,7 @@
 [![Licence: MIT](https://img.shields.io/github/license/gwpicard/ai-build-kit)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/gwpicard/ai-build-kit)](https://github.com/gwpicard/ai-build-kit/releases/latest)
 
-**Build and maintain the tools your team needs with a coding agent, without writing any code.**
+**Build and maintain the tools your team needs without writing any code.**
 
 AI Build Kit gives a coding agent such as Claude Code or Codex (an AI assistant that writes software) five commands and a set of checks. You describe what the tool should do, the agent builds it one agreed piece at a time, and by default you try each change before you approve its merge. You do not need to read the code to review the work or keep the tool healthy.
 

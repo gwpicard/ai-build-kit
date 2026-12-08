@@ -8,7 +8,7 @@ export default defineConfig({
   integrations: [starlight({
     title: 'AI Build Kit',
     logo: { dark: './src/assets/mark-line-dark.svg', light: './src/assets/mark-line-light.svg', alt: '' },
-    description: 'Build and maintain the tools your team needs with a coding agent, without writing any code.',
+    description: 'Build and maintain the tools your team needs without writing any code.',
     components: {
       PageSidebar: './src/components/PageSidebar.astro',
       PageTitle: './src/components/PageTitle.astro',

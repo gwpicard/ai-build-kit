@@ -9,7 +9,7 @@
     {
       "name": "ai-build-kit",
       "source": "./",
-      "description": "Build and maintain the tools your team needs with a coding agent, without writing any code.",
+      "description": "Build and maintain the tools your team needs without writing any code.",
       "license": "MIT",
       "category": "productivity",
       "tags": [
