@@ -6,7 +6,7 @@ draft: false
 
 import WorkflowMap from '../../components/WorkflowMap.astro';
 
-Setup comes first. For each piece, you and the agent agree scope, it builds the change, a reviewer checks it, and you decide whether to merge. [AI Host Kit](/ai-build-kit/host-kit/), which is beta, handles hosting.
+Setup comes first. For each piece, you and the agent agree scope, it builds the change, a reviewer checks it, and you decide whether to merge. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, handles hosting.
 
 <WorkflowMap />
 
@@ -14,7 +14,7 @@ Setup comes first. For each piece, you and the agent agree scope, it builds the 
 
 ### Set up a project
 
-**What happens:** In the founding interview, you describe the tool, its users, work and risks. The agent records its purpose and risks in the masterplan, creates the first GitHub issues and saves a local checkpoint. Before it opens the issues, it names the repository and says whether it is public. On a public repository it warns that the plan will be readable by anyone, then carries on unless you ask it to stop; issues already opened stay readable.
+**What happens:** In the founding interview, you describe the tool, its users, work and risks. The agent records its purpose and risks in the masterplan (the project's written plan), creates the first GitHub issues and saves a local checkpoint. Before it opens the issues, it names the repository and says whether it is public. On a public repository it warns that the plan will be readable by anyone, then carries on unless you ask it to stop; issues already opened stay readable.
 
 See the [setup instructions](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/setup-ai-build-kit/SKILL.md).
 
@@ -43,7 +43,7 @@ See the [implementation instructions](https://github.com/gwpicard/ai-build-kit/b
 
 ### Review the change
 
-**What happens:** A reviewer agent assesses the change and evidence in a separate session, without the builder’s conversation history.
+**What happens:** A reviewer agent assesses the change and evidence in a separate session, without the builder's conversation history.
 
 See the [review instructions](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/second-opinion/SKILL.md).
 
@@ -63,10 +63,9 @@ See the [merge instructions](https://github.com/gwpicard/ai-build-kit/blob/stabl
 
 ### Hand the tool to AI Host Kit
 
-Build records what the application requires in `hosting/handover.json`.
-[AI Host Kit](/ai-build-kit/host-kit/) owns the live service and returns its checks. The host record
-says whether merging changes the live tool.
-See the [handover guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/HOSTING.md) and [hosting walkthrough](/ai-build-kit/new-tool/).
+**What happens:** Build Kit records what the application requires in `hosting/handover.json`. [AI Host Kit](/ai-build-kit/host-kit/) runs the live service, returns its checks and writes the host record, which says whether merging changes the live tool. See [Hosting and existing projects](/ai-build-kit/recipes/) and the [walkthrough for a new tool](/ai-build-kit/new-tool/).
+
+**What you decide:** You decide whether and where to host the tool, and approve each hosting step in Host Kit.
 
 ### Maintain the project
 

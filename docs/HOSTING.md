@@ -1,23 +1,54 @@
-AI Build Kit records what the application needs in `hosting/handover.json`.
-AI Host Kit chooses a hosting arrangement with the owner and records what it
-can verify. The Build merge flow uses that record to explain whether a merge
-can put a change live. The former Build command `/setup-hosting` belongs to
-[AI Host Kit](https://github.com/gwpicard/ai-host-kit).
+AI Build Kit builds and maintains the application. Its companion,
+[AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), helps you
+choose where the application runs, puts it live in accounts you or your
+organisation control, and helps you look after it there. Host Kit is in beta,
+so its commands, file formats and hosting recipes may change. Build Kit 2 needs
+AI Host Kit 1.2.0 or later.
 
-For an existing tool, keep the application, database, authentication settings,
-storage and deployment configuration in place. Review the old Recipe line and
-the application’s actual requirements before accepting a handover. Review the
-new host record before changing deployment or access.
+## How the two kits share hosting
 
-A project may still require its old `recipe-check` CI job. Add the new
-`build-check` job, run both on the same pull request, then have the branch
-administrator change the required check. Remove the old job after confirming
-the updated protection accepts the new one.
+The two kits pass information through two files in the project.
 
-Earlier Build releases retain the original recipes, licences and their dated
-evidence. Use the version recorded by the project to read its own release.
-[Build releases](https://github.com/gwpicard/ai-build-kit/releases)
+- The handover, `hosting/handover.json`, is written by Build Kit. It describes
+  what the application needs in order to run: its processes, the names of the
+  settings it reads (never their values), its database, how people sign in,
+  who may reach it, and how much recent work and how many hours without the
+  tool the team can accept.
+- The host record, `hosting/host-record.json`, is written by Host Kit. It
+  records what Host Kit has verified: the live address, whether merging a
+  change deploys it, the earlier releases it can return to, the dates of the
+  last backup check and restore drill, and the gaps that remain open.
 
-To prepare an older application for a new deployment, follow the
-[move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md). AI Host Kit is beta. Adoption of existing
-hosting remains deferred.
+When you are asked to approve a merge, Build Kit reads the host record and
+reports whether the merge will put the change live. If the record is missing
+or invalid, it reports that deployment is unverified.
+
+The `/setup-hosting` command belonged to Build Kit in earlier releases. It now
+belongs to Host Kit.
+
+## Projects that began with an earlier release
+
+Keep the application, database, sign-in settings, file storage and deployment
+configuration where they are. Earlier releases recorded the hosting choice on a
+Recipe line in the project's `AGENTS.md`. A recipe was the fixed pairing of
+technology and host that those releases supported. Before you accept a handover
+drafted for an older project, compare it with the Recipe line and with what the
+application actually needs. Review the new host record before changing
+deployment or access.
+
+An older project may require a GitHub check called `recipe-check` before a
+merge. The current starter names its check `build-check`. To change over, add
+the `build-check` job and run both on the same pull request. Then ask whoever
+administers the repository to make `build-check` the required check. Remove the
+old job only after confirming that the updated protection accepts the new one.
+
+Earlier releases keep the original recipes, their licences and their dated
+evidence. Use the version your project records to find its own release among
+the [AI Build Kit releases](https://github.com/gwpicard/ai-build-kit/releases).
+
+## Moving an older application
+
+To prepare an older application for a new deployment while the existing one
+keeps serving users, follow the
+[move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md).
+Host Kit cannot yet take over hosting that is already running.

@@ -21,7 +21,7 @@
       {
         "script": "use-push-guard.sh",
         "path": ".agents/skills/setup-ai-build-kit/scripts/use-push-guard.sh",
-        "description": "The agent enables Git’s pre-push hook, which blocks direct pushes to the main branch. An agent can bypass it; only Claude Code settings refuse the --no-verify bypass."
+        "description": "The agent enables Git's pre-push hook, which blocks direct pushes to the main branch. An agent can bypass it; only Claude Code settings refuse the --no-verify bypass."
       },
       {
         "script": "protect-branch.py",
@@ -177,7 +177,7 @@
       {
         "script": "env-names-added.sh",
         "path": ".agents/skills/merge/scripts/env-names-added.sh",
-        "description": "For a live project, the settings script identifies new setting names in .env.example, the example file listing the project’s required settings. The agent waits for hosting setup to confirm them before requesting a merge."
+        "description": "For a live project, the settings script identifies new setting names in .env.example, the example file listing the project's required settings. The agent waits for AI Host Kit to confirm that each one is in place on the host before requesting a merge."
       }
     ],
     "person_decides": "By default, you tell the agent in conversation to merge the named pull request, and it records your words and the date. Automatic merging requires your explicit decision and recorded limits.",
@@ -187,7 +187,7 @@
     "id": "maintain",
     "title": "Maintain the project",
     "checks_anchor": "maintain-the-project",
-    "summary": "The agent checks project records and the live copy (the running tool on its host), then runs monthly or quarterly upkeep when due.",
+    "summary": "The agent checks project records and changes to the hosting handover, then runs monthly or quarterly upkeep when due. Questions about the running tool go to Host Kit's /check-live.",
     "command": "/maintain",
     "skills": [
       "live-copy",

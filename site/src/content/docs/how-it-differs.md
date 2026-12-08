@@ -4,25 +4,25 @@ description: Compare AI Build Kit with hosted app builders, coding-agent skills 
 draft: false
 ---
 
-This comparison uses each tool’s public documentation and repository, read on 20 October 2026.
+This comparison uses each tool's public documentation and repository, read on 20 October 2026.
 
 ## At a glance
 
 This page compares AI Build Kit with three kinds of tool:
 
 - **Hosted app builders**, such as Replit, Lovable, Base44, Bolt.new and v0, let you describe an app in chat, then build and host it on their platforms.
-- **Skill sets and methods for coding agents**, such as Matt Pocock’s skills, Spec Kit, Superpowers, Addy Osmani’s agent skills and BMad Method, add instructions and tools to agents such as Claude Code or Codex. Most are published on GitHub and intended for developers.
+- **Skill sets and methods for coding agents**, such as Matt Pocock's skills, Spec Kit, Superpowers, Addy Osmani's agent skills and BMad Method, add instructions and tools to agents such as Claude Code or Codex. Most are published on GitHub and intended for developers.
 - **Development environments**, represented here by Kiro, include their own coding agent.
 
-AI Build Kit belongs to the skills group. It is designed for people who do not read code and includes steps for setting up and maintaining a live copy.
+AI Build Kit belongs to the skills group. It is designed for people who do not read code. It records what the application needs to run and leaves hosting to its companion, AI Host Kit.
 
-AI Build Kit combines project records, application checks and a reviewed merge. [AI Host Kit](/ai-build-kit/host-kit/), which is beta, owns choosing a host and running the application. [Hosting and existing projects](/ai-build-kit/recipes/)
+AI Build Kit combines project records, application checks and a reviewed merge. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, helps you choose a host and runs the application. See [Hosting and existing projects](/ai-build-kit/recipes/).
 
 ## Hosted app builders
 
 These builders produce a hosted app in a browser, often within minutes and without setup: [Replit](https://docs.replit.com/replitai/agent), [Lovable](https://docs.lovable.dev/introduction/welcome), [Base44](https://docs.base44.com), [Bolt.new](https://support.bolt.new) and [v0](https://v0.app/docs). AI Build Kit takes longer because it requires GitHub, a coding agent and a project setup. It provides checks before merge, a risk record, a hosting handover and maintenance ([checks](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/quality-checks/SKILL.md), [risk record](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/fit-check/SKILL.md), [hosting handover](/ai-build-kit/recipes/), [maintenance](https://github.com/gwpicard/ai-build-kit/blob/stable/.agents/skills/maintain/SKILL.md)).
 
-The tables compare AI Build Kit with five hosted builders. Documentation gaps, including account ownership and data migration details, are marked unconfirmed.
+The tables compare AI Build Kit with five hosted builders. Documentation gaps, including account ownership and data migration details, are marked "not confirmed".
 
 <div class="comparison-table-wrap" role="region" aria-label="AI Build Kit, Replit, Lovable and Base44 hosted app builder comparison" tabindex="0">
 
