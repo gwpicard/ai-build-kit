@@ -10,7 +10,7 @@ const {spawnSync} = require('node:child_process');
 const root = process.argv[2];
 const writer = path.join(root,'.agents/skills/maintain/scripts/draft-handover.cjs');
 const validate = require(path.join(root,'.agents/skills/merge/scripts/handover-validator.cjs'));
-const work = fs.mkdtempSync('/private/tmp/outside-service-handover-');
+const work = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'outside-service-handover-'));
 try {
   const project = path.join(work,'older-copy');
   const write = (rel,text) => {const target=path.join(project,rel);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,text);};
