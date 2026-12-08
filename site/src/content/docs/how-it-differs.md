@@ -14,7 +14,7 @@ This page compares AI Build Kit with three kinds of tool:
 - **Skill sets and methods for coding agents**, such as Matt Pocock's skills, Spec Kit, Superpowers, Addy Osmani's agent skills and BMad Method, add instructions and tools to agents such as Claude Code or Codex. Most are published on GitHub and intended for developers.
 - **Development environments**, represented here by Kiro, include their own coding agent.
 
-AI Build Kit belongs to the skills group. It is designed for people who do not read code. It records what the application needs to run and leaves hosting to its companion, AI Host Kit.
+AI Build Kit belongs to the skills group, but it is designed for people who do not write code. A hosted app builder is often the quickest way to a first app, but the app runs on that platform, so what you can build and where it runs depend on the platform. Most skill sets expect you to read and judge the code. AI Build Kit aims to let a person go further than either allows: build a standard application in their GitHub account, then keep customising and maintaining it with a coding agent, without writing any code. It records what the application needs to run and leaves hosting to its companion, AI Host Kit.
 
 AI Build Kit combines project records, application checks and a reviewed merge. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, helps you choose a host and runs the application. See [Hosting and existing projects](/ai-build-kit/recipes/).
 
