@@ -34,4 +34,5 @@ Commands:
 
 ## Hosting
 
-- [AI Host Kit](https://github.com/gwpicard/ai-host-kit): the separate companion kit that owns hosting setup and live operations. It is in beta, so its commands and file formats may change. AI Build Kit 2 needs AI Host Kit 1.2.0 or later. Releases of AI Build Kit before version 2 shipped their own hosting recipes, which remain in those releases.
+- [Ownership table](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/PHILOSOPHY.md#where-build-kit-stops-and-host-kit-starts): Build Kit owns the work up to and including the merge. Host Kit owns work that needs the host's account, live secrets or live data. Existing hosting, including deployment on merge, keeps working without Host Kit.
+- [AI Host Kit](https://github.com/gwpicard/ai-host-kit): the separate companion kit that owns hosting setup and live operations. It is in beta, so its commands and file formats may change. To use the Host Kit integration, AI Build Kit 2 needs AI Host Kit 1.2.0 or later. Releases of AI Build Kit before version 2 shipped their own hosting recipes, which remain in those releases.

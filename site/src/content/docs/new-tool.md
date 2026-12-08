@@ -24,7 +24,9 @@ Build Kit writes the application's requirements to `hosting/handover.json`. Thes
 
 Use Host Kit's `/setup-hosting` to compare each hosting option with the handover. Read the trade-offs and any unknowns. Choosing a preference saves a local record. Creating paid resources is a separate step. Review the provider, region, expected cost and who will be able to connect before approving it.
 
-Use Host Kit's `/go-live` to prepare a private first deployment on a supported place. You review the image build, database changes and service start. Try signing in as a member and as someone outside the team. Before sharing an address, ask for a dated test that recovered a note and its private file from backup (Host Kit's `/change-live` runs this rehearsal), and the earlier release you could return to. Keep the rollout pending wherever recovery or access is unverified. Host Kit's [README](https://github.com/gwpicard/ai-host-kit) lists the scope it has proved.
+Build Kit checks the container image build and migrations on a throwaway test database. Use Host Kit's `/go-live` to prepare a private first deployment on a supported place. You review the live database changes and service start. Try signing in as a member and as someone outside the team.
+
+Before sharing an address, ask for a dated test that recovered a note and its private file from backup (Host Kit's `/change-live` runs this rehearsal), and the earlier release you could return to. Keep the rollout pending wherever recovery or access is unverified. Host Kit's [README](https://github.com/gwpicard/ai-host-kit) lists the scope it has proved.
 
 ## Look after the live tool
 

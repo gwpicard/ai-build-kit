@@ -2,10 +2,14 @@ AI Build Kit builds and maintains the application. Its companion,
 [AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), helps you
 choose where the application runs, puts it live in accounts you or your
 organisation control, and helps you look after it there. Host Kit is in beta,
-so its commands, file formats and hosting recipes may change. When you choose
-Host Kit with Build Kit 2, use AI Host Kit 1.2.0 or later.
+so its commands, file formats and hosting recipes may change. To use the Host
+Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later.
 
 ## How the two kits share hosting
+
+The [ownership table](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/PHILOSOPHY.md#where-build-kit-stops-and-host-kit-starts)
+sets the boundary between the kits. Existing hosting, including deployment on
+merge, keeps working without Host Kit.
 
 The two kits pass information through two files in the project.
 

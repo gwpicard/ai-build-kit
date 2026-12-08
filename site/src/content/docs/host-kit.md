@@ -6,15 +6,17 @@ draft: false
 
 AI Host Kit is a companion to AI Build Kit. It helps you choose where a tool runs, puts the tool live on the infrastructure you choose, in accounts you or your organisation control, and helps you look after it there. Elsewhere this guide shortens the names to Host Kit and Build Kit.
 
-Host Kit is in beta, so its commands, file formats and hosting recipes may change. Its tested scope is private hosting on Coolify, a self-hosted deployment platform, at the provider Hetzner, for one kind of tool: a web application with a PostgreSQL database and a background worker, as Build Kit's starter produces.
+Host Kit is in beta, so its commands, file formats and hosting recipes may change. Its tested scope is private hosting on Coolify, a self-hosted deployment platform, at the provider Hetzner, for one kind of tool: a web application with a PostgreSQL database and a background worker, as Build Kit's starter produces. People sign in with an email address you have invited. Sign-in through Google Workspace or Microsoft Entra is experimental and unverified, and its broad hosting promises are not yet delivered.
 
-People sign in with an email address you have invited. Sign-in through Google Workspace or Microsoft Entra is experimental and unverified. When you choose Host Kit with Build Kit 2, use AI Host Kit 1.2.0 or later. See its [README](https://github.com/gwpicard/ai-host-kit) for the current scope.
+To use the Host Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later. Read its [README](https://github.com/gwpicard/ai-host-kit) for the current scope.
 
 ## When a project needs it
 
-Build Kit is enough while you build and try the tool on your own computer. Add Host Kit when other people need to use the tool. A project that already runs somewhere can keep its current hosting. Host Kit owns wiring up, cleaning up or moving existing hosting through `/setup-hosting`; a project that goes live on merge can keep doing so without Host Kit.
+Build Kit owns the work up to and including the merge. Add Host Kit for work that needs the host's account, live secrets or live data. Build Kit points to it without requiring it: a project whose existing hosting deploys on merge keeps working without Host Kit. Wiring up, cleaning up or moving hosting that already runs belongs to Host Kit's `/setup-hosting`.
 
 ## How the two kits fit together
+
+The [ownership table in PHILOSOPHY](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/PHILOSOPHY.md#where-build-kit-stops-and-host-kit-starts) lists which kit owns each check or step. It distinguishes checks before a merge from work that needs the host, including a deploy workflow kept in the repository.
 
 Build Kit owns what the tool is: its code, tests and project records. It writes what the application needs to run, such as its processes, its data and its recovery needs, to `hosting/handover.json`. Host Kit reads that file and records what it has verified in a host record, `hosting/host-record.json`. Build Kit reads the host record when it reports whether a merge puts a change live. The [records page](/ai-build-kit/records/) explains both files, and [Hosting and existing projects](/ai-build-kit/recipes/) covers older projects and their hosting.
 
