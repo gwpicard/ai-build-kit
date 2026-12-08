@@ -63,6 +63,9 @@ for name in $nine; do
   printf '<!-- %s -->\n' "$marker" > "$P/.cursor/commands/$name.md"
   printf '# GENERATED from .agents/skills/%s/. Do not edit here.\n# Regenerate with .agents/tools/build-adapters.sh\n' "$name" > "$P/.gemini/commands/$name.toml"
 done
+cp "$ROOT/.agents/tests/fixtures/legacy-build-ship-claude.fixture" "$P/.claude/commands/ship.md"
+cp "$ROOT/.agents/tests/fixtures/legacy-build-ship.fixture" "$P/.cursor/commands/ship.md"
+cp "$ROOT/.agents/tests/fixtures/legacy-build-ship-gemini.fixture" "$P/.gemini/commands/ship.toml"
 printf '%s\n' 'My own deploy steps. Run /ship first.' > "$P/.claude/commands/deploy.md"
 printf '%s\n' '#!/usr/bin/env sh' 'echo "Run /sync to check and reconcile them."' > "$P/.agents/hooks/session-end-sync.sh"
 {

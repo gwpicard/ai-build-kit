@@ -19,7 +19,8 @@ Give its `say` lines in one reply, in order, and keep to these rules:
 
 - Ask once. Make the full offer on the first visit that finds a step and on
   monthly visits, then record `upgrade-offered|<installed VERSION>` in
-  `.ai-build-kit-maintenance`. On other visits say only: "The kit update is
+  `.ai-build-kit-maintenance`. Record it after a `kit` sentence too, even
+  when no step remains. On other visits say only: "The kit update is
   not finished. The earlier /maintain offer still stands." Exit 0 with only
   `mention`, `left` or `secrets` sentences: say them and record the same line.
 - Copy each `mention`, `left` and `secrets` sentence you say into the visit's
@@ -41,8 +42,9 @@ Give its `say` lines in one reply, in order, and keep to these rules:
 - A `handover` line follows [older-handover.md](older-handover.md).
 - A `fitcheck` line loads `risk-move.md` beside this file. Show the move before
   asking.
-- A `kit` sentence that carries the AI Host Kit requirement is not shortened.
-  Show the person the requirement and both install routes, in the words of the
+- A `kit` sentence names the retired commands and offers AI Host Kit as optional
+  help. The recorded offer suppresses it for this version. Show its requirement
+  and both install routes unshortened, in the words of the
   [Host Kit routes](../../live-copy/references/host-route.md).
 - For a change to access, update the requested requirement with approval and
   refer the live service to AI Host Kit.

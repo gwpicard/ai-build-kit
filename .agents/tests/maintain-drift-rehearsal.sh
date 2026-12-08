@@ -16,11 +16,8 @@ cp -R "$ROOT/.agents/skills/maintain/." "$PROJECT/.agents/skills/maintain/"
 cp "$ROOT/.agents/skills/setup-ai-build-kit/templates/foundation/claude-settings.json" \
   "$PROJECT/.agents/skills/setup-ai-build-kit/templates/foundation/claude-settings.json"
 
-# A stale generated command is kit-owned and may be removed by the update.
-cat > "$PROJECT/.claude/commands/ship.md" <<'EOF'
-<!-- GENERATED from .agents/skills/ship/. Do not edit here; regenerate with .agents/tools/build-adapters.sh -->
-old command
-EOF
+# An unchanged released command may be removed by the update.
+cp "$ROOT/.agents/tests/fixtures/legacy-build-ship-claude.fixture" "$PROJECT/.claude/commands/ship.md"
 
 # The old safety file has a person's rule and is deliberately edited.
 cat > "$PROJECT/.claude/settings.json" <<'EOF'
