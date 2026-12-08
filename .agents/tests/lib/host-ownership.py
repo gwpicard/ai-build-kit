@@ -42,6 +42,35 @@ with tempfile.TemporaryDirectory() as work:
     reader.write_text(reader.read_text()+'// Supabase deployment instructions.\n')
     assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 1
     reader.unlink()
+    # The service-name exception is a file allowlist, including names with underscores.
+    for value in ('supabase', 'SUPABASE', 'NEXT_PUBLIC_SUPABASE_URL', 'supabase/'):
+        skill.write_text(value)
+        assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 1
+    skill.write_text('Review application requirements.')
+    allowed = ('merge/scripts/handover-validator.cjs', 'maintain/scripts/draft-handover.cjs',
+               'maintain/references/older-handover.md', 'maintain/scripts/upgrade-check.py')
+    for name in allowed:
+        target = root/'.agents/skills'/name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        for value, expected in (('Supabase NEXT_PUBLIC_SUPABASE_URL supabase/', 0),
+                                ('Deploy the app to production.', 1),
+                                ('// Deploy the app to production.', 1),
+                                ('Provision the application.', 1),
+                                ('Publish the service.', 1),
+                                ('Host the app.', 1),
+                                ('Deploy Supabase.', 1),
+                                ('Provision Supabase.', 1),
+                                ('Publish Supabase.', 1),
+                                ('Host Supabase.', 1),
+                                ('Run terraform apply.', 1),
+                                ('Restore the live database.', 1),
+                                ('Back up the production database.', 1),
+                                ('Roll back the production app.', 1),
+                                ('Netlify', 1)):
+            target.write_text(value)
+            result = subprocess.run(['python3',str(check),str(root)],capture_output=True)
+            assert result.returncode == expected, (name, value, result.stderr)
+        target.unlink()
 
     for name in ('src/lib/requirements.ts', 'Dockerfile', 'db/migrations/change.sql', 'NOTES'):
         template=root/'templates/nextjs-postgres'/name

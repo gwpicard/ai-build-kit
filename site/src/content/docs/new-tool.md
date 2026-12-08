@@ -44,11 +44,11 @@ the destination. Agree a final write pause and a return route before switching
 the address. The [move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md)
 covers the sequence and older applications that need changes first.
 
-Host Kit's published release has no command that moves an existing deployment to
-another host. The owner and their chosen administrator perform the reviewed
-data transfer and address switch by hand. Use `/setup-hosting` and `/go-live`
-for the new deployment and `/check-live` to verify it. Adoption of existing
-hosting remains deferred.
+Host Kit owns changes to existing hosting through `/setup-hosting`, whether
+wiring it up, cleaning it up or moving it. The owner and their chosen
+administrator carry out the reviewed data transfer and address switch.
+Use `/go-live` for a new deployment and `/check-live` to verify it. Keeping the
+current hosting does not require Host Kit.
 
 ## Retire the tool
 

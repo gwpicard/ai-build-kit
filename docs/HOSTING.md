@@ -2,8 +2,8 @@ AI Build Kit builds and maintains the application. Its companion,
 [AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), helps you
 choose where the application runs, puts it live in accounts you or your
 organisation control, and helps you look after it there. Host Kit is in beta,
-so its commands, file formats and hosting recipes may change. Build Kit 2 needs
-AI Host Kit 1.2.0 or later.
+so its commands, file formats and hosting recipes may change. When you choose
+Host Kit with Build Kit 2, use AI Host Kit 1.2.0 or later.
 
 ## How the two kits share hosting
 
@@ -51,4 +51,7 @@ the [AI Build Kit releases](https://github.com/gwpicard/ai-build-kit/releases).
 To prepare an older application for a new deployment while the existing one
 keeps serving users, follow the
 [move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md).
-Host Kit cannot yet take over hosting that is already running.
+Host Kit owns wiring up, cleaning up or moving existing hosting through
+`/setup-hosting`. A project can keep its current hosting without Host Kit.
+The move guide also covers handover schema 1.2 for retaining Supabase services
+and the Host Kit reader support it requires.

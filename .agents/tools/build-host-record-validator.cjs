@@ -19,12 +19,33 @@ const checkOnly = process.argv[3] === '--check';
 const ajvDir = resolve(dependencies.resolve('ajv/package.json'), '..');
 function schemaForHandover() { return JSON.parse(readFileSync(resolve(root, 'hosting/handover.schema.json'), 'utf8')); }
 function bundle(compiler, validate, name) {
-  const output = buildSync({
+  let output = buildSync({
     absWorkingDir: ajvDir,
     stdin: { contents: standalone(compiler, validate), resolveDir: ajvDir },
     bundle: true, platform: 'node', format: 'cjs', write: false, legalComments: 'none',
     banner: { js: '/* Rebuild with .agents/tools/build-host-record-validator.cjs.\n' + readFileSync(dependencies.resolve('ajv/LICENSE'), 'utf8') + '*/' },
   }).outputFiles[0].text + (name === 'handover' ? `\nmodule.exports.schemaHash = ${JSON.stringify(createHash('sha256').update(JSON.stringify(schemaForHandover())).digest('hex'))};\n` : '');
+  if (name === 'handover') output += `
+const schemaValidate = module.exports;
+function validateWithNames(data) {
+  const valid = schemaValidate(data);
+  validateWithNames.errors = schemaValidate.errors;
+  if (!valid) return false;
+  const names = new Set(data.config.map(entry => entry.name));
+  const errors = [];
+  for (const [index, service] of (data.outside_services || []).entries()) {
+    for (const name of service.config_names) if (!names.has(name)) errors.push({
+      instancePath: '/outside_services/' + index + '/config_names',
+      keyword: 'configNames', params: {}, message: 'every service name must occur in config'
+    });
+  }
+  validateWithNames.errors = errors.length ? errors : null;
+  return errors.length === 0;
+}
+validateWithNames.schemaHash = schemaValidate.schemaHash;
+module.exports = validateWithNames;
+module.exports.default = validateWithNames;
+`;
   const destination = `${folder}/scripts/${name}-validator.cjs`;
   if (checkOnly) {
     if (readFileSync(destination, 'utf8') !== output) throw new Error(`The bundled ${name} validator differs from its schema and build script`);
