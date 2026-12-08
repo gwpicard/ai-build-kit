@@ -14,7 +14,9 @@ A backup protects you only once a restore from it has been tried. The host recor
 
 ## Previews
 
-A preview shows a proposed change before you approve its merge. It uses its own database, which starts empty, so it never reads or changes live data. Build Kit's request names the tool, branch and commit, and whether the change carries a database migration. Check which commit the preview served before you approve the change. A release that migrates the database also needs Host Kit's rehearsal on a fresh copy of the live data, and a failed or unavailable rehearsal holds the merge.
+A preview shows a proposed change before you approve its merge. Host Kit owns a preview on the host, even when its database starts empty and it uses no live data. Build Kit asks for the preview and reads the answer; its request names the tool, branch and commit, and whether the change carries a database migration. Check which commit the preview served before you approve the change.
+
+Build Kit checks migrations on a throwaway test database. A release that migrates the live database also needs Host Kit's rehearsal on a fresh copy of the live data, and a failed or unavailable rehearsal holds the merge.
 
 ## Limits and service terms
 
