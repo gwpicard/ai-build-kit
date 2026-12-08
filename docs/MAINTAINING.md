@@ -223,7 +223,7 @@ in that check rather than repeating them in prose.
 `.agents/tools/build-adapters.sh`, and include the regenerated compatibility
 fixtures. Never hand-edit generated files under `.claude/`, `.cursor/`,
 `.gemini/`, `.codex/agents/` or `.github/agents/`. The Claude plugin selects the
-six generated commands, background skills and agents; its metadata is in
+five generated commands, background skills and agents; its metadata is in
 `.claude-plugin/`. Agent Plugins uses `agent-plugin/`, whose skills folder is
 assembled from the release allowlist. Codex reads `.agents/skills/` directly.
 The adapters remain in the repository for maintainer checks; the builder and
@@ -323,7 +323,7 @@ and 08 as additional `/implement` cases. Each scenario has four to six checks,
 read from disk by `behaviour_checks.py` or answered by the grader, and is also
 graded against the backbone by `backbone.py`. The maintainer reads draft
 scenarios before relying on them. For a comparison, set `KIT_SRC` for each kit,
-run the six expected paths first, then compare result folders with `compare.sh`.
+run the five expected paths first, then compare result folders with `compare.sh`.
 
 `preflight.sh` checks the replay harness before calling a model. A broken run is
 recorded as `could not run`, excluded from rates, and a round with no graded
@@ -415,12 +415,18 @@ suite is excluded because it needs a model and costs money.
 
 ## Keep it generic
 
-AI Host Kit is beta.
+Nothing in the released kit names a project, company or person; it becomes a
+specific tool at founding. Active Build Kit skills and templates may not name a
+hosting provider or hosted platform, such as Coolify or Supabase, or give live
+operating steps. `.agents/tools/check-host-ownership.py .` enforces that
+boundary, with the few exceptions it lists.
+
+AI Host Kit is in beta.
 
 Build owns application code, its portable handover and the merge decision.
 AI Host Kit owns the host, operational actions and their evidence. Run
 `.agents/tools/check-host-ownership.py .` to check the command boundary.
-The kit’s deny rules still cover host commands. Earlier recipes, their proofs
+The kit's deny rules still cover host commands. Earlier recipes, their proofs
 and source credits remain in their corresponding release histories.
 
 ## When a release is cut
@@ -477,7 +483,7 @@ Verify the pinned Host release and its published proof before preparing the spli
 Read `.agents/tests/scenarios.md` and confirm each scenario still resolves to
 the risk record, evidence and route it names. The replay and seeded-product
 reads are described in [Behaviour tests](#behaviour-tests-scenarios-replays-and-seeded-products).
-Before releases touching founding or `/setup-hosting`, also follow
+Before releases touching founding or the hosting handover, also follow
 [Trying unreleased work as a person would](#trying-unreleased-work-as-a-person-would).
 
 ### Build and rehearse
