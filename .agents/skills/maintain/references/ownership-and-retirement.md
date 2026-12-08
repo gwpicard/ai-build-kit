@@ -6,8 +6,13 @@ access is granted, and state what the handover excludes. If it changes the
 risk record or adds an area, record why, the caution, and what continues or
 waits.
 
-Before retirement, export the data and read it back, then tell users. Handle
-access, credentials, retention, jobs, webhooks, services, billing and archive
-one at a time. Before each step, explain its effect and whether it can be
-undone, then get approval naming that step. A no leaves it running and listed as
-open.
+Before retirement, record the owner, retention decision and user notice.
+Exporting live data, verifying recovery, closing access and ending services or
+billing need the host. If the project uses AI Host Kit, point to `/check-live`
+for evidence and `/change-live` for supported recovery changes; otherwise the
+person checks their host's console. Unsupported steps stay with the owner in
+that console. Record supplied evidence and unfinished steps.
+
+Build Kit handles project records and repository archiving. Before archiving,
+explain its effect and whether it can be undone, then get approval naming that
+step. A decline leaves it open.

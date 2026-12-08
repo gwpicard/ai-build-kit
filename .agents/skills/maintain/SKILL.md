@@ -23,7 +23,7 @@ its sentence and stop.
    read-only checks.
 2. Check the project’s ownership record and the handover for changes in
    runtime requirements. For questions about the live tool, direct the person
-   to AI Host Kit’s `/check-live`.
+   to AI Host Kit’s `/check-live` if used, or their own host's console.
 3. From the project root run
    `merge/scripts/protect-branch.py --check <origin's owner/repository> main`.
    Exit 0 means required; 3 records the private Free limit, with one notice and
@@ -32,7 +32,9 @@ its sentence and stop.
 4. Run the installed `setup-ai-build-kit` skill's
    `templates/foundation/scan-secrets.sh` from the project root with `--all`.
    Exit 0 means no secret was found, 1 means one was found, and 2 means the scan
-   could not run. On a find, say to rotate it. Never show its value.
+   could not run. On a find, say to rotate it. Host secrets need the host:
+   point to AI Host Kit's `/change-live` if used, or the person's own host
+   console otherwise. Never show its value.
 5. Read `.ai-build-kit-maintenance`. Monthly work is due 30 days after
    `last-light-pass`, or founding if absent. Quarterly work is due 90 days
    after `last-full-pass`, at founding if absent, and when a handover is asked

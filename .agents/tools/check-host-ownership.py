@@ -24,6 +24,35 @@ OPERATIONS = re.compile(r'(?im)^\s*(?:[-*]\s+|\d+\.\s+)?(?:run\s+`?(?:docker\s+s
 HOSTING_STEPS = re.compile(
     r'''(?:^|['"`])\s*(?:(?://|[-*]|\d+\.)\s*)?(?:deploy|provision|publish|host)\s+(?:(?:the|a|an|your)\s+)?(?:app(?:lication)?|tool|service|release|server|infrastructure|supabase)\b'''
     r'|\b(?:deployment|hosting|provisioning|publishing)\s+(?:instructions|steps)\b', re.I | re.M)
+# Catch direct operating instructions, including prose that wraps across lines.
+# A request or a report from Host Kit is evidence, not an instruction to operate.
+LIVE_STEP = re.compile(
+    r'(?:^|[.!?]\s+)\s*(?:[-*]\s+|\d+\.\s+)?'
+    r'(?P<context>(?:(?:once live|before retirement|on the host|in production),\s*)?)'
+    r'(?P<action>(?:read|inspect|check|monitor|review|download|export|rotate|set|configure|'
+    r'change|grant|revoke|remove|restore|back up|roll back|run|apply|deploy|arrange)\b'
+    r'[^.!?]*)(?=[.!?]|$)', re.I)
+LIVE_TARGET = re.compile(
+    r'\b(?:live|production|uptime)\b|\bhost(?:ed)?\b(?!\s+(?:kit|record)\b)'
+    r'|\bexternal trigger\b', re.I)
+LIVE_RESOURCE = re.compile(
+    r'\b(?:alerts?|bills?|spending|costs?|logs?|uptime|backups?|restores?|database|'
+    r'data|files?|release|app|tool|previews?|deploy(?:ment)?|settings?|migrations?|'
+    r'access|permissions?|secrets?|tokens?|credentials?|trigger)\b', re.I)
+
+
+def live_steps(content):
+    for paragraph in re.split(r'\n\s*\n', content):
+        paragraph = re.sub(r'\s+', ' ', paragraph).strip()
+        for step in LIVE_STEP.finditer(paragraph):
+            action = step['action']
+            if re.match(r'(?:read|check|review) (?:the )?(?:validated )?host record\b', action, re.I):
+                continue
+            if ((step['context'].lower().startswith('before retirement')
+                 or LIVE_TARGET.search(step.group())) and LIVE_RESOURCE.search(action)):
+                yield step.group().strip()
+
+
 root=Path(sys.argv[1])
 skills=root/'.agents/skills'
 errors=[]
@@ -40,6 +69,17 @@ if listed is not None and listed.returncode == 0:
     paths=[root/entry.decode() for entry in listed.stdout.split(b'\0') if entry]
 else:
     paths=list(skills.rglob('*')) + list((root/'templates').rglob('*'))
+# Public guidance can also send a Build user into a live account. These files
+# are outside the provider-name check because they explain hosting choices.
+public = [root/name for name in ('README.md', 'CONTRIBUTING.md', 'SECURITY.md',
+                                'docs/COMPATIBILITY.md', 'docs/PHILOSOPHY.md',
+                                'docs/PROMISES.md')]
+for folder in ('site/src/content/docs', 'site/data'):
+    public.extend((root/folder).rglob('*.md'))
+    public.extend((root/folder).rglob('*.mdx'))
+for path in public:
+    if path.is_file() and any(live_steps(path.read_text())):
+        errors.append(path.relative_to(root).as_posix() + ': direct live operating step')
 for path in paths:
     is_template=path.is_relative_to(root/'templates')
     if not path.is_file() or (not is_template and path.suffix not in {'.md','.mdx','.sh','.py','.cjs','.mjs','.js','.jsx','.ts','.tsx','.yml','.yaml','.json','.toml'}):
@@ -60,6 +100,8 @@ for path in paths:
     # PostgreSQL's optional adapter is a dependency, not a hosting instruction.
     if is_template and path.name == 'package-lock.json':
         content=re.sub(r'"(?:pg-cloudflare|node_modules/pg-cloudflare)"(?=\s*:)|https://registry\.npmjs\.org/pg-cloudflare/-/pg-cloudflare-[0-9.]+\.tgz', '', content)
+    if any(live_steps(content)):
+        errors.append(rel + ': direct live operating step')
     operation_content=content
     if rel in SUPABASE_FILES:
         content=SUPABASE.sub('', content)

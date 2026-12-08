@@ -32,7 +32,7 @@ If a session stopped part-way through, start with `/what-now` to see what remain
 
 ## Retire a tool
 
-Before retiring a tool, `/maintain` prepares an export and reads it back, then helps you tell users. It takes access, credentials, data retention, scheduled jobs, webhooks, services, billing and repository archiving one step at a time. Before every step, it explains the effect and whether the step can be undone, then requires your approval naming that step. If you decline, it leaves that part running and listed as open.
+Before retiring a tool, `/maintain` records who owns retirement, what data must be kept and how users will be told. Exporting live data, checking recovery, closing access and ending services or billing need the host. If you use AI Host Kit, `/check-live` reads evidence and `/change-live` handles supported recovery changes. Otherwise, check your host's console yourself; unsupported steps also stay with you there. Build Kit records the evidence and unfinished steps, and asks for approval before archiving the repository.
 
 ## What remains yours
 

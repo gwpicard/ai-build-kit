@@ -6,4 +6,4 @@ user-invocable: false
 
 # Live data
 
-Leave live data and settings with AI Host Kit. Use the recorded handover and the matching Host request for a preview, health, logs or release. Report the returned evidence and every held, failed or unavailable check.
+Live data and host settings need the host. If the project uses AI Host Kit, use the recorded handover and the matching Host request for a preview, health, logs or release. Otherwise the person checks their own host's console. Report supplied evidence and every held, failed or unavailable check.
