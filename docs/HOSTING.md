@@ -55,4 +55,7 @@ the [AI Build Kit releases](https://github.com/gwpicard/ai-build-kit/releases).
 To prepare an older application for a new deployment while the existing one
 keeps serving users, follow the
 [move guide](https://github.com/gwpicard/ai-build-kit/blob/stable/docs/MOVING-OLDER-TOOLS.md).
-Host Kit cannot yet take over hosting that is already running.
+Host Kit owns wiring up, cleaning up or moving existing hosting through
+`/setup-hosting`. A project can keep its current hosting without Host Kit.
+The move guide also covers handover schema 1.2 for retaining Supabase services
+and the Host Kit reader support it requires.

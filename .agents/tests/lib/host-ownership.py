@@ -1,5 +1,7 @@
 """Rehearse release proof admission, command retirement and a crossed hosting boundary."""
 import json
+import contextlib
+import io
 from pathlib import Path
 import runpy
 import subprocess
@@ -42,6 +44,35 @@ with tempfile.TemporaryDirectory() as work:
     reader.write_text(reader.read_text()+'// Supabase deployment instructions.\n')
     assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 1
     reader.unlink()
+    # The service-name exception is a file allowlist, including names with underscores.
+    for value in ('supabase', 'SUPABASE', 'NEXT_PUBLIC_SUPABASE_URL', 'supabase/'):
+        skill.write_text(value)
+        assert subprocess.run(['python3',str(check),str(root)],capture_output=True).returncode == 1
+    skill.write_text('Review application requirements.')
+    allowed = ('merge/scripts/handover-validator.cjs', 'maintain/scripts/draft-handover.cjs',
+               'maintain/references/older-handover.md', 'maintain/scripts/upgrade-check.py')
+    for name in allowed:
+        target = root/'.agents/skills'/name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        for value, expected in (('Supabase NEXT_PUBLIC_SUPABASE_URL supabase/', 0),
+                                ('Deploy the app to production.', 1),
+                                ('// Deploy the app to production.', 1),
+                                ('Provision the application.', 1),
+                                ('Publish the service.', 1),
+                                ('Host the app.', 1),
+                                ('Deploy Supabase.', 1),
+                                ('Provision Supabase.', 1),
+                                ('Publish Supabase.', 1),
+                                ('Host Supabase.', 1),
+                                ('Run terraform apply.', 1),
+                                ('Restore the live database.', 1),
+                                ('Back up the production database.', 1),
+                                ('Roll back the production app.', 1),
+                                ('Netlify', 1)):
+            target.write_text(value)
+            result = subprocess.run(['python3',str(check),str(root)],capture_output=True)
+            assert result.returncode == expected, (name, value, result.stderr)
+        target.unlink()
 
     for name in ('src/lib/requirements.ts', 'Dockerfile', 'db/migrations/change.sql', 'NOTES'):
         template=root/'templates/nextjs-postgres'/name
@@ -143,6 +174,114 @@ with tempfile.TemporaryDirectory() as work:
     check_file.unlink()
     leftovers['remove'](str(root), found)
     assert (alias/'SKILL.md').read_bytes() == source
+    globals_['RELEASED'] = str(ROOT/'.agents/skills/maintain/scripts/kit-released-copies.json')
+    # Every old hosting adapter needs released bytes, including the former
+    # launch command and Gemini's different extension. Recheck after the offer.
+    for path, frozen in (
+        ('.claude/commands/setup-hosting.md', 'legacy-build-setup-hosting.fixture'),
+        ('.cursor/commands/setup-hosting.md', 'legacy-build-setup-hosting-cursor.fixture'),
+        ('.gemini/commands/setup-hosting.toml', 'legacy-build-setup-hosting-gemini.fixture'),
+        ('.claude/commands/ship.md', 'legacy-build-ship-claude.fixture'),
+        ('.cursor/commands/ship.md', 'legacy-build-ship.fixture'),
+        ('.gemini/commands/ship.toml', 'legacy-build-ship-gemini.fixture'),
+    ):
+        command = root/path
+        command.parent.mkdir(parents=True, exist_ok=True)
+        released = (ROOT/'.agents/tests/fixtures'/frozen).read_bytes()
+        command.write_bytes(released)
+        found = leftovers['skill_findings'](str(root))
+        assert ('adapter', path) in found, found
+        leftovers['remove'](str(root), found)
+        assert not command.exists(), path
+        command.parent.mkdir(parents=True, exist_ok=True)
+        command.write_bytes(released)
+        found = leftovers['skill_findings'](str(root))
+        edited = released + b'\nPersonal hosting notes\n'
+        command.write_bytes(edited)
+        leftovers['remove'](str(root), found)
+        assert command.read_bytes() == edited
+        assert any(f[:2] == ('left', path) for f in leftovers['skill_findings'](str(root)))
+    print('Released hosting adapters are removed; edited copies and edits made after an offer stay for review.')
+    ship = root/'.agents/skills/ship'
+    ship.mkdir()
+    shipped = (ROOT/'.agents/tests/fixtures/upgrade-v0.19.3/retired-skills/ship.md.txt').read_bytes()
+    (ship/'SKILL.md').write_bytes(shipped)
+    lock.write_text(json.dumps({'skills': {'ship': {'source': 'gwpicard/ai-build-kit'}}}))
+    assert ('installer', 'ship') in leftovers['skill_findings'](str(root))
+    edited = shipped+b'\nPersonal hosting instructions\n'
+    (ship/'SKILL.md').write_bytes(edited)
+    found = leftovers['skill_findings'](str(root))
+    assert ('installer', 'ship') not in found
+    assert any(f[:2] == ('left', 'ship') for f in found)
+    leftovers['remove'](str(root), found)
+    assert (ship/'SKILL.md').read_bytes() == edited
+    lock.unlink()
+    print('An edited shared-installer launch command stays for review despite its old Build ownership.')
+
+    # Use the older foundation and a small recorded hosting tree. Its files
+    # have frozen released bytes; the complete-tree signature models a release.
+    older = root/'older-project'
+    older.mkdir()
+    for name in ('AGENTS.md', 'masterplan.md'):
+        (older/name).write_bytes((ROOT/'.agents/tests/fixtures/upgrade-v0.19.3'/(name+'.txt')).read_bytes())
+    hosting = older/'.agents/skills/setup-hosting'
+    recipe = 'recipes/parts/starters/nextjs-supabase/next-env.d.ts'
+    original = {
+        'SKILL.md': (ROOT/'.agents/tests/fixtures/upgrade-v1.2.5/setup-hosting.md.txt').read_bytes(),
+        recipe: (ROOT/'.agents/tests/fixtures/upgrade-v1.2.5/next-env.d.ts.txt').read_bytes(),
+    }
+    signatures = set()
+    recorder['remember_hosting_tree']({'.agents/skills/setup-hosting/'+p: data
+                                     for p, data in original.items()}, signatures)
+    data = json.loads(Path(globals_['RELEASED']).read_text())
+    data['hosting_trees'].extend(signatures)
+    registry.write_text(json.dumps(data))
+    globals_['RELEASED'] = str(registry)
+    for folder in (hosting, older/'.claude/skills/setup-hosting'):
+        for path, content in original.items():
+            target = folder/path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+    edited_recipe = older/'.claude/skills/setup-hosting'/recipe
+    edited_recipe.write_bytes(edited_recipe.read_bytes()+b'\n// Local hosting change\n')
+    # Application and deployment files are outside the retirement boundary.
+    for path in ('src/app.ts', '.github/workflows/deploy.yml', '.env.local'):
+        target = older/path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('Project fixture\n')
+    preserved = {path: path.read_bytes() for path in older.rglob('*') if path.is_file()
+                 and not path.is_relative_to(hosting)}
+    upgrade = runpy.run_path(str(ROOT/'.agents/skills/maintain/scripts/upgrade-check.py'))
+    listing_globals = upgrade['listing'].__globals__
+    listing_globals['findings'] = lambda project: leftovers['skill_findings'](project)
+    def update(monthly=False):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = upgrade['listing'](str(older), monthly)
+        messages = [line.split('\t', 2)[1:] for line in output.getvalue().splitlines() if line.startswith('say\t')]
+        return code, messages
+    code, first = update()
+    assert code == 1 and len([m for m in first if m[0] == 'kit']) == 1, first
+    message = next(words for step, words in first if step == 'kit')
+    assert 'AI Host Kit is optional' in message and 'hosting keeps working' in message
+    assert 'deployment on merge if it did before' in message
+    # Host Kit is offered, never required: the optional wording comes before the install route.
+    assert 'If you want it:' in message, message
+    assert message.index('AI Host Kit is optional') < message.index('If you want it:') < message.index('claude plugin marketplace add'), message
+    marker = older/'.ai-build-kit-maintenance'
+    marker.write_text('upgrade-offered|'+upgrade['installed_version']()+'\n')
+    for monthly in (False, True):
+        assert not any(step == 'kit' for step, words in update(monthly)[1])
+    leftovers['remove'](str(older), leftovers['skill_findings'](str(older)))
+    assert not hosting.exists()
+    assert all(path.read_bytes() == content for path, content in preserved.items())
+    for monthly in (False, True):
+        code, messages = update(monthly)
+        assert code == 0 and not any(step == 'kit' for step, words in messages), messages
+    # A recorded offer for another version must not silence this update.
+    marker.write_text('upgrade-offered|v0.0.0\n')
+    assert len([m for m in update()[1] if m[0] == 'kit']) == 1
+    print('An older project loses unchanged hosting recipes, keeps its edited copy and deployment files, and hears optional help once per update, including monthly visits.')
     record=root/'proof.md'
     areas=('Provision','Deploy','Company sign-in','Files','Jobs','Backup and restore','Previews','Rollback')
     rows=['Real run: 2026-01-15; versions: fixture=1.0']+[area+': passed - synthetic fixture' for area in areas]

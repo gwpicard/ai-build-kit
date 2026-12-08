@@ -4,6 +4,14 @@ import re
 import subprocess
 import sys
 
+# These files describe an application dependency; they do not operate it.
+SUPABASE_FILES = {
+    'merge/scripts/handover-validator.cjs',
+    'maintain/scripts/draft-handover.cjs',
+    'maintain/references/older-handover.md',
+    'maintain/scripts/upgrade-check.py',
+}
+SUPABASE = re.compile(r'supabase', re.I)
 COMMANDS = {'setup-ai-build-kit','shape','implement','maintain','what-now'}
 # Render is also a code operation; require its domain or a hosting context.
 VENDORS = re.compile(
@@ -13,6 +21,9 @@ VENDORS = re.compile(
     r'[^\n.!?]*\b(?:to|on|using|via)\s+render\b'
     r'|\b(?:the|your)\s+render\s+(?:deployment|hosting|dashboard|account|service)\b', re.I)
 OPERATIONS = re.compile(r'(?im)^\s*(?:[-*]\s+|\d+\.\s+)?(?:run\s+`?(?:docker\s+stack\s+deploy|terraform\s+apply|tofu\s+apply)|deploy\s+(?:the\s+)?(?:app(?:lication)?|tool|service|release)\s+to\s+(?:the\s+)?(?:live|production)|(?:restore|back up)\s+(?:the\s+)?(?:live|production)\s+database|roll\s+back\s+(?:the\s+)?(?:production|live)\s+(?:app|release))')
+HOSTING_STEPS = re.compile(
+    r'''(?:^|['"`])\s*(?:(?://|[-*]|\d+\.)\s*)?(?:deploy|provision|publish|host)\s+(?:(?:the|a|an|your)\s+)?(?:app(?:lication)?|tool|service|release|server|infrastructure|supabase)\b'''
+    r'|\b(?:deployment|hosting|provisioning|publishing)\s+(?:instructions|steps)\b', re.I | re.M)
 root=Path(sys.argv[1])
 skills=root/'.agents/skills'
 errors=[]
@@ -49,13 +60,15 @@ for path in paths:
     # PostgreSQL's optional adapter is a dependency, not a hosting instruction.
     if is_template and path.name == 'package-lock.json':
         content=re.sub(r'"(?:pg-cloudflare|node_modules/pg-cloudflare)"(?=\s*:)|https://registry\.npmjs\.org/pg-cloudflare/-/pg-cloudflare-[0-9.]+\.tgz', '', content)
-    # Only the legacy application's data-folder name is allowed in this reader.
-    if rel=='maintain/scripts/draft-handover.cjs':
-        content=content.replace("const legacyDataFolder = 'supabase';", '')
+    operation_content=content
+    if rel in SUPABASE_FILES:
+        content=SUPABASE.sub('', content)
+    elif SUPABASE.search(content):
+        errors.append(rel)
 
     if rel=='screen-check/SKILL.md':
         content=content.replace('Vercel Web Interface Guidelines','').replace('github.com/vercel-labs/web-interface-guidelines','')
-    if VENDORS.search(content) or (path.suffix=='.md' and OPERATIONS.search(content)):
+    if VENDORS.search(content) or OPERATIONS.search(operation_content) or HOSTING_STEPS.search(operation_content):
         errors.append(rel)
 for issue in errors:
     print(issue,file=sys.stderr)

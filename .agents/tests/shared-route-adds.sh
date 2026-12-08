@@ -59,6 +59,7 @@ for name in $kit $old my-notes build; do
   printf -- '---\nname: %s\n---\n' "$name" > "$P/.agents/skills/$name/SKILL.md"
   ln -s "../../.agents/skills/$name" "$P/.claude/skills/$name"
 done
+cp "$ROOT/.agents/tests/fixtures/upgrade-v0.19.3/retired-skills/ship.md.txt" "$P/.agents/skills/ship/SKILL.md"
 printf -- '---\nname: build\ndescription: my own build notes\n---\n' > "$P/.agents/skills/build/SKILL.md"
 cp -R "$P/.agents/skills/build" "$work/own-build"
 printf '%s\n' 'My own deploy notes.' > "$P/.claude/commands/deploy.md"

@@ -83,7 +83,8 @@ A `mention`, `left` or `secrets` sentence is said once: it is left out when
 CHANGELOG.md already holds the line it names (for `secrets`, the
 sentence itself), and on a visit without
 --monthly once `.ai-build-kit-maintenance` records `upgrade-offered|` with
-the installed version.
+the installed version. That record also suppresses the hosting `kit` sentence
+for this version, including monthly visits.
 
 Exit codes: 1 while any line above the second list is printed, 0 when none
 is, 2 when it could not run. A step the person declined prints as `declined`
@@ -755,6 +756,8 @@ def listing(project, monthly):
     for finding in out:
         print("\t".join(finding))
     for step, sentence in sentences(said_once(out, project, monthly), project):
+        if step == "kit" and upgrade_offered(project):
+            continue
         print("say\t%s\t%s" % (step, sentence))
     return 1 if left else 0
 
@@ -775,6 +778,12 @@ def left_words(finding):
     return "%s, because %s" % (finding[1], finding[2])
 
 
+def upgrade_offered(project):
+    mark = "upgrade-offered|%s" % installed_version()
+    return any(line.strip() == mark for line in
+               read_text(os.path.join(project, MAINTENANCE)).splitlines())
+
+
 def said_once(out, project, monthly):
     """The listing without the `mention` and `left` lines already said.
 
@@ -782,11 +791,7 @@ def said_once(out, project, monthly):
     line the changelog already holds was named on an earlier visit. Between
     monthly visits, an offer already made for this version is not repeated."""
     changelog = read_text(os.path.join(project, "CHANGELOG.md"))
-    offered = False
-    if not monthly:
-        mark = "upgrade-offered|%s" % installed_version()
-        offered = any(line.strip() == mark for line in
-                      read_text(os.path.join(project, MAINTENANCE)).splitlines())
+    offered = not monthly and upgrade_offered(project)
     kept = []
     for finding in out:
         if finding[0] == "mention" and (offered or finding[2] in changelog):
@@ -825,13 +830,16 @@ RENAMED = (
      "/shape is the command that turns an idea into a ready piece. It does everything /plan "
      "did. A saved note or shortcut that types /plan still needs changing by hand."),
 )
-SPLIT = "AI Build Kit now has five commands. "
-
-
 def host_route():
     with open(os.path.join(os.path.dirname(__file__), "../../live-copy/references/host-route.md"),
               encoding="utf-8") as source:
         return " ".join(source.read().splitlines())
+
+
+SPLIT = ("AI Build Kit now has five commands. The old hosting commands and recipes have left "
+         "Build Kit; edited copies stay for review. Your current hosting keeps working as "
+         "before, including deployment on merge if it did before. AI Host Kit is optional, "
+         "for help managing, updating or moving your hosting.")
 
 
 def joined(items):
@@ -880,6 +888,7 @@ def sentences(out, project):
         return any(
             (f[0] in ("installer", "folder") and f[1].rsplit("/", 1)[-1] in names)
             or (f[0] == "adapter" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] in names)
+            or (f[0] == "left" and os.path.splitext(f[1].rsplit("/", 1)[-1])[0] in names)
             or (f[0] == "commands" and not informational(f) and any(names_skill(f[2], n) for n in names))
             for f in out)
     legacy = retired(LEGACY_COMMANDS) or any(f[0]=="template" and f[2]==NEW_SENTENCE for f in out)
@@ -891,7 +900,7 @@ def sentences(out, project):
                for f in out):
             said.append(("renamed", words))
     if legacy or retired(("setup-hosting",)):
-        words = SPLIT + host_route()
+        words = SPLIT + " If you want it: " + host_route()
         if legacy:
             words += " /fix and /queue use /shape or /implement, and /sync uses /maintain."
         said.append(("kit", words))
@@ -1007,7 +1016,7 @@ def sentences(out, project):
                      "word of yours is kept, and I name risk areas on your open pieces. Nothing "
                      "changes until you say yes. Shall I move it?"))
     if "handover" in by:
-        said.append(("handover", "This older application has no hosting handover. I can draft its requirements from the project records, application configuration, migrations and a names-only environment inventory. Unknown answers stay open for review. The existing schema must accept the draft before it is saved; an unsupported sign-in or storage arrangement stops the move with its exact gap. This does not adopt or change the current host. Shall I prepare the draft?"))
+        said.append(("handover", "This older application has no hosting handover. I can draft its requirements from the project records, application configuration, migrations and a names-only environment inventory. Unknown answers stay open for review. The shared validator must accept the draft before it is saved. Supabase projects can explicitly choose to keep their existing data, sign-in and files; other unsupported arrangements remain named gaps. Drafting does not change the existing hosting. Shall I prepare the draft?"))
     if "access" in by:
         said.append(("access", ACCESS_WORDS))
     if "mention" in by:
