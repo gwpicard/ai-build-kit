@@ -4,7 +4,7 @@ description: Understand what hosting checks do with live and local data.
 draft: false
 ---
 
-Live data is the information your tool holds once people use it. Build Kit never touches it. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, runs the live service in your accounts. Build Kit only asks Host Kit for evidence about a particular commit: a preview, a health check, recent logs or a release check. It then reports what came back, and keeps the reason for any result that was held, failed or unavailable.
+Live data is the information your tool holds once people use it. Build Kit never touches it. [AI Host Kit](/ai-build-kit/host-kit/), which is in beta, runs the live service with the hosting provider you choose. Build Kit only asks Host Kit for evidence about a particular commit: a preview, a health check, recent logs or a release check. It then reports what came back, and keeps the reason for any result that was held, failed or unavailable.
 
 Both kits start from the tool's `hosting/handover.json`, which says how much recent work you could lose and how long you could wait for a restore, and from the host record, `hosting/host-record.json`, which holds what Host Kit has verified. [Hosting and existing projects](/ai-build-kit/recipes/) explains both files.
 
