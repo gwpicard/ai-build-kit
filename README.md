@@ -1,13 +1,13 @@
 # AI Build Kit
 
-<p align="center"><img src="https://gwpicard.github.io/ai-build-kit/hero.png" alt="AI Build Kit: build and maintain tools you need without writing any code" width="100%"></p>
+<p align="center"><img src="https://gwpicard.github.io/ai-build-kit/hero.png" alt="AI Build Kit: build and customise the tools you need without writing any code" width="100%"></p>
 
 [![Licence: MIT](https://img.shields.io/github/license/gwpicard/ai-build-kit)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/gwpicard/ai-build-kit)](https://github.com/gwpicard/ai-build-kit/releases/latest)
 
-**Build and maintain the tools your team needs without writing any code.**
+**Build and customise the tools you need without writing any code.**
 
-AI Build Kit gives a coding agent such as Claude Code or Codex (an AI assistant that writes software) five commands and a set of checks. You describe what the tool should do, the agent builds it one agreed piece at a time, and by default you try each change before you approve its merge. You do not need to read the code to review the work or keep the tool healthy.
+AI Build Kit gives a coding agent such as Claude Code or Codex (an AI assistant that writes software) five commands and a set of checks. You describe what the tool should do, and the agent guides you through the technical choices and builds it one agreed piece at a time. By default you try each change before you approve its merge. You do not need to read the code to review the work or keep the tool healthy.
 
 The kit suits team leads, operations staff, analysts, product managers and founders who do not write code but can create accounts and follow technical setup steps. Developers new to agent-led work can use it too.
 
@@ -20,7 +20,7 @@ The kit suits team leads, operations staff, analysts, product managers and found
 | **Own** | The tool stays in accounts you control | The application, its repository and its development history are in your GitHub account. New web tools start from a standard PostgreSQL application that does not depend on one host, and its handover file, `hosting/handover.json`, records what it needs to run. |
 | **Maintain** | Come back later and keep it healthy | `/maintain` checks the project's records and runs monthly and quarterly upkeep when it is due. `/what-now` shows where work stopped. |
 
-[AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), a separate companion kit, helps you choose a host, puts the application live in accounts you or your organisation control and helps you operate it. It is in beta, so its commands and file formats may change. When you approve a merge, AI Build Kit reads Host Kit's host record to report whether the merge puts the change live.
+[AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), a separate companion kit, helps you choose a hosting provider, deploys the application there and helps you run it. It is in beta, so its commands and file formats may change. Its tested scope is private hosting at the provider Hetzner, using Coolify, a self-hosted deployment platform. When you approve a merge, AI Build Kit reads Host Kit's host record to report whether the merge puts the change live.
 
 See [where Build Kit stops and Host Kit starts](docs/PHILOSOPHY.md#where-build-kit-stops-and-host-kit-starts) for the ownership table, including checks before a merge and work that needs the host.
 

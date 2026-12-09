@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ai-build-kit",
   "version": "2.2.1",
-  "description": "Build and maintain the tools your team needs without writing any code.",
+  "description": "Build and customise the tools you need without writing any code.",
   "author": {
     "name": "Guillaume Picard"
   },

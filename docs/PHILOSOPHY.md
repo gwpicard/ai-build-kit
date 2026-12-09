@@ -28,7 +28,7 @@ in an afternoon. Most of those tools are prototypes. They demo well, and six
 weeks later nobody can change them safely, nobody knows where the data lives,
 and nobody decided what happens when they break.
 
-The usual answers each give something up. A hosted app builder is fast, but
+The usual answers each give something up. An app-building platform is fast, but
 the tool lives inside the platform and on its terms. A developer's skill kit
 makes the work reliable, but it expects you to read code. The kit sits between
 them: the speed of an agent, with a harness that lets a person who cannot read
@@ -51,7 +51,7 @@ They learn these ideas, at the moment each one first appears:
    chosen host. AI Host Kit, the companion kit for hosting, is in beta.
 
 The kit is not for someone who wants an app in ten minutes and never wants to
-see GitHub. A hosted builder serves them better.
+see GitHub. An app-building platform serves them better.
 
 ## What people build with it
 

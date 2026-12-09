@@ -1,8 +1,7 @@
 AI Build Kit builds and maintains the application. Its companion,
-[AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), helps you
-choose where the application runs, puts it live in accounts you or your
-organisation control, and helps you look after it there. Host Kit is in beta,
-so its commands, file formats and hosting recipes may change. To use the Host
+[AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), helps you choose a
+hosting provider, deploys the application there and helps you run it. Host Kit is
+in beta, so its commands, file formats and hosting recipes may change. To use the Host
 Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later.
 The keep-Supabase route and the existing-hosting routes need AI Host Kit 1.3.0
 or later. Those routes have offline tests only, with no hosted trial.
