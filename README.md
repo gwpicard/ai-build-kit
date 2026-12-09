@@ -20,7 +20,7 @@ The kit suits team leads, operations staff, analysts, product managers and found
 | **Own** | The tool stays in accounts you control | The application, its repository and its development history are in your GitHub account. New web tools start from a standard PostgreSQL application that does not depend on one host, and its handover file, `hosting/handover.json`, records what it needs to run. |
 | **Maintain** | Come back later and keep it healthy | `/maintain` checks the project's records and runs monthly and quarterly upkeep when it is due. `/what-now` shows where work stopped. |
 
-[AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), a separate companion kit, helps you choose a hosting provider, deploys the application there and helps you run it. It is in beta, so its commands and file formats may change, and its tested scope is private hosting on Coolify at Hetzner. When you approve a merge, AI Build Kit reads Host Kit's host record to report whether the merge puts the change live.
+[AI Host Kit](https://gwpicard.github.io/ai-build-kit/host-kit/), a separate companion kit, helps you choose a hosting provider, deploys the application there and helps you run it. It is in beta, so its commands and file formats may change. Its tested scope is private hosting at the provider Hetzner, using Coolify, a self-hosted deployment platform. When you approve a merge, AI Build Kit reads Host Kit's host record to report whether the merge puts the change live.
 
 See [where Build Kit stops and Host Kit starts](docs/PHILOSOPHY.md#where-build-kit-stops-and-host-kit-starts) for the ownership table, including checks before a merge and work that needs the host.
 

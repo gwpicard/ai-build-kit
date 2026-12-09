@@ -4,7 +4,7 @@ description: What AI Host Kit does, when a project needs it and how it works wit
 draft: false
 ---
 
-AI Host Kit is the companion to AI Build Kit for deploying and running what you build. It reads what the tool needs from its handover file, guides you through choosing a hosting provider, puts the tool live there and helps you keep it reliable. Elsewhere this guide shortens the names to Host Kit and Build Kit.
+AI Host Kit is the companion to AI Build Kit for deploying and running what you build. It guides you through choosing a hosting provider, deploys the tool there and helps you keep it reliable. Elsewhere this guide shortens the names to Host Kit and Build Kit.
 
 Host Kit is in beta, so its commands, file formats and hosting recipes may change. Its tested scope is private hosting on Coolify, a self-hosted deployment platform, at the provider Hetzner, for one kind of tool: a web application with a PostgreSQL database and a background worker, as Build Kit's starter produces. People sign in with an email address you have invited. Sign-in through Google Workspace or Microsoft Entra is experimental and unverified, and its broad hosting promises are not yet delivered.
 
