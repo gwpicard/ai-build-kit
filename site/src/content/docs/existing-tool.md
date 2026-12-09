@@ -38,8 +38,8 @@ Use `/setup-ai-build-kit` and choose to adopt the existing work. Walk through a 
 ## Review the existing host
 
 Host Kit is in beta. With AI Host Kit 1.3.0 or later, `/setup-hosting` asks whether hosting
-already exists, then handles wiring up, cleaning up or moving that hosting, or
-setting up new hosting. Its existing Coolify and Vercel-with-Supabase routes have
+already exists, then wires up that hosting, plans a move, or sets up new
+hosting. Cleaning up or moving live hosting needs a separate approved plan. Its existing Coolify and Vercel-with-Supabase routes have
 offline tests only, with no hosted trial. Confirm the
 repository, running commit and whether merging a change puts it live. Keep
 unknown settings open and retain the current configuration until the proposed

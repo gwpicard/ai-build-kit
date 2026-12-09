@@ -15,7 +15,7 @@ only, with no hosted trial. Read its [README](https://github.com/gwpicard/ai-hos
 
 ## When a project needs it
 
-Build Kit owns the work up to and including the merge. Add Host Kit for work that needs the host's account, live secrets or live data. Build Kit points to it without requiring it: a project whose existing hosting deploys on merge keeps working without Host Kit. Wiring up, cleaning up or moving hosting that already runs belongs to Host Kit's `/setup-hosting`.
+Build Kit owns the work up to and including the merge. Add Host Kit for work that needs the host's account, live secrets or live data. Build Kit points to it without requiring it: a project whose existing hosting deploys on merge keeps working without Host Kit. Hosting that already runs belongs to Host Kit: `/setup-hosting` wires it up or plans a move, and cleaning up or moving it needs a separate approved plan.
 
 ## How the two kits fit together
 
@@ -25,7 +25,7 @@ Build Kit owns what the tool is: its code, tests and project records. It writes 
 
 Host Kit supplies four commands:
 
-- `/setup-hosting` asks whether hosting already exists, then helps set up new hosting or wire up, clean up or move the existing hosting. It compares hosting options with the handover and saves your choice. For an existing tool on a supported route, it drafts a host record for you to review.
+- `/setup-hosting` asks whether hosting already exists, then helps set up new hosting, wire up the existing hosting or plan a move. It compares hosting options with the handover and saves your choice. For an existing tool on a supported route, it drafts a host record for you to review.
 - `/go-live` prepares a tool's first deployment.
 - `/check-live` reports which version of a live tool is running, the health of its database and worker, and the status of the latest backup. It never changes the live service.
 - `/change-live` plans and applies a change to a live tool: returning it to an earlier release, rehearsing a restore on your own computer, or scheduling backups. Other changes, such as access, are not yet built and are made by hand.

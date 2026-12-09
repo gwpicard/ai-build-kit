@@ -3,8 +3,8 @@
 AI Host Kit is in beta. Build Kit prepares the application and its handover;
 Host Kit owns steps that need the host's account, live secrets or live data.
 With AI Host Kit 1.3.0 or later, `/setup-hosting` asks whether hosting already
-exists, then handles new hosting or wiring up, cleaning up or moving the
-existing hosting. Its existing Coolify and Vercel-with-Supabase routes have
+exists, then sets up new hosting, wires up the existing hosting or plans a
+move. Cleaning up or moving live hosting needs a separate approved plan. Its existing Coolify and Vercel-with-Supabase routes have
 offline tests only, with no hosted trial. An app whose current
 hosting puts changes live on merge can keep that arrangement without installing
 Host Kit.
