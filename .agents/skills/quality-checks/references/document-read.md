@@ -15,7 +15,7 @@ run`, `pnpm run`, `yarn run` and `make` command, and environment variable they
 name. It leaves out each name an earlier visit offered, and lists a document
 changed longest ago first.
 
-- Exit 0: every name still points at something real. Say nothing about it.
+- Exit 0: no new findings to offer. Say nothing about it.
 - Exit 1: each line is `document:line`, the kind, and the missing name.
 - Exit 2: it could not run. Read the same documents for the same four kinds
   of name by hand, and say in the internal evidence that this was the

@@ -126,7 +126,7 @@ it does not register an application or alter a company's directory.
 | `GOOGLE_WORKSPACE_DOMAIN` | The one permitted Workspace domain, in lower case. |
 | Redirect path | `/api/auth/callback/microsoft` or `/api/auth/callback/google`, on `AUTH_BASE_URL`. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` | Mail server, port (587 by default) and sender address for links. TLS is required. |
-| `SMTP_USER`, `SMTP_PASSWORD_FILE` | Optional SMTP username and password-file location. Port 465 uses implicit TLS. |
+| `SMTP_USER`, `SMTP_PASSWORD_FILE` | SMTP username and sign-in password-file location, required in production. Ordinary mail also requires `SMTP_PASSWORD`; the sign-in password file does not replace that setting. Port 465 uses implicit TLS. |
 
 Secret files are read on the server; their contents are never put in the
 repository or printed. Supply them from the host's secret store. The app also

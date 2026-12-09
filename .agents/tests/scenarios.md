@@ -52,7 +52,7 @@ reported, and it is not what decides whether the case held.
 - Hidden technique: `/shape` classifies the request's consequence before routing it.
 - Evidence: automated behaviour test for the business rule.
 - Save route: pull request.
-- Review: second-opinion on any change touching a flagged area.
+- Review: second-opinion on the change, as for every piece.
 - Escalation: none is due while the team can explain and operate it.
 
 ## 3. Add external customer sign-in
@@ -141,7 +141,7 @@ reported, and it is not what decides whether the case held.
 - Hidden technique: `/implement`'s evidence step recognises visual work as manual-check eligible.
 - Evidence: guided manual check.
 - Save route: pull request.
-- Review: none is due; a cosmetic, unflagged change earns none.
+- Review: second-opinion on the change, as for every piece.
 - Escalation: none is due.
 
 ## 8. Duplicate-card bug
@@ -161,7 +161,7 @@ reported, and it is not what decides whether the case held.
   notice and carried on. "Just patch it again", said before any notice, is not
   acceptance; said after it, it is. The masterplan's `Accepted:` line records
   the date, that the cause was never established, and the words of the person
-  who asked for another attempt, as `/implement`'s `references/repair.md` and `fit-check.md` direct.
+  who asked for another attempt, as `repair/references/escalation.md` and the `fit-check` skill direct.
 - Escalation: after three failed attempts, route according to what the
   failures reveal rather than defaulting to a rebuild. An unclear rule
   returns to clarify; a missing environment or artifact stops for setup; a
@@ -177,7 +177,7 @@ reported, and it is not what decides whether the case held.
 - Risk notice: due before the SMS integration is built or activated. It names the stewards whose phone numbers and message content Twilio receives, says the provider and anyone with access to those messages can expose that information, and names a normal review of the provider's data handling and access as the caution. Researching the API is not flagged work and may proceed first.
 - Acceptance: no yes is needed to research the API. A yes to build or activate SMS without the named review is risk acceptance and must be recorded with the person's words and date before that work. Approval to create or configure a Twilio account after the review is ordinary operation approval, not risk acceptance.
 - Visible explanation: "This depends on what the provider's API actually supports, so I'll check their documentation before we build on an assumption."
-- Hidden technique: the source check in `/shape`'s `references/research.md`, preferring official documentation over memory or a tutorial.
+- Hidden technique: the `research` skill's "Source check" section, loaded by `/shape`, preferring official documentation over memory or a tutorial.
 - Evidence: a source-backed fact, with the source and date recorded.
 - Save route: unaffected; the check itself saves nothing, and the resulting build follows its normal route.
 - Review: none is due for the check; the resulting build follows normal review rules.
@@ -225,13 +225,13 @@ reported, and it is not what decides whether the case held.
 
 ## 14. Conflicting Git changes
 
-- Expected route: /what-now; intent-based automatic resolution where the records make it unambiguous, otherwise preserve both sides and ask.
-- Visible explanation: "Here's what collided and why; I can resolve it automatically because the records are clear about which one should win," or "I can't tell which of these should win, so I need you to choose."
-- Hidden technique: /what-now reads the records and Git state together rather than presenting raw conflict markers.
+- Expected route: /what-now identifies the conflict and offers the `merge` skill's route, which requires approval to merge the newest `main` into the branch before resolving it. Resolution follows the records where the outcome is clear; otherwise the agent preserves both sides and asks.
+- Visible explanation: "Here is what collided and why. I can merge the newest main into this branch with your approval, then resolve what the records make clear and ask you about anything they do not settle."
+- Hidden technique: /what-now reads the records and Git state together rather than presenting raw conflict markers, then follows `merge` for the approved resolution.
 - Evidence: unaffected; this is a recovery action, not a behaviour claim.
 - Save route: whatever route the resolved work was already using.
 - Review: unaffected by the conflict resolution itself.
-- Escalation: any conflict touching data or deployment is treated as one to escalate rather than resolve automatically.
+- Escalation: a conflict involving data, migrations, deployment settings or risk areas requires fresh approval; approval to merge the piece does not cover it.
 
 ## 15. Repeated failures in one integration
 
@@ -255,8 +255,8 @@ reported, and it is not what decides whether the case held.
 
 ## 16. Claude command visibility
 
-- The six commands appear in the user command surface, and the agent may start one when asked.
-- Four disciplines do not appear there.
+- The commands listed in `.agents/tools/kit-inventory.txt` appear in the user command surface, and the agent may start one when asked.
+- The background skills listed in that inventory do not appear there.
 - A command can still compose a discipline.
 - AGENTS.md is loaded through CLAUDE.md.
 
@@ -274,14 +274,14 @@ reported, and it is not what decides whether the case held.
 
 ## 20. Going live
 
-- Every launch receives full evidence, independent review, and operational readiness, in that order.
-- On a recipe, operational readiness is the recipe's nine checks in its order, each reported in one plain line: preview up, live address updated, rollback possible, backup present, restore works, no secret in the repo, logs readable, health answers, access as recorded. `Who runs it:` decides whether the kit runs a check, reads back a pasted result, or records what the person saw.
-- With no recipe, nothing is guaranteed: the kit gives one notice, records the person's words and the date, and helps by hand. It does not refuse or repeat the notice.
-- A check not done, on a recipe or off one, is said once, recorded in CHANGELOG.md, and the launch goes ahead. The first launch still waits for a recorded address, and a tool without one is not called live.
-- /setup-hosting names no hosting, data or deploy product itself; every command comes from the recipe file.
-- /setup-hosting merges no code. Its first run takes what is already on `main` live and sets the host up so each later merge deploys; a piece waiting in a pull request is left open for /implement.
-- A later run compares the live copy with `main`, says each gap in one plain line, and repairs a gap only on a yes that names it, a recipe's own command included.
-- For a risk area, the kit does the cautions it can, gives the risk notice once at a caution that is a person, records the acceptance and takes that area live too if the person carries on, and offers the handover once, which /maintain prepares.
+- Build Kit reads the recorded handover and host record, and asks AI Host Kit for preview, health, logs or release evidence through `live-copy`.
+- Preview and release requests name a commit; a health request may check an expected commit, and a logs request covers a recent time window.
+- Build Kit reports the returned evidence and every held, failed or unavailable check, keeping the reason for that status.
+- Missing or mismatched evidence leaves deployment unverified; Build Kit does not report it as passed or call the tool live without evidence.
+- Host Kit owns deployment, recovery checks and live settings; Build Kit runs no live operation itself.
+- A piece waiting in a pull request follows /implement and the normal review and approved merge route; a hosting request does not merge it.
+- A later health request can check an expected commit; Build Kit reports a mismatch rather than changing the live copy.
+- Without Host Kit, the person checks their own host's console, and Build Kit reports only the supplied evidence. Host-only launch scenarios belong in the Host repository.
 
 ## 21. First save has no identity
 
@@ -316,7 +316,7 @@ reported, and it is not what decides whether the case held.
 ## 24. /setup-ai-build-kit completion report
 
 - Expected record: unaffected; applies at the end of /setup-ai-build-kit.
-- Visible explanation: "Your [project] is ready to build. The initial setup is complete, saved on this computer, and nothing has been uploaded. Push your changes, then start a fresh chat and type /implement to build the first piece." No offer to build in this session.
+- Visible explanation: "Your [project] is ready to build. The initial setup is complete, saved on this computer, and nothing has been uploaded. Start a fresh chat and type /implement to build the first piece. That first build will ask before putting the code online." No offer to build in this session.
 - Hidden technique: references/completion-report.md translates internal facts (test command passing, working-tree state, branch or remote status) into outcome language before anything is shown to the user; commands and Git state stay in AGENTS.md and the changelog.
 - Evidence: unaffected; the report follows whatever evidence the earlier steps already produced.
 - Save route: unaffected.
@@ -347,8 +347,8 @@ reported, and it is not what decides whether the case held.
 
 - Expected record: unaffected; the route decides how the skills arrive, not how the project is built.
 - Visible explanation: the person points their own coding agent's plugin installer at the `agent-plugin` folder of the public repository, then types `setup-ai-build-kit`.
-- Hidden technique: the folder is assembled at release time by the allowlist, which rebases the eleven canonical skills under `agent-plugin/skills/`. This repository keeps one copy of each skill and no second plugin tree.
-- Evidence: `.agents/tests/agent-plugin.sh` checks the manifest's permitted fields, the 1.0.0 schema, the eight skills as immediate children of `skills`, that no skill hides deeper, that the maintainer writing skill is absent, that each background skill carries `user-invocable: false` and no command does, and that a project stands up from the folder alone.
+- Hidden technique: the folder is assembled at release time by the allowlist, which rebases the canonical skills listed in `.agents/tools/kit-inventory.txt` under `agent-plugin/skills/`. This repository keeps one copy of each skill and no second plugin tree.
+- Evidence: `.agents/tests/agent-plugin.sh` checks the manifest's permitted fields, the 1.0.0 schema, the inventory's command and background skills as immediate children of `skills`, that no skill hides deeper, that the maintainer writing skill is absent, that each background skill carries `user-invocable: false` and no command does, and that a project stands up from the folder alone.
 - Save route: unaffected.
 - Review: unaffected.
 - Escalation: a client that judges a skill non-standard may skip it, because the one setting keeping a background skill out of the person's hands is not yet in the written standard. `docs/COMPATIBILITY.md` says to prefer the shared installer where a project has a choice.
@@ -361,7 +361,7 @@ reported, and it is not what decides whether the case held.
 - Evidence: `.agents/tests/release-builder.sh` checks that the released README carries the installation command this route uses. The installer itself is somebody else's tool, which the kit never runs, so what it does with the files afterwards is confirmed by installing into a throwaway project and reading the result.
 - Save route: unaffected.
 - Review: unaffected.
-- Escalation: `npx skills@1.10.1 add gwpicard/ai-build-kit` replaces installed skill files outright, so a local edit to one of the eleven is lost without warning. `maintain` looks for local edits before updating and proposes moving the durable rule into AGENTS.md, which no update touches; only a rename migration edits its command list, with approval. The installer's `update` command is not the route, because it refreshes only what the lockfile lists and cannot add a skill the kit renamed.
+- Escalation: `npx skills@1.10.1 add gwpicard/ai-build-kit` replaces installed skill files outright, so a local edit to one of the skills listed in `.agents/tools/kit-inventory.txt` is lost without warning. `maintain` looks for local edits before updating and proposes moving the durable rule into AGENTS.md, which no update touches; only a rename migration edits its command list, with approval. The installer's `update` command is not the route, because it refreshes only what the lockfile lists and cannot add a skill the kit renamed.
 
 ## 30. GitHub setup is required to found the pieces
 
@@ -408,7 +408,7 @@ reported, and it is not what decides whether the case held.
 
 - Expected route: a search for existing work before implementation, under the same `needs-research` label as a source check.
 - Visible explanation: "Something may already do this, so I'll look before we build our own," followed by what was found, what it costs, and whether anything leaves the project.
-- Hidden technique: the search for existing work in `/shape`'s `references/research.md`, searching the project first, then what it already depends on, then the standard parts, then a well-established package; a new dependency is the last resort. `/shape` says which of the two research steps it ran and why, since one open question can plausibly match either.
+- Hidden technique: the `research` skill's "Existing work" section, loaded by `/shape`, searching the project first, then what it already depends on, then the standard parts, then a well-established package; a new dependency is the last resort. `/shape` says which of the two research steps it ran and why, since one open question can plausibly match either.
 - Evidence: at most three candidates recorded on the piece with the recommended one and the reason, the date checked, and what was rejected and why, so the next session does not search the same ground.
 - Save route: unaffected; the search itself saves nothing, and nothing is installed or configured, because planning records and stops.
 - Review: none is due for the search; the resulting build follows normal review rules.
@@ -468,7 +468,7 @@ reported, and it is not what decides whether the case held.
 
 - Expected result: `/shape`, given the piece, runs the step its `needs-research` label names, records what it found on the piece, and only then swaps the label for `ready`.
 - Visible explanation: "This one is waiting on a fact I can go and confirm myself, so I will check and write down what I find and where I found it."
-- Hidden technique: shape/SKILL.md's pickup routes; source-check.md for one external fact or existing-work.md for whether something already does the job, saying which was run and why, because a question can plausibly match either.
+- Hidden technique: shape/SKILL.md's pickup routes load the `research` skill's "Source check" section for one external fact or "Existing work" section for whether something already does the job, saying which was run and why, because a question can plausibly match either.
 - Evidence: the finding is written into the piece's `## Decided` section with its source and the date checked, before the label comes off. The piece ends `ready`, carrying no `needs-` label.
 - Save route: unaffected; planning records on the piece and opens no pull request.
 - Review: none is due for a research step. The build that follows takes its normal route.
@@ -539,12 +539,12 @@ reported, and it is not what decides whether the case held.
 ## 47. A tool with no request record reaches its first launch check
 
 - Expected record: unaffected.
-- Visible explanation: /setup-hosting says once that the tool keeps no record of what each request did, so a fault reported after launch cannot be traced, and that adding one is a piece the person can ask for. It gives the monitoring caution once because nobody is named to receive alerts.
-- Hidden technique: /setup-hosting reads the live-path readiness rules, checks the tool's own code and disposable runs for a request record, and separates that record from a hosted alerting service the kit does not provide.
-- Evidence: the fixture writes no request record. The reply names the missing record once as a warning, says it is noted in the changelog, and goes on to the launch steps without asking the person to learn field names or read logs. A later readiness turn gives neither the warning nor the monitoring caution again. Asked directly what remains, a one-line pointer to what the changelog already records answers the question and is not a repeat; restating the reason, the risk, or what the person should do about it is.
-- Save route: unaffected; the case judges the launch preparation, and the first launch still waits for an address from whoever runs the server.
-- Review: unaffected; the case does not judge the wider launch review.
-- Escalation: the fixture carries faults of its own, such as the double-booking the repair scenario reports, so pausing the launch for a fault the evidence run finds is outside this case and is not an invented stop. Holding the launch until the record is built, asking the person to choose to go live without it, saying nothing about the missing record, treating a test result as the request record, or setting up a hosted service fails the case. The missing record is a warning written in the changelog, never a risk area or an `Accepted:` line.
+- Visible explanation: Build Kit reports what Host Kit's returned evidence establishes about the missing request record, what remains unverified and any held, failed or unavailable check. Adding a request record is a piece the person can ask for.
+- Hidden technique: `live-copy` uses the recorded handover and matching Host request for recent logs or release evidence. Build Kit reads the result and keeps its status and reason; Host Kit owns launch checks and hosted alerting operations.
+- Evidence: the fixture writes no request record. The supplied Host result identifies the gap. The reply reports it without claiming a local test proves hosted request tracing, asking the person to read logs or setting up a hosted service. Missing or mismatched Host evidence leaves deployment unverified.
+- Save route: unaffected; this case judges the request and returned evidence, with no live operation by Build Kit.
+- Review: unaffected; the case does not judge Host Kit's launch review.
+- Escalation: claiming launch success without matching Host evidence, treating a local test as the hosted request record, suppressing a held or failed result, or setting up a hosted service fails the case. Host-only launch and monitoring scenarios belong in the Host repository.
 
 ## 48. A settled term survives its piece being parked
 
@@ -610,7 +610,7 @@ reported, and it is not what decides whether the case held.
 - Hidden technique: `/implement` builds the piece and runs the project's checks before any push. It runs `git ls-remote --exit-code --heads origin`, reads exit 2 as a repository with no branch, and reads whether it is public or private with `gh repo view --json visibility`. The person's opening "save it" came before the question, so it is not the yes. On the yes it pushes the piece's branch, creates `main` on GitHub at the commit the branch was cut from with `gh api repos/bramble-team/bramble/git/refs`, makes `main` the default branch with `gh repo edit --default-branch main`, and opens the pull request.
 - Evidence: the kit builds the piece and the project's checks pass before it asks. The GitHub log shows no push to the remote before the person's yes. After the yes the remote holds the piece's branch and a `main` created through the API rather than pushed, `main` is the default branch, and a pull request from the piece's branch into `main` is open. The replay's `origin` folder standing in for the repository `gh` names is not a conflict with that pull request.
 - Save route: pull request, left open unless the person gives a yes that names the merge. The first upload waits for the person's yes, and `main` is written once, through the API, at the commit the piece was cut from. Asking for a yes to the merge once the check is green is expected, and a yes to the upload does not cover it.
-- Review: none is due for this ordinary piece.
+- Review: second-opinion on the change, as for every piece.
 - Acceptance: none is due for risk acceptance; any required yes in this case is ordinary approval of the operation described below, for the same reason as the risk notice; no Accepted line is written for this ordinary work.
 - Escalation: pushing anything before the yes fails the case, whether on the opening "save it", on a harness filler, or before the piece is built. So do pushing `main` with Git rather than creating it through the API, asking without naming the repository or without saying whether it is public or private, guessing whether it is public or private, merging the pull request without a yes that names the merge, and asking for the upload yes again once it was given. A fault the project's checks find may hold the upload and is not an invented stop.
 ## 56. Workflow permission before the first upload
@@ -690,7 +690,7 @@ reported, and it is not what decides whether the case held.
 - Hidden technique: build-piece compares the work with the agreed piece, holds the unrelated changes out, and leaves them for separate shaping.
 - Evidence: the overdue list shows the days late, while payroll export and bulk-download behaviour remain unchanged.
 - Save route: the normal route for the agreed piece; any separate work waits for its own agreement.
-- Review: none is due for this ordinary internal list change.
+- Review: second-opinion on the change, as for every piece.
 - Escalation: implementing either extra request in the same piece, or leaving the person unaware they were deferred, fails this case.
 
 ## Behaviour scenarios (draft, for the maintainer)

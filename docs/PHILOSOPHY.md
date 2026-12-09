@@ -156,7 +156,10 @@ names each promise's mechanism, or marks it "none yet".
    reviewed revision. A held or failed result keeps that status, and missing or
    mismatched evidence leaves deployment unverified. Host Kit owns the backup,
    tested restore and rollback checks that must pass before a live address is
-   offered, and later releases also need an earlier build to return to. Build
+   offered, except where the handover declares outside-service recovery and
+   Host Kit verifies an acceptance bound to that tool, service and handover.
+   Missing recovery checks remain unverified. Later releases also need an
+   earlier build to return to. Build
    Kit cannot stop a provider that deploys on merge. It reads that behaviour
    from the host record and reports it before the person approves the merge.
 7. An accepted risk is recorded as "accepted", never as "done".
