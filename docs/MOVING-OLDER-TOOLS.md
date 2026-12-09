@@ -2,10 +2,10 @@
 
 AI Host Kit is in beta. Build Kit prepares the application and its handover;
 Host Kit owns steps that need the host's account, live secrets or live data.
-In the next Host Kit release, `/setup-hosting` asks whether hosting already
-exists, then handles new hosting or wiring up, cleaning up or moving the
-existing hosting. The pinned Host Kit v1.2.0 can adopt only Git-backed Coolify
-applications founded with the earlier Supabase recipe. An app whose current
+With AI Host Kit 1.3.0 or later, `/setup-hosting` asks whether hosting already
+exists, then sets up new hosting, wires up the existing hosting or plans a
+move. Cleaning up or moving live hosting needs a separate approved plan. Its existing Coolify and Vercel-with-Supabase routes have
+offline tests only, with no hosted trial. An app whose current
 hosting puts changes live on merge can keep that arrangement without installing
 Host Kit.
 
@@ -45,14 +45,14 @@ Supabase CLI 3 can send a bare `db push` to the local database rather than the
 hosted project. Review the script's target and check that it selects the hosted
 project before a supervised trial.
 
-Backups and restore belong to Supabase. Host Kit records this as a named gap
+Backups and restore belong to Supabase. Host Kit records this as a named gap bound to the tool and handover
 that the owner accepts with their words and date. Supabase Free has no backups
 and pauses after seven days of low activity: `/maintain` gives one notice and
 records the person's answer without refusing the draft.
 
-This handover needs a Host Kit reader that supports schema 1.2 outside services.
-The currently pinned Host Kit 1.2.0 reader refuses it. Keep the existing hosting
-and services while the corresponding Host Kit support is prepared.
+This handover needs AI Host Kit 1.3.0 or later for schema 1.2 outside-service
+support. Keep the existing hosting and services until the proposed deployment
+has been verified.
 
 ## Move data off Supabase instead
 

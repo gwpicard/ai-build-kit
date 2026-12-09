@@ -28,11 +28,13 @@ Python versions and native Windows remain unverified.
 ## Hosting compatibility
 
 To use the Host Kit integration, Build Kit 2 needs AI Host Kit 1.2.0 or later.
+The keep-Supabase route and the existing-hosting routes need AI Host Kit 1.3.0
+or later. Those routes have offline tests only, with no hosted trial.
 Existing hosting keeps working without Host Kit. AI Host Kit is in beta, so its
 commands and file formats may change.
-Build Kit's integration pin is the exact `v1.2.0` release, recorded in
+Build Kit's host-record reader stays pinned to the exact `v1.2.0` release, recorded in
 [the upstream pin](../.agents/skills/merge/contracts/ai-host-kit/upstream.json).
-Review a later Host Kit release's compatibility before updating to it.
+AI Host Kit 1.3.0 keeps that host-record schema unchanged.
 
 ## What is installed
 

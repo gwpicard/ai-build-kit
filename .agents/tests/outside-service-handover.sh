@@ -167,6 +167,24 @@ fs.readFileSync=function(file,...args) {
     assert.ok(validate.errors.some(error=>error.keyword==='outsideServiceConfig'));
   }
   refuse(h=>h.config[2].kind='setting');
+  for (const name of ['SUPABASE_SECRET_KEY','SUPABASE_SERVICE_ROLE_KEY','APP_SECRET','APP_SERVICE_ROLE','NEXT_PUBLIC_APP_SECRET']) {
+    for (const kind of ['setting','secret']) for (const phase of ['build','runtime']) {
+      const copy=structuredClone(valid);
+      copy.outside_services[0].config_names=copy.outside_services[0].config_names.filter(n=>n!==name);
+      copy.config=copy.config.filter(entry=>entry.name!==name);
+      copy.config.push({name,kind,phase,source:'person'});
+      assert.equal(validate(copy),kind==='secret' && phase==='runtime',`${name}: ${kind} at ${phase}`);
+      if (kind==='setting') {
+        assert.ok(validate.errors.some(error=>error.keyword==='outsideServiceConfig' && error.instancePath.startsWith('/config/')));
+      }
+    }
+  }
+  // Drafting must refuse an unsafe declaration before it writes the handover.
+  answers.config.push({name:'APP_SECRET',kind:'setting',phase:'build',source:'person'});
+  const unsafeDraft=review(true);
+  assert.equal(unsafeDraft.status,1,unsafeDraft.stdout+unsafeDraft.stderr);
+  assert.equal(fs.existsSync(path.join(project,'hosting/handover.json')),false);
+  answers.config.pop();
   const unrelated=structuredClone(valid);
   unrelated.config.push({name:'NEXT_PUBLIC_LABEL',kind:'setting',phase:'runtime',source:'person'});
   assert.equal(validate(unrelated),true,'outside-service rules must leave unrelated config unchanged');

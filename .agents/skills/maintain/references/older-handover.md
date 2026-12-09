@@ -46,7 +46,8 @@ The handover records project-owned migrations through `scripts/migrate.sh`.
 Auth, Storage and row rules using `auth.uid()` stay with Supabase; recognised
 Storage, Cron and Queues use adds the corresponding outside-service capability.
 Review the owner, recovery targets, redirect paths and region with the person.
-Previews stay off. Host Kit needs a reader that supports schema 1.2 outside services.
+Previews stay off. This handover needs AI Host Kit 1.3.0 or later for schema 1.2
+outside-service support. The route has offline tests only, with no hosted trial.
 
 For `"plan": "free"`, or a recorded Supabase Free plan, the report gives one
 notice: Free has no backups and pauses after seven days of low activity.

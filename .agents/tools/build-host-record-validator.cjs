@@ -33,6 +33,14 @@ function validateWithNames(data) {
   validateWithNames.errors = schemaValidate.errors;
   if (!valid) return false;
   const errors = [];
+  if (data.outside_services?.length) {
+    for (const [index, entry] of data.config.entries()) {
+      if (/(?:SECRET|SERVICE_ROLE)/i.test(entry.name) && (entry.phase !== 'runtime' || entry.kind !== 'secret')) errors.push({
+        instancePath: '/config/' + index,
+        keyword: 'outsideServiceConfig', params: {}, message: 'service secrets must be runtime secrets'
+      });
+    }
+  }
   for (const [index, service] of (data.outside_services || []).entries()) {
     for (const name of service.config_names) {
       const entries = data.config.filter(entry => entry.name === name);

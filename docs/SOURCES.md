@@ -181,6 +181,8 @@ bundled with its runtime helper so project dependencies cannot change validation
 The older-application draft uses the same AJV-generated handover validator as
 the PostgreSQL starter. Its generated file retains AJV's included MIT licence.
 The migration workflow and retained-service drafting route are original work.
+For handovers with outside services, the runtime-secret rule across all config
+entries follows [AI Host Kit 1.3.0's reader](https://github.com/gwpicard/ai-host-kit/blob/v1.3.0/.agents/tools/record_validation.py).
 
 The journey diagrams in `site/public/journeys/` are original SVG drawings,
 covered by this repository's licence. They use no borrowed artwork or diagram
